@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { PatternsResponse } from "./patterns-schema";
 import { DEFAULT_SETTINGS, type Conversation, type Settings } from "./types";
 
 /**
@@ -10,6 +11,7 @@ import { DEFAULT_SETTINGS, type Conversation, type Settings } from "./types";
 const KEYS = {
   settings: "glinted.settings.v1",
   conversations: "glinted.conversations.v1",
+  patterns: "glinted.patterns.v1",
 } as const;
 
 type Listener = () => void;
@@ -119,6 +121,20 @@ export function deleteAllData() {
   listeners.forEach((l) => l());
 }
 
+// ---- AI pattern cards cache (keyed by a hash of the numbers that produced them) ----
+export interface PatternsCache {
+  key: string;
+  at: number;
+  data: PatternsResponse | null;
+  error?: string;
+}
+export function getPatternsCache(): PatternsCache | null {
+  return read<PatternsCache | null>(KEYS.patterns, null);
+}
+export function savePatternsCache(c: PatternsCache) {
+  return write(KEYS.patterns, c);
+}
+
 // ---- React hooks ----
 // The server render has no localStorage, so hooks return `null` until hydrated.
 export function useSettings(): Settings | null {
@@ -126,4 +142,7 @@ export function useSettings(): Settings | null {
 }
 export function useConversations(): Conversation[] | null {
   return useSyncExternalStore(subscribe, getConversations, () => null);
+}
+export function usePatternsCache(): PatternsCache | null {
+  return useSyncExternalStore(subscribe, getPatternsCache, () => null);
 }

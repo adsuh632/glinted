@@ -18,6 +18,7 @@ import { Button, Card, Chip, Label, PageBody, PageHeader, Skeleton } from "@/com
 import { CountUp } from "@/components/CountUp";
 import { MicIcon } from "@/components/icons";
 import { useNow } from "@/lib/use-now";
+import { usePatterns } from "@/lib/use-patterns";
 import { useRecorder } from "@/components/recorder/RecorderProvider";
 
 function greeting() {
@@ -43,6 +44,7 @@ export default function HomePage() {
   const conversations = useConversations();
   const { start, openPaste, supported } = useRecorder();
   const now = useNow();
+  const { ai } = usePatterns();
 
   if (!settings || !conversations) {
     return (
@@ -180,9 +182,11 @@ export default function HomePage() {
           {top && (
             <Card className="p-5">
               <Label>This week&apos;s focus</Label>
-              <p className="mt-1.5 text-[20px] font-semibold leading-snug">{PRIORITY_INFO[top].label}</p>
+              <p className="mt-1.5 text-[20px] font-semibold leading-snug">
+                {ai?.weeklyFocus.title ?? PRIORITY_INFO[top].label}
+              </p>
               <p className="mt-2 text-[14px] leading-relaxed text-muted">
-                {PRIORITY_INFO[top].description}{" "}
+                {ai?.weeklyFocus.tip ?? PRIORITY_INFO[top].tip}{" "}
                 {topStat?.hits != null && topStat.of
                   ? `${topStat.hits} of ${topStat.of} stories so far.`
                   : ""}

@@ -18,6 +18,7 @@ import {
 } from "@/lib/stats";
 import { PRIORITIES } from "@/lib/types";
 import { useNow } from "@/lib/use-now";
+import { usePatterns } from "@/lib/use-patterns";
 import { BarChart } from "@/components/BarChart";
 import { CountUp } from "@/components/CountUp";
 import { PatternCards } from "@/components/insights/PatternCards";
@@ -34,6 +35,7 @@ export default function InsightsPage() {
   const conversations = useConversations();
   const [range, setRange] = useState<Range>("week");
   const now = useNow();
+  const { ai } = usePatterns();
 
   const header = (
     <PageHeader
@@ -113,7 +115,8 @@ export default function InsightsPage() {
     };
   });
   const crutchTotal = sum(totalCrutches(cur, crutchWords));
-  const newWords = wordsToTry(cur.length ? cur : conversations);
+  // AI suggestions (from vague words only) when available; otherwise the local list.
+  const newWords = ai?.newWords ?? wordsToTry(cur.length ? cur : conversations).map((w) => ({ ...w, meaning: "" }));
 
   return (
     <PageBody>
@@ -173,7 +176,7 @@ export default function InsightsPage() {
                 {newWords.map((w) => (
                   <li
                     key={w.word}
-                    title={`Instead of “${w.insteadOf}”`}
+                    title={`${w.meaning ? `${w.meaning}. ` : ""}Instead of “${w.insteadOf}”`}
                     className="rounded-full bg-accent-tint px-3 py-1 text-[13.5px] text-accent"
                   >
                     {w.word}

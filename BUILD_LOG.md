@@ -181,3 +181,32 @@ From here I ran steps 4–11 back to back, committing after each one.
 **What didn't work**
 - React's purity lint rule rejected `Date.now()` during render. Added a `useNow()` hook that ticks every
   minute, which also makes "today" roll over at midnight without a reload.
+
+## Step 7: Pattern engine, /api/patterns and the Speaking profile page
+
+**Decisions**
+- **The pattern engine runs in the browser** (`src/lib/patterns.ts`) and is recomputed from stored data
+  whenever anything changes, so it's always current after a save. The rules are simple and every card carries its evidence:
+  - **Recurring habit:** a signal in ≥3 of the last 5 conversations → "You leave the feeling vague · In 3 of 3 recent conversations."
+  - **Context:** a crutch word with ≥60% of its uses in one *kind* of section. Section labels are mapped to kinds
+    (setting things up / telling what happened / describing feelings / making your point) because the AI's
+    labels vary from story to story.
+  - **Trends:** this week vs last week, called out at ≥15%.
+  - **Timing:** time-to-point over 40s in most stories → "You save your point for the end." It replaces the
+    "late-point" habit so the same story isn't told twice.
+  - **Preference:** the rewrite style picked most is shown first and sent to `/api/analyze`.
+- **Only priority patterns are highlighted.** The rest appear in dashed "For your information" cards.
+  **Pace trends aren't mentioned at all unless Pace is a priority.** I caught this in testing: the first
+  version reported a words-per-minute trend to someone who hadn't chosen Pace, which breaks the core principle.
+- **`/api/patterns` sends numbers only:** per-conversation counts, rates, time-to-point, signal counts, crutch
+  counts by section *kind*, plus the vague words themselves (needed to suggest new words). Tested: the summary built from the
+  samples contains none of their text. The server validates the summary's shape and size.
+- **AI results are cached** in localStorage under a hash of the numbers, so the AI is only called again when
+  the numbers change. A failed call retries after 10 minutes. With no AI, everything falls back to the local
+  engine, so the samples show patterns right away even without an API key.
+- **Where the AI output shows up:** pattern cards (Insights + profile), this week's focus on Home (title + tip)
+  and the 5 new words on Insights.
+- **Speaking profile page:** your habits, the rewrite styles you prefer (bars + "Your favorite"), how each
+  priority is trending (this week vs last + a 4-week mini chart), and a neutral "At a glance" section. Below 3
+  conversations it shows "Record 3 conversations to see patterns" with a 3-step progress bar.
+- `/api/patterns` uses `effort: "low"`, since it's a short summarization over numbers.
