@@ -7,6 +7,8 @@ import { momentsLabel } from "@/lib/flags";
 import { CloseIcon } from "../icons";
 import { useRecorder, type RecError } from "./RecorderProvider";
 import { useDrawerOpen } from "@/lib/ui-store";
+import { AiGlyph } from "../AiGlyph";
+import { StepDots, stageText } from "../ProgressSteps";
 
 // Relative bar heights so the waveform looks like speech, not an equalizer.
 const WEIGHTS = [0.35, 0.65, 1, 0.55, 0.9, 0.45, 0.8, 0.4, 0.6];
@@ -105,7 +107,7 @@ const ctlBtn =
 export function RecordingPill() {
   // On phones the moment sheet covers the bottom of the screen, so the pill steps aside.
   const drawerOpen = useDrawerOpen();
-  const { state, supported, start, stop, cancel, dismiss, openPaste } = useRecorder();
+  const { state, supported, start, stop, cancel, dismiss, openPaste, serverStt } = useRecorder();
   const [paused, setPaused] = useState(false);
   // Ask glinted has its own composer at the bottom; the idle pill steps aside there.
   const onAsk = usePathname().startsWith("/ask");
@@ -122,7 +124,7 @@ export function RecordingPill() {
     state.kind === "listening"
       ? "Listening. Press Space or the stop button to finish."
       : state.kind === "processing"
-        ? "Finding your moments."
+        ? `${stageText(state.stage, state.moments)}.`
         : state.kind === "saved"
           ? state.analysisError
             ? "Your words are saved, but we couldn't find your moments."
@@ -197,9 +199,14 @@ export function RecordingPill() {
       )}
 
       {state.kind === "processing" && (
-        <div className={`${pillBase} pill-ring-fast h-11 gap-2.5 pl-2 pr-4 text-[14px]`}>
-          <span className="orb orb-drift size-7" aria-hidden />
-          Finding your moments…
+        <div className={`${pillBase} pill-ring-fast h-12 gap-3 pl-2 pr-5 text-[14px]`}>
+          <span className="grid size-8 place-items-center rounded-full bg-[#fff]">
+            <AiGlyph kind="sphere" size={26} thinking />
+          </span>
+          <span className="flex flex-col gap-1">
+            <span key={state.stage} className="fade-in leading-none">{stageText(state.stage, state.moments)}</span>
+            <StepDots stage={state.stage} skipTranscribe={!serverStt} tone="dark" />
+          </span>
         </div>
       )}
 

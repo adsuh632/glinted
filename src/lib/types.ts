@@ -78,6 +78,10 @@ export interface Conversation {
   pattern: string;
   metrics: ConversationMetrics;
   isSample?: boolean;
+  /** How many voices the transcription heard. Only the main speaker (you) is analyzed. */
+  speakers?: number;
+  /** Recorded with the Chrome extension, on another site. */
+  fromExtension?: boolean;
   /** Set when the AI analysis didn't come back. The words are still saved. */
   analysisError?: AnalysisError;
 }

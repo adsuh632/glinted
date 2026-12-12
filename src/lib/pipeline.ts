@@ -1,6 +1,7 @@
 "use client";
 
 import type { AnalyzeResponse } from "./analysis";
+import type { ProgressEvent, Stage } from "./progress";
 import { computeMetrics, words } from "./metrics";
 import { getConversations, getSettings, saveConversation } from "./storage";
 import type { AnalysisError, Approach, Conversation } from "./types";
@@ -30,15 +31,47 @@ export function recentPickedApproaches(limit = 30): Approach[] {
     .slice(0, limit);
 }
 
-async function analyze(transcript: string): Promise<{ ok: true; data: AnalyzeResponse } | { ok: false; error: AnalysisError }> {
+export type OnStage = (stage: Stage, moments?: number) => void;
+type AnalyzeResult = { ok: true; data: AnalyzeResponse } | { ok: false; error: AnalysisError };
+
+/** Reads the NDJSON progress stream from /api/analyze, reporting each step as it happens. */
+async function readProgress(res: Response, onStage: OnStage): Promise<AnalyzeResult> {
+  const reader = res.body!.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (value) buf += dec.decode(value, { stream: true });
+    let nl: number;
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line) continue;
+      let ev: ProgressEvent;
+      try {
+        ev = JSON.parse(line) as ProgressEvent;
+      } catch {
+        continue;
+      }
+      if (ev.type === "stage") onStage(ev.stage, ev.moments);
+      else if (ev.type === "result") return { ok: true, data: ev.data as AnalyzeResponse };
+      else if (ev.type === "error")
+        return { ok: false, error: ev.error === "not_configured" || ev.error === "busy" ? ev.error : "failed" };
+    }
+    if (done) return { ok: false, error: "failed" };
+  }
+}
+
+async function analyze(transcript: string, onStage: OnStage = () => {}): Promise<AnalyzeResult> {
   const settings = getSettings();
   if (typeof navigator !== "undefined" && navigator.onLine === false) return { ok: false, error: "offline" };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 150_000);
+  onStage("reading");
   try {
     const res = await fetch("/api/analyze", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" },
       signal: ctrl.signal,
       body: JSON.stringify({
         transcript,
@@ -47,6 +80,9 @@ async function analyze(transcript: string): Promise<{ ok: true; data: AnalyzeRes
         recentPickedApproaches: recentPickedApproaches(),
       }),
     });
+    if (res.ok && res.body && (res.headers.get("content-type") ?? "").includes("ndjson")) {
+      return await readProgress(res, onStage);
+    }
     const json = await res.json().catch(() => null);
     if (res.ok && json) return { ok: true, data: json as AnalyzeResponse };
     const err = json?.error;
@@ -58,11 +94,19 @@ async function analyze(transcript: string): Promise<{ ok: true; data: AnalyzeRes
   }
 }
 
-function build(
-  c: Pick<Conversation, "id" | "createdAt" | "durationSec" | "transcript" | "isSample">,
-  result: Awaited<ReturnType<typeof analyze>>): Conversation {
+export function buildConversation(
+  c: Pick<Conversation, "id" | "createdAt" | "durationSec" | "transcript" | "isSample" | "speakers" | "fromExtension">,
+  result: AnalyzeResult): Conversation {
   const { crutchWords } = getSettings();
-  const base = { id: c.id, createdAt: c.createdAt, durationSec: c.durationSec, transcript: c.transcript, isSample: c.isSample };
+  const base = {
+    id: c.id,
+    createdAt: c.createdAt,
+    durationSec: c.durationSec,
+    transcript: c.transcript,
+    isSample: c.isSample,
+    speakers: c.speakers,
+    fromExtension: c.fromExtension,
+  };
   if (result.ok) {
     const d = result.data;
     return {
@@ -98,17 +142,24 @@ export type ProcessResult =
  * If the analysis fails, the words are still saved so nothing is lost, and the recap
  * offers "Try again".
  */
-export async function processTranscript(transcript: string, durationSec: number): Promise<ProcessResult> {
-  const result = await analyze(transcript);
-  const conversation = build({ id: newId(), createdAt: Date.now(), durationSec, transcript }, result);
+export async function processTranscript(
+  transcript: string,
+  durationSec: number,
+  opts: { onStage?: OnStage; speakers?: number } = {},
+): Promise<ProcessResult> {
+  const result = await analyze(transcript, opts.onStage);
+  const conversation = buildConversation(
+    { id: newId(), createdAt: Date.now(), durationSec, transcript, speakers: opts.speakers },
+    result,
+  );
   if (!saveConversation(conversation)) return { ok: false, reason: "storage" };
   return { ok: true, conversation, analysisError: conversation.analysisError };
 }
 
 /** Re-run analysis for a saved conversation whose analysis failed. */
-export async function reanalyze(c: Conversation): Promise<ProcessResult> {
-  const result = await analyze(c.transcript);
-  const conversation = build(c, result);
+export async function reanalyze(c: Conversation, onStage?: OnStage): Promise<ProcessResult> {
+  const result = await analyze(c.transcript, onStage);
+  const conversation = buildConversation(c, result);
   if (!saveConversation(conversation)) return { ok: false, reason: "storage" };
   return { ok: true, conversation, analysisError: conversation.analysisError };
 }

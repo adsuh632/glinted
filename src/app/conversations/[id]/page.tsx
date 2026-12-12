@@ -6,6 +6,9 @@ import { useCallback, useEffect, useState } from "react";
 import { preferredApproaches, visibleFlags } from "@/lib/flags";
 import { formatDay, formatDuration } from "@/lib/metrics";
 import { reanalyze } from "@/lib/pipeline";
+import type { Stage } from "@/lib/progress";
+import { AiGlyph } from "@/components/AiGlyph";
+import { StepDots, stageText } from "@/components/ProgressSteps";
 import { useConversations, useSettings } from "@/lib/storage";
 import type { AnalysisError } from "@/lib/types";
 import { setDrawerOpen } from "@/lib/ui-store";
@@ -42,7 +45,7 @@ export default function RecapPage() {
   const settings = useSettings();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [focusMode, setFocusMode] = useState(false);
-  const [retrying, setRetrying] = useState(false);
+  const [retrying, setRetrying] = useState<{ stage: Stage; moments?: number } | null>(null);
 
   const c = conversations?.find((x) => x.id === id);
   const flags = c && settings ? visibleFlags(c, settings.priorities) : [];
@@ -97,9 +100,9 @@ export default function RecapPage() {
   const crutchTotal = Object.values(c.metrics.crutchCounts).reduce((a, b) => a + b, 0);
 
   async function retry() {
-    setRetrying(true);
-    await reanalyze(c!);
-    setRetrying(false);
+    setRetrying({ stage: "reading" });
+    await reanalyze(c!, (stage, moments) => setRetrying({ stage, moments }));
+    setRetrying(null);
   }
 
   return (
@@ -112,6 +115,8 @@ export default function RecapPage() {
         subtitle={
           <>
             {formatDay(c.createdAt)} · {formatDuration(c.durationSec)} · your words, as you said them
+            {c.speakers && c.speakers > 1 ? ` · ${c.speakers} voices heard, only yours analyzed` : ""}
+            {c.fromExtension && " · recorded with the extension"}
             {c.isSample && (
               <span className="ml-2 rounded-full bg-black/[0.05] px-2 py-0.5 text-[12px]">Sample</span>
             )}
@@ -125,9 +130,17 @@ export default function RecapPage() {
           className="mt-6 flex flex-wrap items-center justify-between gap-3 glass rounded-card border border-white/80 p-4 shadow-[var(--shadow-card)]"
         >
           <p className="text-[14px] text-muted">{ANALYSIS_COPY[c.analysisError]}</p>
-          <Button variant="secondary" onClick={retry} disabled={retrying}>
-            {retrying ? "Finding your moments…" : "Try again"}
-          </Button>
+          {retrying ? (
+            <p className="flex items-center gap-3 text-[13.5px] font-medium">
+              <AiGlyph kind="sphere" size={22} thinking />
+              {stageText(retrying.stage, retrying.moments)}…
+              <StepDots stage={retrying.stage} skipTranscribe />
+            </p>
+          ) : (
+            <Button variant="secondary" onClick={retry}>
+              Try again
+            </Button>
+          )}
         </div>
       )}
 

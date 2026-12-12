@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Opens the microphone and reports a smoothed 0–1 volume level every animation frame.
- * Used only to animate the waveform; no audio is recorded or sent anywhere.
+ * Opens the microphone and reports a smoothed 0–1 volume level every animation frame,
+ * for the waveform. Returns the stream too, so the same mic can be recorded when
+ * server transcription is on.
  */
 export async function openMicLevel(onLevel: (level: number) => void) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -33,9 +34,10 @@ export async function openMicLevel(onLevel: (level: number) => void) {
   };
   raf = requestAnimationFrame(tick);
 
-  return () => {
+  const close = () => {
     cancelAnimationFrame(raf);
     stream.getTracks().forEach((t) => t.stop());
     ctx.close().catch(() => {});
   };
+  return { close, stream };
 }

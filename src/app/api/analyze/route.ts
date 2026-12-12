@@ -3,31 +3,48 @@ import {
   AnalyzeRequestSchema,
   ModelOutputSchema,
   validateModelOutput,
+  type AnalyzeRequest,
+  type AnalyzeResponse,
   type ModelOutput,
 } from "@/lib/analysis";
+import type { ProgressEvent, Stage } from "@/lib/progress";
 import { describeError, getClient, MODEL } from "@/lib/server/anthropic";
+import { corsHeaders, json, preflight } from "@/lib/server/cors";
 import { ANALYZE_SYSTEM, analyzeUserMessage } from "@/lib/server/prompts";
 
 export const maxDuration = 120;
 
-/**
- * POST /api/analyze
- * Server-side only: the API key never reaches the browser. Transcripts are sent to the
- * model for analysis and are not logged or stored here.
- */
-export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "bad_request" }, { status: 400 });
-  }
-  const parsed = AnalyzeRequestSchema.safeParse(body);
-  if (!parsed.success) return Response.json({ error: "bad_request" }, { status: 400 });
-  const input = parsed.data;
+type Outcome = { ok: true; value: AnalyzeResponse } | { ok: false; error: string; status: number };
+type OnStage = (stage: Stage, moments?: number) => void;
 
+/**
+ * Works out how far along the answer is from the JSON streaming in. The model writes the
+ * keys in schema order (title, sections, flags with their versions, vagueWords), so each
+ * key appearing is a real step, not a timer.
+ */
+function tracker(onStage: OnStage) {
+  let text = "";
+  let last: Stage = "reading";
+  let moments = 0;
+  return (delta: string) => {
+    text += delta;
+    let next: Stage = last;
+    if (text.includes('"vagueWords"')) next = "finishing";
+    else if (text.includes('"versions"')) next = "versions";
+    else if (text.includes('"flags"')) next = "moments";
+    else if (text.includes('"sections"')) next = "sections";
+    const count = (text.match(/"quote"\s*:/g) ?? []).length;
+    if (next !== last || (next === "moments" || next === "versions") && count !== moments) {
+      last = next;
+      moments = count;
+      onStage(next, count || undefined);
+    }
+  };
+}
+
+async function runAnalysis(input: AnalyzeRequest, onStage: OnStage): Promise<Outcome> {
   const client = getClient();
-  if (!client) return Response.json({ error: "not_configured" }, { status: 503 });
+  if (!client) return { ok: false, error: "not_configured", status: 503 };
 
   const messages: { role: "user" | "assistant"; content: string }[] = [
     { role: "user", content: analyzeUserMessage(input) },
@@ -35,9 +52,10 @@ export async function POST(request: Request) {
 
   // One try plus one retry. On a bad output, the retry says exactly what was wrong.
   for (let attempt = 0; attempt < 2; attempt++) {
+    onStage("reading");
     let output: ModelOutput | null = null;
     try {
-      const res = await client.beta.messages.parse({
+      const stream = client.beta.messages.stream({
         model: MODEL,
         max_tokens: 16000,
         betas: ["server-side-fallback-2026-07-01"],
@@ -46,15 +64,16 @@ export async function POST(request: Request) {
         output_config: { effort: "medium", format: betaZodOutputFormat(ModelOutputSchema) },
         messages,
       });
-      if (res.stop_reason === "refusal") {
-        return Response.json({ error: "analysis_failed" }, { status: 502 });
-      }
-      output = res.parsed_output ?? null;
+      const track = tracker(onStage);
+      stream.on("text", (delta) => track(delta));
+      const res = await stream.finalMessage();
+      if (res.stop_reason === "refusal") return { ok: false, error: "analysis_failed", status: 502 };
+      output = (res.parsed_output as ModelOutput | null | undefined) ?? null;
     } catch (err) {
       const kind = describeError(err);
       console.error(`[analyze] attempt ${attempt + 1} failed: ${kind}`); // never log the transcript
-      if (kind === "auth") return Response.json({ error: "not_configured" }, { status: 503 });
-      if (kind === "rate_limit") return Response.json({ error: "busy" }, { status: 503 });
+      if (kind === "auth") return { ok: false, error: "not_configured", status: 503 };
+      if (kind === "rate_limit") return { ok: false, error: "busy", status: 503 };
       continue;
     }
 
@@ -67,7 +86,7 @@ export async function POST(request: Request) {
     }
 
     const result = validateModelOutput(input.transcript, input.priorities, output);
-    if (result.ok) return Response.json(result.value);
+    if (result.ok) return { ok: true, value: result.value };
 
     console.error(`[analyze] attempt ${attempt + 1} invalid: ${result.reason}`);
     messages.push(
@@ -78,6 +97,54 @@ export async function POST(request: Request) {
       },
     );
   }
+  return { ok: false, error: "analysis_failed", status: 502 };
+}
 
-  return Response.json({ error: "analysis_failed" }, { status: 502 });
+export function OPTIONS(request: Request) {
+  return preflight(request);
+}
+
+/**
+ * POST /api/analyze
+ * Server-side only: the API key never reaches the browser. Transcripts are sent to the
+ * model for analysis and are not logged or stored here.
+ *
+ * With `Accept: application/x-ndjson`, the response is a stream of progress lines
+ * ({type:"stage"}), ending with {type:"result"} or {type:"error"}. Otherwise it's plain JSON.
+ */
+export async function POST(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json(request, { error: "bad_request" }, 400);
+  }
+  const parsed = AnalyzeRequestSchema.safeParse(body);
+  if (!parsed.success) return json(request, { error: "bad_request" }, 400);
+  const input = parsed.data;
+
+  if (!getClient()) return json(request, { error: "not_configured" }, 503);
+
+  if (!(request.headers.get("accept") ?? "").includes("application/x-ndjson")) {
+    const out = await runAnalysis(input, () => {});
+    return out.ok ? json(request, out.value) : json(request, { error: out.error }, out.status);
+  }
+
+  const enc = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (e: ProgressEvent) => controller.enqueue(enc.encode(`${JSON.stringify(e)}\n`));
+      try {
+        const out = await runAnalysis(input, (stage, moments) => send({ type: "stage", stage, moments }));
+        send(out.ok ? { type: "result", data: out.value } : { type: "error", error: out.error });
+      } catch {
+        send({ type: "error", error: "analysis_failed" });
+      } finally {
+        controller.close();
+      }
+    },
+  });
+  return new Response(stream, {
+    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", ...corsHeaders(request) },
+  });
 }
