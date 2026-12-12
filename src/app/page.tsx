@@ -148,15 +148,15 @@ export default function HomePage() {
               {most.map((w, i) => {
                 const delta = thisWeek.length && w.prev ? Math.round(((w.count - w.prev) / w.prev) * 100) : null;
                 return (
-                  <li key={w.word} className="grid grid-cols-[22px_minmax(90px,150px)_1fr_auto] items-center gap-3">
+                  <li key={w.word} className="grid grid-cols-[22px_1fr_auto] items-center gap-3 sm:grid-cols-[22px_minmax(90px,150px)_1fr_auto]">
                     <span className="text-[12px] tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
                     <span className="flex min-w-0 items-center gap-2">
                       <span className="truncate text-[15px] font-medium">“{w.word}”</span>
                       {w.crutch && (
-                        <span className="rounded-full bg-black/[0.05] px-1.5 py-px text-[10.5px] font-medium uppercase tracking-wide text-muted">crutch</span>
+                        <span className="hidden rounded-full bg-black/[0.05] px-1.5 py-px text-[10.5px] font-medium uppercase tracking-wide text-muted sm:inline">crutch</span>
                       )}
                     </span>
-                    <span className="h-2.5 overflow-hidden rounded-full bg-black/[0.05]" aria-hidden>
+                    <span className="hidden h-2.5 overflow-hidden rounded-full bg-black/[0.05] sm:block" aria-hidden>
                       <span
                         className="bar-grow-x block h-full rounded-full"
                         style={{
