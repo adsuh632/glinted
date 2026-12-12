@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useSettings } from "@/lib/storage";
 import { applyTheme } from "@/lib/theme";
+import { importInbox } from "@/lib/inbox";
 import { Sidebar } from "./Sidebar";
 import { MobileTabBar } from "./MobileTabBar";
 import { PasteDialog } from "./recorder/PasteDialog";
@@ -34,6 +35,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, [theme, palette]);
+
+  // Pick up anything recorded with the Chrome extension.
+  useEffect(() => {
+    importInbox();
+    const on = () => importInbox();
+    window.addEventListener("glinted-inbox", on);
+    return () => window.removeEventListener("glinted-inbox", on);
+  }, []);
 
   if (isOnboarding) return <main className="min-h-dvh">{children}</main>;
 

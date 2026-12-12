@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<style>
+  body { width: 300px; margin: 0; font: 13.5px/1.5 Inter, ui-sans-serif, system-ui, sans-serif; color: #17171c; background: #f4f4f8; }
+  main { padding: 16px; }
+  header { display: flex; align-items: center; gap: 10px; }
+  .orb { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 30% 28%, #fff, transparent 32%), radial-gradient(circle at 70% 75%, #ffc8e4, transparent 55%), linear-gradient(135deg, #a9b8ff, #d6bcff); }
+  h1 { font-size: 17px; letter-spacing: -0.02em; margin: 0; }
+  .card { background: #fff; border-radius: 14px; padding: 12px; margin-top: 12px; }
+  .muted { color: #66667a; }
+  button, .link { font: inherit; font-weight: 500; border-radius: 999px; padding: 8px 14px; cursor: pointer; border: 0; }
+  .primary { background: #17171c; color: #fff; width: 100%; }
+  .secondary { background: #fff; border: 1px solid #e7e6ef; color: #17171c; }
+  label { display: block; font-weight: 500; margin-bottom: 4px; }
+  input { width: 100%; box-sizing: border-box; font: inherit; border: 1px solid #e7e6ef; border-radius: 10px; padding: 7px 10px; }
+  kbd { font: 500 11.5px/1 inherit; padding: 3px 6px; border-radius: 6px; background: #eceaf3; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  a { color: #295ceb; }
+</style>
+<main>
+  <header><span class="orb"></span><h1>glinted</h1></header>
+  <div class="card">
+    <p id="status" class="muted" style="margin:0 0 10px">Ready.</p>
+    <button id="toggle" class="primary" type="button">Start recording</button>
+    <p class="muted" style="margin:8px 0 0">Or press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> on any site. <a href="#" id="shortcuts">Change</a></p>
+  </div>
+  <div class="card" id="pending-card" hidden>
+    <p id="pending" style="margin:0 0 8px"></p>
+    <button id="open" class="secondary" type="button">Open glinted</button>
+  </div>
+  <div class="card">
+    <div class="row">
+      <span id="site-label">Pill on this site</span>
+      <button id="site" class="secondary" type="button">Hide</button>
+    </div>
+  </div>
+  <div class="card">
+    <label for="base">glinted address</label>
+    <input id="base" type="url" placeholder="http://localhost:3000" />
+    <p class="muted" style="margin:6px 0 0">Set automatically when you open glinted.</p>
+  </div>
+</main>
+<script type="module" src="popup.js"></script>
+</html>

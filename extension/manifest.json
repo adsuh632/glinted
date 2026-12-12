@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "glinted",
+  "short_name": "glinted",
+  "version": "0.1.0",
+  "description": "Record a conversation from any website. glinted shows where you lost the listener and better ways to say it.",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "glinted" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "offscreen", "tabs"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-recording": {
+      "suggested_key": { "default": "Alt+Shift+G", "mac": "Alt+Shift+G" },
+      "description": "Start or stop recording"
+    }
+  }
+}
