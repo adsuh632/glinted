@@ -283,3 +283,19 @@ treats as product rules: one accent (#295CEB) for flags and highlights, Inter fo
 The user is creating the repo and deploying it themselves, so this step became a README: what the app does,
 how analysis keeps your exact words, local setup, the one env var, and Vercel deploy steps (dashboard and CLI).
 It also covers how the app behaves with no key, so a reviewer can try it before adding one.
+
+## Step 11: High-fi screens in Figma
+
+New page **"High-fi screens"** in the challenge file, built as editable layers, not screenshots (no image fills
+on the page):
+- **Tokens:** a local `glinted` variable collection (colors including the four iris tints, card/control radius,
+  spacing), text styles (Display, Stat, Title, Heading, Body, Transcript, Small, Label, Caption), and effect styles
+  (Glass card, Pill glow). Every surface and text color is bound to a variable.
+- **Components:** icons (imported from the app's SVGs), Priority shape (6 variants), Orb, Nav item
+  (Default/Active, with label and icon-swap properties), Sidebar, Chip, Stat card, Record pill (Idle / Listening /
+  Processing / Saved).
+- **Screens (1440×900):** Home; Recap with the moment drawer open; Insights; Onboarding; plus a Record pill states board
+  with notes on motion.
+- **What didn't work:** pill variants were clipped after `combineAsVariants` reset their sizing, and the orb turned into a
+  rounded square when an instance was scaled up because its radius was a fixed 24. Both were fixed in the components.
+- **Not drawn:** Speaking profile, Settings and the mobile layouts. They're in the running app.
