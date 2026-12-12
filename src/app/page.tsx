@@ -6,22 +6,17 @@ import { formatDay, formatDuration } from "@/lib/metrics";
 import { PRIORITY_INFO } from "@/lib/priorities";
 import { buildSamples } from "@/lib/sample-data";
 import { addConversations, useConversations, useSettings } from "@/lib/storage";
-import {
-  inRange,
-  periodBounds,
-  priorityStat,
-  startOfDay,
-  totalCrutches,
-  wordOfTheDay,
-} from "@/lib/stats";
+import { describeChange, inRange, periodBounds, priorityStat, topWords, wordOfTheDay } from "@/lib/stats";
 import { Button, Card, Chip, Label, Orb, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { CountUp } from "@/components/CountUp";
 import { PendingRow } from "@/components/PendingRow";
 import { useNow } from "@/lib/use-now";
 import { usePatterns } from "@/lib/use-patterns";
 import { useRecorder } from "@/components/recorder/RecorderProvider";
-import { PRIORITY_STYLE, Shape } from "@/components/Shape";
-import type { Priority } from "@/lib/types";
+import { PRIORITY_STYLE, Shape, tintBg } from "@/components/Shape";
+import { Ring } from "@/components/Ring";
+import { AiGlyph } from "@/components/AiGlyph";
+import { AskCard } from "@/components/chat/AskCard";
 
 function greeting() {
   const h = new Date().getHours();
@@ -31,17 +26,15 @@ function greeting() {
   return "Good evening";
 }
 
-function StatCard({ value, label, priority }: { value: string; label: string; priority?: Priority }) {
+/** A big number in the page header, like the moodboard's "Tasks done 2,543". */
+function HeaderStat({ value, label }: { value: string; label: string }) {
   return (
-    <Card className="relative overflow-hidden p-5">
-      {priority && (
-        <Shape priority={priority} size={120} className="pointer-events-none absolute -bottom-10 -right-6 -rotate-12 opacity-[0.22]" />
-      )}
-      <p className="text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
+    <div>
+      <p className="text-[12.5px] text-muted">{label}</p>
+      <p className="mt-0.5 text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
         <CountUp value={value} />
       </p>
-      <p className="mt-2.5 text-[13px] text-muted">{label}</p>
-    </Card>
+    </div>
   );
 }
 
@@ -102,54 +95,134 @@ export default function HomePage() {
   const { crutchWords, priorities } = settings;
   const week = periodBounds("week", now);
   const thisWeek = inRange(conversations, week.start, week.end);
-  const today = inRange(conversations, startOfDay(now), now + 1);
-
-  // Show today's counts for the two crutch words you use most this week.
-  const weekCounts = totalCrutches(thisWeek, crutchWords);
-  const todayCounts = totalCrutches(today, crutchWords);
-  const topWords = [...crutchWords]
-    .sort((a, b) => (weekCounts[b] ?? 0) - (weekCounts[a] ?? 0))
-    .slice(0, 2);
+  const lastWeek = inRange(conversations, week.prevStart, week.prevEnd);
 
   const top = priorities[0];
   const topStat = top ? priorityStat(top, thisWeek, crutchWords) : null;
+  const topChange = top && topStat ? describeChange(topStat, priorityStat(top, lastWeek, crutchWords), "last week") : null;
   const word = wordOfTheDay(conversations, now);
   const n = thisWeek.length;
+  const minutes = Math.round(thisWeek.reduce((a, c) => a + c.durationSec, 0) / 60);
+  const momentsThisWeek = thisWeek.reduce((a, c) => a + visibleFlags(c, priorities).length, 0);
+  // Fall back to everything recorded when this week is empty, so the card isn't blank.
+  const wordsSource = thisWeek.length ? thisWeek : conversations;
+  const most = topWords(wordsSource, thisWeek.length ? lastWeek : [], crutchWords, 6);
+  const maxCount = Math.max(1, ...most.map((w) => w.count));
+  const firstName = settings.name.trim().split(/\s+/)[0];
 
   return (
     <PageBody>
-      <div className="mb-2"><Orb size={44} /></div>
-      <PageHeader
-        title={greeting()}
-        subtitle={
-          n === 0
-            ? "Nothing recorded this week yet."
-            : `You recorded ${n} conversation${n === 1 ? "" : "s"} this week.`
-        }
-        right={
+      <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex items-center gap-4">
+          <Orb size={48} />
+          <div>
+            <h1 className="font-display text-[28px] leading-[1.1] md:text-[34px]">
+              {greeting()}
+              {firstName ? `, ${firstName}` : ""}
+            </h1>
+            <p className="mt-1.5 text-[14px] text-muted">
+              {n === 0 ? "Nothing recorded this week yet." : "Here’s how you’ve been talking this week."}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-end gap-6 sm:gap-8">
+          <HeaderStat value={`${n}`} label={`conversation${n === 1 ? "" : "s"} this week`} />
+          <HeaderStat value={`${minutes}`} label="minutes talked" />
+          <HeaderStat value={`${momentsThisWeek}`} label="moments to look at" />
           <Button variant="secondary" onClick={() => openPaste()}>
             Paste a transcript
           </Button>
-        }
-      />
+        </div>
+      </header>
 
-      <section aria-label="Today" className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-        {topWords.map((w) => (
-          <StatCard key={w} value={`${todayCounts[w] ?? 0}`} label={`“${w}” today`} />
-        ))}
-        {topStat && (
-          <StatCard
-            value={topStat.display}
-            label={top === "fewer-crutch-words" || top === "wider-vocabulary" || top === "pace"
-              ? `${topStat.label} this week`
-              : `stories ${topStat.label} this week`}
-            priority={top}
-          />
+      <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card className="p-5 lg:col-span-2">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-[16px] font-semibold">Words you said most</h2>
+            <p className="text-[13px] text-muted">{thisWeek.length ? "This week vs last week" : "Everything you’ve recorded"}</p>
+          </div>
+          {most.length === 0 ? (
+            <p className="mt-4 text-[14px] text-muted">Record a little more and your most-used words show up here.</p>
+          ) : (
+            <ul className="mt-4 flex flex-col gap-2.5">
+              {most.map((w, i) => {
+                const delta = thisWeek.length && w.prev ? Math.round(((w.count - w.prev) / w.prev) * 100) : null;
+                return (
+                  <li key={w.word} className="grid grid-cols-[22px_minmax(90px,150px)_1fr_auto] items-center gap-3">
+                    <span className="text-[12px] tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-[15px] font-medium">“{w.word}”</span>
+                      {w.crutch && (
+                        <span className="rounded-full bg-black/[0.05] px-1.5 py-px text-[10.5px] font-medium uppercase tracking-wide text-muted">crutch</span>
+                      )}
+                    </span>
+                    <span className="h-2.5 overflow-hidden rounded-full bg-black/[0.05]" aria-hidden>
+                      <span
+                        className="bar-grow-x block h-full rounded-full"
+                        style={{
+                          width: `${(w.count / maxCount) * 100}%`,
+                          background: w.crutch
+                            ? "linear-gradient(90deg, var(--color-iris-1), var(--color-iris-3))"
+                            : "linear-gradient(90deg, var(--color-iris-4), var(--color-iris-2))",
+                          animationDelay: `${i * 60}ms`,
+                        }}
+                      />
+                    </span>
+                    <span className="flex min-w-[92px] items-baseline justify-end gap-2 text-right">
+                      <span className="text-[15px] font-semibold tabular-nums">{w.count}×</span>
+                      {delta != null && delta !== 0 && (
+                        <span className={`text-[12px] tabular-nums ${w.crutch ? (delta < 0 ? "text-accent" : "text-muted") : "text-muted"}`}>
+                          {delta > 0 ? "↑" : "↓"} {Math.abs(delta)}%
+                        </span>
+                      )}
+                      {thisWeek.length > 0 && !w.prev && <span className="text-[12px] text-muted">new</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+
+        {top && topStat && (
+          <Card className="relative flex flex-col overflow-hidden p-5">
+            <Shape priority={top} size={110} className="pointer-events-none absolute -right-8 -top-8 rotate-12 opacity-[0.18]" />
+            <p className="flex items-center gap-2 text-[13px] font-medium">
+              <Shape priority={top} size={16} />
+              {PRIORITY_INFO[top].label}
+            </p>
+            <div className="mt-3 flex flex-1 items-center gap-5">
+              {topStat.hits != null ? (
+                <Ring value={topStat.value} from={PRIORITY_STYLE[top].from} to={PRIORITY_STYLE[top].to}>
+                  <span>
+                    <span className="block text-[26px] font-semibold leading-none tabular-nums">
+                      {topStat.value == null ? "—" : `${Math.round(topStat.value * 100)}%`}
+                    </span>
+                    <span className="mt-1 block text-[11.5px] text-muted">this week</span>
+                  </span>
+                </Ring>
+              ) : (
+                <p className="text-[40px] font-semibold leading-none tabular-nums"><CountUp value={topStat.display} /></p>
+              )}
+              <div className="min-w-0">
+                <p className="text-[14px] leading-snug">
+                  {topStat.hits != null ? (
+                    <><span className="font-semibold">{topStat.display}</span> stories {topStat.label}</>
+                  ) : (
+                    topStat.label
+                  )}
+                </p>
+                <p className={`mt-1.5 text-[13px] ${topChange?.tone === "good" ? "font-medium text-accent" : "text-muted"}`}>
+                  {topChange?.text ?? "Nothing to compare from last week"}
+                </p>
+              </div>
+            </div>
+          </Card>
         )}
-      </section>
+      </div>
 
-      <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_360px]">
-        <Card className="p-5">
+      <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+        <Card className="p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
             <h2 className="text-[16px] font-semibold">Recent conversations</h2>
             <Link href="/conversations" className="text-[13px] text-muted hover:text-ink">
@@ -164,7 +237,7 @@ export default function HomePage() {
                 <li key={c.id}>
                   <Link
                     href={`/conversations/${c.id}`}
-                    className="-mx-2 flex items-center justify-between gap-4 rounded-[10px] px-2 py-3.5 transition-colors duration-150 hover:bg-bg"
+                    className="-mx-2 flex items-center justify-between gap-4 rounded-[10px] px-2 py-3.5 transition-colors duration-150 hover:bg-black/[0.03]"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-medium">{c.title}</span>
@@ -189,18 +262,18 @@ export default function HomePage() {
           {top && (
             <Card
               className="relative overflow-hidden p-5"
-              style={{ background: `linear-gradient(150deg, rgb(255 255 255 / 0.85) 45%, ${PRIORITY_STYLE[top].tint})` }}
+              style={{ background: `linear-gradient(150deg, color-mix(in oklab, var(--color-white) 85%, transparent) 45%, ${tintBg(top, 24)})` }}
             >
               <Shape priority={top} size={96} className="pointer-events-none absolute -right-5 -top-5 rotate-12 opacity-70" />
-              <Label>This week&apos;s focus</Label>
+              <Label className="flex items-center gap-1.5">
+                {ai && <AiGlyph kind="flower" size={16} />}
+                This week&apos;s focus
+              </Label>
               <p className="mt-1.5 text-[20px] font-semibold leading-snug">
                 {ai?.weeklyFocus.title ?? PRIORITY_INFO[top].label}
               </p>
               <p className="mt-2 text-[14px] leading-relaxed text-muted">
-                {ai?.weeklyFocus.tip ?? PRIORITY_INFO[top].tip}{" "}
-                {topStat?.hits != null && topStat.of
-                  ? `${topStat.hits} of ${topStat.of} stories so far.`
-                  : ""}
+                {ai?.weeklyFocus.tip ?? PRIORITY_INFO[top].tip}
               </p>
             </Card>
           )}
@@ -211,6 +284,7 @@ export default function HomePage() {
               Instead of “{word.insteadOf}”{word.meaning ? `, when you mean ${word.meaning}.` : "."}
             </p>
           </Card>
+          <AskCard />
         </div>
       </div>
     </PageBody>

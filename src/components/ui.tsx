@@ -59,7 +59,7 @@ export function Chip({ children, tone = "accent" }: { children: ReactNode; tone?
 }
 
 const btn = {
-  primary: "bg-ink text-white hover:bg-ink/90",
+  primary: "bg-ink text-on-ink hover:bg-ink/90",
   secondary: "border border-border bg-white/80 text-ink hover:bg-white",
   ghost: "text-muted hover:text-ink hover:bg-black/[0.04]",
   danger: "border border-warning/30 bg-card text-warning hover:bg-warning/5",

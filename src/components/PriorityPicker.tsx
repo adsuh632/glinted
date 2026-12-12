@@ -3,7 +3,7 @@
 import { PRIORITY_INFO } from "@/lib/priorities";
 import { PRIORITIES, type Priority } from "@/lib/types";
 import { CheckIcon } from "./icons";
-import { PRIORITY_STYLE, Shape } from "./Shape";
+import { Shape, tintBg } from "./Shape";
 
 export const MAX_PRIORITIES = 3;
 
@@ -58,11 +58,11 @@ export function PriorityPicker({
                 ? "border-accent shadow-[0_0_0_1px_var(--color-accent),var(--shadow-card)]"
                 : "glass border-white/80 shadow-[var(--shadow-card)] hover:bg-white"
             } ${!on && full ? "opacity-50" : ""}`}
-            style={on ? { background: `linear-gradient(160deg, #fff 40%, ${PRIORITY_STYLE[p].tint})` } : undefined}
+            style={on ? { background: `linear-gradient(160deg, var(--color-white) 40%, ${tintBg(p, 22)})` } : undefined}
           >
             <span
               className="mb-3 grid size-11 place-items-center rounded-[14px] transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-105"
-              style={{ background: PRIORITY_STYLE[p].tint }}
+              style={{ background: tintBg(p) }}
             >
               <Shape priority={p} size={24} />
             </span>
@@ -70,7 +70,7 @@ export function PriorityPicker({
               <span
                 aria-hidden
                 className={`grid size-[22px] shrink-0 place-items-center rounded-full border text-[12px] font-semibold transition-colors duration-150 ${
-                  on ? "border-accent bg-accent text-white" : "border-border bg-white/70 text-transparent"
+                  on ? "border-accent bg-accent text-on-ink" : "border-border bg-white/70 text-transparent"
                 }`}
               >
                 {on ? order : <CheckIcon width={12} height={12} />}

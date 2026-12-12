@@ -27,6 +27,91 @@
   --ease-calm: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* Text and fills that sit on top of an ink-colored surface (primary buttons). */
+@theme {
+  --color-on-ink: #ffffff;
+  /* The recording pill stays dark in both themes. */
+  --color-pill: #15151b;
+}
+
+/* Glow colors behind the page. Each palette swaps these and the orb colors. */
+:root {
+  --glow-1: rgb(214 188 255 / 0.55);
+  --glow-2: rgb(169 184 255 / 0.35);
+  --glow-3: rgb(191 230 255 / 0.55);
+  --glow-4: rgb(255 200 228 / 0.35);
+  --ring-1: #6f7cff; --ring-2: #b89bff; --ring-3: #ff8ec4; --ring-4: #ffc09a; --ring-5: #5cc2ff;
+  color-scheme: light;
+}
+
+/* Palette experiments from the moodboard. "iris" is the default above. */
+:root[data-palette="sorbet"] {
+  /* Pink, peach and mint, from the AI assistant mobile shots. */
+  --color-iris-1: #ffb8c6;
+  --color-iris-2: #ffd3b0;
+  --color-iris-3: #f7a8d0;
+  --color-iris-4: #c9ecc0;
+  --color-accent: #d6336c;
+  --color-accent-tint: #ffeef3;
+  --glow-1: rgb(255 184 198 / 0.55);
+  --glow-2: rgb(255 214 176 / 0.45);
+  --glow-3: rgb(201 236 192 / 0.6);
+  --glow-4: rgb(247 168 208 / 0.35);
+  --ring-1: #ff8fab; --ring-2: #ffb38a; --ring-3: #f7a8d0; --ring-4: #b8e6a8; --ring-5: #ffd36e;
+}
+:root[data-palette="lime"] {
+  /* Lime and sky, from the growth-dashboard shot. */
+  --color-iris-1: #d9f26b;
+  --color-iris-2: #b6f0a0;
+  --color-iris-3: #f3ffb0;
+  --color-iris-4: #a8dcff;
+  --color-accent: #2f7d32;
+  --color-accent-tint: #ecf8dc;
+  --glow-1: rgb(217 242 107 / 0.55);
+  --glow-2: rgb(182 240 160 / 0.4);
+  --glow-3: rgb(168 220 255 / 0.6);
+  --glow-4: rgb(243 255 176 / 0.4);
+  --ring-1: #c6ec3c; --ring-2: #7fd88f; --ring-3: #5cc2ff; --ring-4: #e6ff7a; --ring-5: #9fe0c0;
+}
+
+/* Dark theme. Tailwind's white/black are remapped so every "white card" and
+   "black tint" utility flips without touching each component. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-white: #1b1b24;
+  --color-black: #ffffff;
+  --color-bg: #0e0e14;
+  --color-card: #1b1b24;
+  --color-border: #2d2d3a;
+  --color-ink: #ececf4;
+  --color-muted: #9b9bb0;
+  --color-on-ink: #111117;
+  --color-accent: #8ea6ff;
+  --color-accent-tint: rgb(142 166 255 / 0.14);
+  --color-warning: #ff7a6e;
+  --color-pill: #22222c;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --shadow-drawer: 0 24px 64px -16px rgb(0 0 0 / 0.7);
+  --glow-1: rgb(130 100 255 / 0.22);
+  --glow-2: rgb(90 120 255 / 0.16);
+  --glow-3: rgb(60 160 255 / 0.16);
+  --glow-4: rgb(255 120 190 / 0.12);
+}
+:root[data-theme="dark"][data-palette="sorbet"] {
+  --color-accent: #ff8fb1;
+  --color-accent-tint: rgb(255 143 177 / 0.14);
+  --glow-1: rgb(255 120 160 / 0.18);
+  --glow-2: rgb(255 170 120 / 0.14);
+  --glow-3: rgb(140 220 140 / 0.12);
+}
+:root[data-theme="dark"][data-palette="lime"] {
+  --color-accent: #c6ec3c;
+  --color-accent-tint: rgb(198 236 60 / 0.12);
+  --glow-1: rgb(198 236 60 / 0.14);
+  --glow-2: rgb(110 220 140 / 0.12);
+  --glow-3: rgb(90 180 255 / 0.14);
+}
+
 html {
   background: var(--color-bg);
 }
@@ -43,10 +128,10 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(42rem 32rem at 88% -8%, rgb(214 188 255 / 0.55), transparent 60%),
-    radial-gradient(36rem 28rem at 62% 4%, rgb(169 184 255 / 0.35), transparent 60%),
-    radial-gradient(40rem 30rem at 6% 104%, rgb(191 230 255 / 0.55), transparent 60%),
-    radial-gradient(30rem 24rem at 40% 110%, rgb(255 200 228 / 0.35), transparent 60%);
+    radial-gradient(42rem 32rem at 88% -8%, var(--glow-1), transparent 60%),
+    radial-gradient(36rem 28rem at 62% 4%, var(--glow-2), transparent 60%),
+    radial-gradient(40rem 30rem at 6% 104%, var(--glow-3), transparent 60%),
+    radial-gradient(30rem 24rem at 40% 110%, var(--glow-4), transparent 60%);
 }
 
 /* Display headings: Inter, tight and confident. */
@@ -55,7 +140,7 @@ body::before {
 /* Frosted glass surface. In the components layer so utilities can override it. */
 @layer components {
   .glass {
-    background: var(--glass-bg, rgb(255 255 255 / 0.72));
+    background: var(--glass-bg, color-mix(in oklab, var(--color-white) 72%, transparent));
     backdrop-filter: blur(20px) saturate(1.4);
     -webkit-backdrop-filter: blur(20px) saturate(1.4);
   }
@@ -70,7 +155,7 @@ body::before {
     radial-gradient(circle at 25% 80%, var(--color-iris-4), transparent 55%),
     radial-gradient(circle at 70% 30%, var(--color-iris-2), transparent 60%),
     linear-gradient(135deg, var(--color-iris-1), var(--color-iris-2));
-  box-shadow: inset 0 -6px 18px rgb(120 110 255 / 0.25), 0 12px 40px -8px rgb(140 120 255 / 0.45);
+  box-shadow: inset 0 -6px 18px color-mix(in oklab, var(--ring-1) 25%, transparent), 0 12px 40px -8px color-mix(in oklab, var(--ring-2) 50%, transparent);
 }
 .orb-drift { animation: orb-drift 9s ease-in-out infinite alternate; }
 @keyframes orb-drift {
@@ -129,7 +214,7 @@ body {
   z-index: -1;
   border-radius: inherit;
   padding: 2px;
-  background: conic-gradient(from var(--ring-angle), #6f7cff, #b89bff, #ff8ec4, #ffc09a, #5cc2ff, #6f7cff);
+  background: conic-gradient(from var(--ring-angle), var(--ring-1), var(--ring-2), var(--ring-3), var(--ring-4), var(--ring-5), var(--ring-1));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -137,12 +222,12 @@ body {
 }
 .pill-ring-fast::before { animation-duration: 1.8s; }
 .pill-glow {
-  box-shadow: 0 12px 32px -8px rgb(120 100 255 / 0.55), 0 6px 18px -6px rgb(255 130 190 / 0.45);
+  box-shadow: 0 12px 32px -8px color-mix(in oklab, var(--ring-1) 55%, transparent), 0 6px 18px -6px color-mix(in oklab, var(--ring-3) 45%, transparent);
 }
 @keyframes ring-spin { to { --ring-angle: 360deg; } }
 @keyframes pill-breathe {
-  0%, 100% { box-shadow: 0 12px 32px -8px rgb(120 100 255 / 0.45), 0 6px 18px -6px rgb(255 130 190 / 0.35); }
-  50% { box-shadow: 0 16px 44px -8px rgb(120 100 255 / 0.7), 0 8px 24px -6px rgb(255 130 190 / 0.55); }
+  0%, 100% { box-shadow: 0 12px 32px -8px color-mix(in oklab, var(--ring-1) 45%, transparent), 0 6px 18px -6px color-mix(in oklab, var(--ring-3) 35%, transparent); }
+  50% { box-shadow: 0 16px 44px -8px color-mix(in oklab, var(--ring-1) 70%, transparent), 0 8px 24px -6px color-mix(in oklab, var(--ring-3) 55%, transparent); }
 }
 .pill-breathe { animation: pill-breathe 2.4s ease-in-out infinite; }
 
@@ -156,3 +241,26 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* The AI glyph slowly turns and breathes while the AI is working. */
+@keyframes glyph-think {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.06); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+.glyph-think { animation: glyph-think 4s linear infinite; transform-origin: center; }
+@keyframes bar-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.bar-grow-x { transform-origin: left; animation: bar-grow-x 500ms var(--ease-calm) both; }
+
+/* "Thinking…" text with a light sweeping across it. */
+.shimmer-text {
+  background: linear-gradient(90deg, var(--color-muted) 30%, var(--color-ink) 50%, var(--color-muted) 70%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.2s linear infinite;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }

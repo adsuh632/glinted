@@ -43,3 +43,21 @@ export const SparkIcon = (p: P) => (
 export const MicIcon = (p: P) => (
   <svg {...base} {...p}><rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V20.5" /></svg>
 );
+export const SunIcon = (p: P) => (
+  <svg {...base} {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>
+);
+export const MoonIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" /></svg>
+);
+export const AskIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M12 3.5c.5 3.6 2 5.6 5.5 6.3.7.1.7 1.1 0 1.2-3.5.7-5 2.7-5.5 6.3-.1.7-1 .7-1.1 0-.5-3.6-2-5.6-5.5-6.3-.7-.1-.7-1.1 0-1.2 3.5-.7 5-2.7 5.5-6.3.1-.7 1-.7 1.1 0z" /><path d="M18.5 16.5v4M16.5 18.5h4" /></svg>
+);
+export const ArrowUpIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+);
+export const ArrowUpRightIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M7 17 17 7M9 7h8v8" /></svg>
+);
+export const PlusIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M12 5v14M5 12h14" /></svg>
+);

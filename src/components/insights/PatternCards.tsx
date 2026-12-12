@@ -5,7 +5,7 @@ import { PRIORITY_INFO } from "@/lib/priorities";
 import { MIN_CONVERSATIONS } from "@/lib/patterns";
 import { usePatterns } from "@/lib/use-patterns";
 import { Card, Label, Skeleton } from "../ui";
-import { PRIORITY_STYLE, Shape } from "../Shape";
+import { Shape, tintBg } from "../Shape";
 
 /**
  * Pattern cards on Insights. Prefers the AI-written cards (from numbers only) and falls
@@ -59,7 +59,7 @@ export function PatternCards({ compact = false }: { compact?: boolean }) {
               {p.priority && (
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium text-ink"
-                  style={{ background: PRIORITY_STYLE[p.priority].tint }}
+                  style={{ background: tintBg(p.priority) }}
                 >
                   <Shape priority={p.priority} size={12} />
                   {PRIORITY_INFO[p.priority].label}

@@ -12,6 +12,7 @@ const KEYS = {
   settings: "glinted.settings.v1",
   conversations: "glinted.conversations.v1",
   patterns: "glinted.patterns.v1",
+  chat: "glinted.chat.v1",
 } as const;
 
 type Listener = () => void;
@@ -135,6 +136,21 @@ export function savePatternsCache(c: PatternsCache) {
   return write(KEYS.patterns, c);
 }
 
+// ---- Ask glinted: the current chat ----
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+  /** Set on an assistant message that didn't finish. */
+  error?: string;
+}
+const NO_CHAT: ChatMessage[] = [];
+export function getChat(): ChatMessage[] {
+  return read<ChatMessage[]>(KEYS.chat, NO_CHAT);
+}
+export function saveChat(messages: ChatMessage[]) {
+  return write(KEYS.chat, messages);
+}
+
 // ---- React hooks ----
 // The server render has no localStorage, so hooks return `null` until hydrated.
 export function useSettings(): Settings | null {
@@ -142,6 +158,9 @@ export function useSettings(): Settings | null {
 }
 export function useConversations(): Conversation[] | null {
   return useSyncExternalStore(subscribe, getConversations, () => null);
+}
+export function useChat(): ChatMessage[] | null {
+  return useSyncExternalStore(subscribe, getChat, () => null);
 }
 export function usePatternsCache(): PatternsCache | null {
   return useSyncExternalStore(subscribe, getPatternsCache, () => null);

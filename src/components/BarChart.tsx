@@ -68,10 +68,10 @@ export function BarChart({ bars, unit, height = 168 }: { bars: Bar[]; unit: stri
             <div
               role="tooltip"
               style={{ left: `clamp(80px, ${((activeIndex + 0.5) / bars.length) * 100}%, calc(100% - 80px))` }}
-              className="pointer-events-none absolute -top-2 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-[10px] bg-ink px-3 py-2 text-[12.5px] text-white shadow-[0_8px_24px_-8px_rgb(24_24_27/0.35)]"
+              className="pointer-events-none absolute -top-2 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-[10px] bg-ink px-3 py-2 text-[12.5px] text-on-ink shadow-[0_8px_24px_-8px_rgb(24_24_27/0.35)]"
             >
               <span className="font-medium">{active.fullLabel}</span> · {active.value} {unit}
-              {active.note && <span className="text-white/60"> · {active.note}</span>}
+              {active.note && <span className="text-on-ink/60"> · {active.note}</span>}
             </div>
           )}
         </div>

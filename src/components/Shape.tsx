@@ -16,6 +16,12 @@ export const PRIORITY_STYLE: Record<Priority, { from: string; to: string; tint: 
   pace: { from: "#FFAD5C", to: "#FF8AA0", tint: "#FFF3EA", shape: "wave" },
 };
 
+/** A priority's soft background tint that also works in dark mode. */
+export function tintBg(p: Priority, strength = 16) {
+  const st = PRIORITY_STYLE[p];
+  return `light-dark(${st.tint}, color-mix(in oklab, ${st.from} ${strength}%, transparent))`;
+}
+
 type ShapeName = "arrow" | "stack" | "flower" | "squircle" | "sparkle" | "wave" | "orb";
 
 const PATHS: Record<Exclude<ShapeName, "flower" | "stack" | "orb">, string> = {
@@ -50,7 +56,7 @@ export function Shape({
           {[0, 60, 120, 180, 240, 300].map((a) => (
             <ellipse key={a} cx="12" cy="6.6" rx="3.6" ry="5" transform={`rotate(${a} 12 12)`} />
           ))}
-          <circle cx="12" cy="12" r="3.4" fill="#fff" opacity="0.55" />
+          <circle cx="12" cy="12" r="3.4" fill="var(--color-white)" opacity="0.55" />
         </g>
       ) : st.shape === "stack" ? (
         <g fill={fill}>

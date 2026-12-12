@@ -5,7 +5,7 @@ import { APPROACH_LABEL } from "@/lib/priorities";
 import { updateConversation } from "@/lib/storage";
 import { APPROACHES, type Approach, type Conversation, type Flag } from "@/lib/types";
 import { CheckIcon, CloseIcon } from "../icons";
-import { PRIORITY_STYLE, Shape } from "../Shape";
+import { Shape, tintBg } from "../Shape";
 import { PRIORITY_INFO } from "@/lib/priorities";
 
 /** Order the three versions so the style the user picks most comes first. */
@@ -84,7 +84,7 @@ export function MomentDrawer({
   return (
     <>
     {/* Mobile: dim the page behind the bottom sheet; tap to close. */}
-    <div aria-hidden onClick={onClose} className="fade-in fixed inset-0 z-40 bg-ink/25 md:hidden" />
+    <div aria-hidden onClick={onClose} className="fade-in fixed inset-0 z-40 bg-[#0b0b10]/30 md:hidden" />
     <aside
       aria-label="Moment details"
       className="drawer-in glass fixed inset-x-0 bottom-0 z-50 flex max-md:[--glass-bg:#fff] max-md:backdrop-blur-none md:[--glass-bg:rgb(255_255_255/0.72)] max-h-[88dvh] flex-col rounded-t-[24px] border-t border-white/80 shadow-drawer md:inset-x-auto md:inset-y-0 md:right-0 md:z-30 md:max-h-none md:w-[480px] md:rounded-none md:border-l md:border-t-0"
@@ -143,7 +143,7 @@ export function MomentDrawer({
           <p className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
             <span
               className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium text-ink"
-              style={{ background: PRIORITY_STYLE[flag.priority].tint }}
+              style={{ background: tintBg(flag.priority) }}
             >
               <Shape priority={flag.priority} size={14} />
               {PRIORITY_INFO[flag.priority].label}
@@ -183,7 +183,7 @@ export function MomentDrawer({
                   aria-pressed={on}
                   onClick={() => pick(v.approach)}
                   className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors duration-150 ${
-                    on ? "bg-ink text-white hover:bg-ink/90" : "border border-border bg-white hover:bg-bg"
+                    on ? "bg-ink text-on-ink hover:bg-ink/90" : "border border-border bg-white hover:bg-bg"
                   }`}
                 >
                   Sounds like me

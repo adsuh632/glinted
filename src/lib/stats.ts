@@ -210,3 +210,85 @@ export function wordOfTheDay(list: Conversation[], now = Date.now()) {
 export function focusFor(top: Priority | undefined) {
   return top ? PRIORITY_INFO[top] : null;
 }
+
+// Everyday words that say nothing about how you talk, left out of "words you said most".
+const STOPWORDS = new Set(
+  `a about above after again all also am an and any are aren't as at be because been before being below between both but by
+  can can't could couldn't did didn't do does doesn't doing don't down during each few for from further get got had hadn't has
+  hasn't have haven't having he he'd he'll he's her here here's hers herself him himself his how i i'd i'll i'm i've if in into
+  is isn't it it's its itself just let's me more most mustn't my myself no nor not of off on once only or other ought our ours
+  ourselves out over own really same she she'd she'll she's should shouldn't so some such than that that's the their theirs
+  them themselves then there there's these they they'd they'll they're they've this those through to too under until up very
+  was wasn't we we'd we'll we're we've were weren't what what's when when's where where's which while who who's whom why why's
+  with won't would wouldn't you you'd you'll you're you've your yours yourself yourselves said say says going go went gonna
+  wanna one two thing things yeah oh okay ok well even still back just know think like um uh`.split(/\s+/),
+);
+
+export interface WordCount {
+  word: string;
+  count: number;
+  /** Same word's count in the comparison period. */
+  prev: number;
+  crutch: boolean;
+}
+
+/**
+ * The words and phrases you said most: your crutch words plus the content words you
+ * repeat. Counted on this device.
+ */
+export function topWords(list: Conversation[], prevList: Conversation[], crutchWords: string[], n = 6): WordCount[] {
+  const text = (l: Conversation[]) => l.map((c) => c.sections.map((s) => s.text).join(" ")).join(" ");
+  const cur = text(list);
+  const prev = text(prevList);
+  const crutch = countCrutches(cur, crutchWords);
+  const prevCrutch = countCrutches(prev, crutchWords);
+  const crutchTokens = new Set(crutchWords.flatMap((w) => w.toLowerCase().split(/\s+/)));
+
+  const freq = (t: string) => {
+    const m = new Map<string, number>();
+    for (const w of t.toLowerCase().match(/[a-z']+/g) ?? []) {
+      if (w.length < 4 || STOPWORDS.has(w) || crutchTokens.has(w)) continue;
+      m.set(w, (m.get(w) ?? 0) + 1);
+    }
+    return m;
+  };
+  const curF = freq(cur);
+  const prevF = freq(prev);
+
+  const out: WordCount[] = [
+    ...Object.entries(crutch).map(([word, count]) => ({ word, count, prev: prevCrutch[word] ?? 0, crutch: true })),
+    ...[...curF.entries()]
+      .filter(([, c]) => c >= 2)
+      .map(([word, count]) => ({ word, count, prev: prevF.get(word) ?? 0, crutch: false })),
+  ];
+  return out.sort((a, b) => b.count - a.count || (a.crutch ? -1 : 1)).slice(0, n);
+}
+
+export type DailyMetric = "crutch" | "wpm" | "moments";
+
+/**
+ * One value per day for this period and the same weekday/offset in the previous one.
+ * Counts are 0 on quiet days; speaking speed is null (a gap) when nothing was recorded.
+ */
+export function dailyCompare(
+  list: Conversation[],
+  metric: DailyMetric,
+  days: number,
+  crutchWords: string[],
+  priorities: Priority[],
+  now = Date.now(),
+) {
+  const today = startOfDay(now);
+  const value = (start: number) => {
+    const day = inRange(list, start, start + DAY);
+    if (metric === "crutch") return sum(totalCrutches(day, crutchWords));
+    if (metric === "moments") return day.reduce((a, c) => a + c.flags.filter((f) => priorities.includes(f.priority)).length, 0);
+    const words = day.reduce((a, c) => a + c.metrics.wordCount, 0);
+    const mins = day.reduce((a, c) => a + c.durationSec, 0) / 60;
+    return mins > 0 ? Math.round(words / mins) : null;
+  };
+  return Array.from({ length: days }, (_, i) => {
+    const start = today - (days - 1 - i) * DAY;
+    return { start, cur: value(start), prev: value(start - days * DAY) };
+  });
+}

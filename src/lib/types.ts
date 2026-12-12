@@ -84,10 +84,18 @@ export interface Conversation {
 
 export type AnalysisError = "not_configured" | "failed" | "offline" | "busy";
 
+export type ThemePref = "system" | "light" | "dark";
+export const PALETTES = ["iris", "sorbet", "lime"] as const;
+export type Palette = (typeof PALETTES)[number];
+
 export interface Settings {
   onboarded: boolean;
   priorities: Priority[];
   crutchWords: string[];
+  /** What the app calls you. Optional; stays on this device. */
+  name: string;
+  theme: ThemePref;
+  palette: Palette;
 }
 
 export const DEFAULT_CRUTCH_WORDS = [
@@ -103,4 +111,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   priorities: [],
   crutchWords: DEFAULT_CRUTCH_WORDS,
+  name: "",
+  theme: "system",
+  palette: "iris",
 };

@@ -10,7 +10,9 @@ import {
   useConversations,
   useSettings,
 } from "@/lib/storage";
-import { DEFAULT_CRUTCH_WORDS } from "@/lib/types";
+import { DEFAULT_CRUTCH_WORDS, PALETTES, type ThemePref } from "@/lib/types";
+import { PALETTE_INFO } from "@/lib/theme";
+import { Avatar } from "@/components/Sidebar";
 import { PriorityPicker } from "@/components/PriorityPicker";
 import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { CloseIcon } from "@/components/icons";
@@ -19,13 +21,15 @@ function Section({
   title,
   description,
   children,
+  id,
 }: {
   title: string;
   description: string;
   children: React.ReactNode;
+  id?: string;
 }) {
   return (
-    <Card className="p-6">
+    <Card className="scroll-mt-6 p-6" id={id}>
       <h2 className="text-[16px] font-semibold">{title}</h2>
       <p className="mt-1 text-[14px] text-muted">{description}</p>
       <div className="mt-5">{children}</div>
@@ -40,6 +44,7 @@ export default function SettingsPage() {
   const [word, setWord] = useState("");
   const [wordError, setWordError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [name, setName] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -91,6 +96,77 @@ export default function SettingsPage() {
       />
 
       <div className="mt-8 flex flex-col gap-4">
+        <Section id="profile" title="Profile" description="What glinted calls you. It stays on this device.">
+          <form
+            className="flex flex-wrap items-center gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (name != null) announce(saveSettings({ name: name.trim().slice(0, 40) }));
+            }}
+          >
+            <Avatar name={name ?? settings.name} size={48} />
+            <label htmlFor="your-name" className="sr-only">Your name</label>
+            <input
+              id="your-name"
+              value={name ?? settings.name}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => name != null && name.trim() !== settings.name && announce(saveSettings({ name: name.trim().slice(0, 40) }))}
+              placeholder="Your first name"
+              maxLength={40}
+              autoComplete="given-name"
+              className="w-64 rounded-[10px] border border-border bg-card px-3 py-2 text-[14px] placeholder:text-muted"
+            />
+            <Button type="submit" variant="secondary" disabled={name == null || name.trim() === settings.name}>
+              Save
+            </Button>
+          </form>
+        </Section>
+
+        <Section title="Appearance" description="Light or dark, and a color palette to experiment with.">
+          <div role="radiogroup" aria-label="Theme" className="inline-flex rounded-full border border-border bg-white/70 p-1">
+            {(["system", "light", "dark"] as ThemePref[]).map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={settings.theme === t}
+                onClick={() => announce(saveSettings({ theme: t }))}
+                className={`rounded-full px-4 py-1.5 text-[13.5px] capitalize transition-colors duration-150 ${
+                  settings.theme === t ? "bg-ink text-on-ink" : "text-muted hover:text-ink"
+                }`}
+              >
+                {t === "system" ? "Match device" : t}
+              </button>
+            ))}
+          </div>
+          <div role="radiogroup" aria-label="Color palette" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {PALETTES.map((p) => {
+              const on = settings.palette === p;
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => announce(saveSettings({ palette: p }))}
+                  className={`flex items-center gap-3 rounded-[16px] border p-3 text-left transition-colors duration-150 ${
+                    on ? "border-accent bg-accent-tint" : "border-border bg-white/70 hover:bg-white"
+                  }`}
+                >
+                  <span
+                    aria-hidden
+                    className="size-10 shrink-0 rounded-full"
+                    style={{
+                      background: `radial-gradient(circle at 30% 28%, rgb(255 255 255 / 0.9), transparent 34%), radial-gradient(circle at 72% 72%, ${PALETTE_INFO[p].swatch[2]}, transparent 60%), radial-gradient(circle at 24% 80%, ${PALETTE_INFO[p].swatch[3]}, transparent 60%), linear-gradient(135deg, ${PALETTE_INFO[p].swatch[0]}, ${PALETTE_INFO[p].swatch[1]})`,
+                    }}
+                  />
+                  <span className="text-[14px] font-medium">{PALETTE_INFO[p].label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Section>
+
         <Section
           title="Your priorities"
           description="Pick 1–3. Only these get flagged or tracked as progress. Everything else stays neutral. Your first pick sets the weekly focus."
@@ -192,7 +268,7 @@ export default function SettingsPage() {
 
         <Section
           title="Your data"
-          description="Conversations and settings are saved only in this browser. Transcripts are sent to the AI for analysis and aren't stored there. Deleting removes everything from this device and can't be undone."
+          description="Conversations and settings are saved only in this browser. Transcripts are sent to the AI when you analyze a conversation or ask glinted something, and aren't stored there. Deleting removes everything from this device and can't be undone."
         >
           {!confirmDelete ? (
             <Button variant="danger" onClick={() => setConfirmDelete(true)}>

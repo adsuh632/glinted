@@ -45,7 +45,7 @@ export function PasteDialog() {
       ref={ref}
       onClose={closePaste}
       aria-labelledby="paste-title"
-      className="m-auto w-[min(600px,calc(100vw-32px))] rounded-[14px] border border-border bg-card p-0 text-ink shadow-drawer backdrop:bg-ink/20 backdrop:backdrop-blur-[2px]"
+      className="m-auto w-[min(600px,calc(100vw-32px))] rounded-[14px] border border-border bg-card p-0 text-ink shadow-drawer backdrop:bg-[#0b0b10]/30 backdrop:backdrop-blur-[2px]"
     >
       <form onSubmit={submit} className="p-6">
         <div className="flex items-start justify-between gap-4">

@@ -13,9 +13,10 @@ export default function OnboardingPage() {
   const router = useRouter();
   const [picked, setPicked] = useState<Priority[]>([]);
   const [error, setError] = useState(false);
+  const [name, setName] = useState("");
 
   function save() {
-    const ok = saveSettings({ onboarded: true, priorities: picked });
+    const ok = saveSettings({ onboarded: true, priorities: picked, name: name.trim().slice(0, 40) });
     if (!ok) return setError(true);
     router.replace("/");
   }
@@ -38,6 +39,21 @@ export default function OnboardingPage() {
           {APP_NAME} measures everything, but only flags what you pick. Your first pick sets
           your weekly focus.
         </p>
+
+        <div className="mt-6 max-w-[320px]">
+          <label htmlFor="onb-name" className="text-[13px] font-medium">
+            What should we call you? <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input
+            id="onb-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your first name"
+            maxLength={40}
+            autoComplete="given-name"
+            className="mt-1.5 w-full rounded-[12px] border border-border bg-card px-3 py-2 text-[14px] placeholder:text-muted"
+          />
+        </div>
 
         <div className="mt-8">
           <PriorityPicker value={picked} onChange={setPicked} />

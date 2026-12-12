@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { momentsLabel } from "@/lib/flags";
 import { CloseIcon } from "../icons";
@@ -96,16 +97,18 @@ const ERROR_COPY: Record<RecError, { title: string; body: string; paste: boolean
 };
 
 const pillBase =
-  "pill-ring pill-glow pointer-events-auto flex items-center rounded-full bg-ink text-white transition-[width,height,padding,transform] duration-200 ease-[var(--ease-calm)]";
+  "pill-ring pill-glow pointer-events-auto flex items-center rounded-full bg-pill text-[#fff] transition-[width,height,padding,transform] duration-200 ease-[var(--ease-calm)]";
 
 const ctlBtn =
-  "grid size-[26px] shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-white";
+  "grid size-[26px] shrink-0 place-items-center rounded-full bg-[#fff]/10 text-[#fff] transition-colors duration-150 hover:bg-[#fff]/20 focus-visible:outline-[#fff]";
 
 export function RecordingPill() {
   // On phones the moment sheet covers the bottom of the screen, so the pill steps aside.
   const drawerOpen = useDrawerOpen();
   const { state, supported, start, stop, cancel, dismiss, openPaste } = useRecorder();
   const [paused, setPaused] = useState(false);
+  // Ask glinted has its own composer at the bottom; the idle pill steps aside there.
+  const onAsk = usePathname().startsWith("/ask");
 
   // "Saved" and "Didn't catch anything" step back to idle on their own, unless
   // the pointer or keyboard focus is on them (so nobody gets cut off mid-read).
@@ -140,7 +143,7 @@ export function RecordingPill() {
     >
       <p role="status" className="sr-only">{announce}</p>
 
-      {state.kind === "idle" && (
+      {state.kind === "idle" && !onAsk && (
         <button
           type="button"
           onClick={start}
@@ -150,7 +153,7 @@ export function RecordingPill() {
           <span className="orb orb-drift size-7" aria-hidden />
           <span className="text-[14px] font-medium">{supported === false ? "Paste a transcript" : "Record"}</span>
           {supported !== false && (
-            <kbd className="hidden rounded-[6px] md:inline bg-white/15 px-1.5 py-0.5 font-sans text-[11px] text-white/80">Space</kbd>
+            <kbd className="hidden rounded-[6px] md:inline bg-[#fff]/15 px-1.5 py-0.5 font-sans text-[11px] text-[#fff]/80">Space</kbd>
           )}
         </button>
       )}
@@ -161,7 +164,7 @@ export function RecordingPill() {
             {[0, 1, 2].map((i) => (
               <span
                 key={i}
-                className="size-1.5 animate-pulse rounded-full bg-white/70"
+                className="size-1.5 animate-pulse rounded-full bg-[#fff]/70"
                 style={{ animationDelay: `${i * 150}ms` }}
               />
             ))}
@@ -188,7 +191,7 @@ export function RecordingPill() {
             aria-label="Stop and save"
             className={`${ctlBtn} w-0 overflow-hidden opacity-0 group-hover:w-[26px] group-hover:opacity-100 group-focus-within:w-[26px] group-focus-within:opacity-100 [@media(hover:none)]:w-[26px] [@media(hover:none)]:opacity-100`}
           >
-            <span className="size-[9px] rounded-[2px] bg-white" />
+            <span className="size-[9px] rounded-[2px] bg-[#fff]" />
           </button>
         </div>
       )}
@@ -208,7 +211,7 @@ export function RecordingPill() {
           <span>
             {state.analysisError ? (
               <>
-                Saved · <span className="text-white/70">moments unavailable</span>
+                Saved · <span className="text-[#fff]/70">moments unavailable</span>
               </>
             ) : (
               <>Saved · {momentsLabel(state.moments)}</>
@@ -217,7 +220,7 @@ export function RecordingPill() {
           <Link
             href={`/conversations/${state.id}`}
             onClick={dismiss}
-            className="rounded-full px-3 py-1 font-medium text-white underline-offset-4 transition-colors duration-150 hover:bg-white/10 hover:underline focus-visible:outline-white"
+            className="rounded-full px-3 py-1 font-medium text-[#fff] underline-offset-4 transition-colors duration-150 hover:bg-[#fff]/10 hover:underline focus-visible:outline-[#fff]"
           >
             Open
           </Link>
@@ -231,12 +234,12 @@ export function RecordingPill() {
       {state.kind === "error" && (
         <div
           role="alert"
-          className="pointer-events-auto w-[min(420px,calc(100vw-32px))] rounded-[14px] bg-ink p-4 text-white shadow-[0_12px_32px_-8px_rgb(24_24_27/0.4)]"
+          className="pointer-events-auto w-[min(420px,calc(100vw-32px))] rounded-[14px] bg-pill p-4 text-[#fff] shadow-[0_12px_32px_-8px_rgb(24_24_27/0.4)]"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[14px] font-medium">{ERROR_COPY[state.error].title}</p>
-              <p className="mt-1 text-[13px] leading-snug text-white/70">{ERROR_COPY[state.error].body}</p>
+              <p className="mt-1 text-[13px] leading-snug text-[#fff]/70">{ERROR_COPY[state.error].body}</p>
             </div>
             <button type="button" onClick={dismiss} aria-label="Dismiss" className={ctlBtn}>
               <CloseIcon width={12} height={12} strokeWidth={2.25} />
@@ -247,7 +250,7 @@ export function RecordingPill() {
               <button
                 type="button"
                 onClick={start}
-                className="rounded-[8px] bg-white px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-white/90"
+                className="rounded-[8px] bg-[#fff] px-3 py-1.5 text-[13px] font-medium text-[#15151b] transition-colors duration-150 hover:bg-[#fff]/90"
               >
                 Try again
               </button>
@@ -259,7 +262,7 @@ export function RecordingPill() {
                   dismiss();
                   openPaste();
                 }}
-                className="rounded-[8px] bg-white/10 px-3 py-1.5 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-white/20"
+                className="rounded-[8px] bg-[#fff]/10 px-3 py-1.5 text-[13px] font-medium text-[#fff] transition-colors duration-150 hover:bg-[#fff]/20"
               >
                 Paste a transcript
               </button>

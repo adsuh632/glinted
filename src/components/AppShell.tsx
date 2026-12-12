@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useSettings } from "@/lib/storage";
+import { applyTheme } from "@/lib/theme";
 import { Sidebar } from "./Sidebar";
 import { MobileTabBar } from "./MobileTabBar";
 import { PasteDialog } from "./recorder/PasteDialog";
@@ -20,6 +21,19 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (settings && !settings.onboarded && !isOnboarding)
       router.replace("/onboarding");
   }, [settings, isOnboarding, router]);
+
+  // Keep the theme and palette in step with Settings, and with the OS when set to "system".
+  const theme = settings?.theme;
+  const palette = settings?.palette;
+  useEffect(() => {
+    if (!theme || !palette) return;
+    applyTheme(theme, palette);
+    if (theme !== "system") return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const on = () => applyTheme(theme, palette);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [theme, palette]);
 
   if (isOnboarding) return <main className="min-h-dvh">{children}</main>;
 

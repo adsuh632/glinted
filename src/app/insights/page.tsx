@@ -5,25 +5,32 @@ import { PRIORITY_INFO } from "@/lib/priorities";
 import { buildSamples } from "@/lib/sample-data";
 import { addConversations, useConversations, useSettings } from "@/lib/storage";
 import {
-  crutchesPerDay,
+  dailyCompare,
   describeChange,
   inRange,
   periodBounds,
   prevLabel,
   priorityStat,
-  sum,
-  totalCrutches,
   wordsToTry,
+  type DailyMetric,
   type Range,
 } from "@/lib/stats";
 import { PRIORITIES } from "@/lib/types";
 import { useNow } from "@/lib/use-now";
 import { usePatterns } from "@/lib/use-patterns";
-import { BarChart } from "@/components/BarChart";
+import { CompareChart } from "@/components/CompareChart";
+import { AiGlyph } from "@/components/AiGlyph";
+import { ConversationTable } from "@/components/insights/ConversationTable";
 import { CountUp } from "@/components/CountUp";
 import { PatternCards } from "@/components/insights/PatternCards";
-import { Shape } from "@/components/Shape";
+import { PRIORITY_STYLE, Shape } from "@/components/Shape";
 import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
+
+const METRICS: { id: DailyMetric; label: string; long: string }[] = [
+  { id: "crutch", label: "Crutch words", long: "Crutch words per day" },
+  { id: "moments", label: "Moments", long: "Moments flagged per day, for your priorities" },
+  { id: "wpm", label: "Speed", long: "Words per minute, per day" },
+];
 
 const RANGES: { id: Range; label: string }[] = [
   { id: "today", label: "Today" },
@@ -35,6 +42,7 @@ export default function InsightsPage() {
   const settings = useSettings();
   const conversations = useConversations();
   const [range, setRange] = useState<Range>("week");
+  const [metric, setMetric] = useState<DailyMetric>("crutch");
   const now = useNow();
   const { ai } = usePatterns();
 
@@ -52,7 +60,7 @@ export default function InsightsPage() {
               aria-checked={range === r.id}
               onClick={() => setRange(r.id)}
               className={`rounded-[9px] px-3.5 py-1.5 text-[13.5px] transition-colors duration-150 ${
-                range === r.id ? "bg-ink text-white" : "text-muted hover:text-ink"
+                range === r.id ? "bg-ink text-on-ink" : "text-muted hover:text-ink"
               }`}
             >
               {r.label}
@@ -101,21 +109,31 @@ export default function InsightsPage() {
   const others = PRIORITIES.filter((p) => !priorities.includes(p));
 
   const chartDays = range === "month" ? 30 : 7;
-  const perDay = crutchesPerDay(conversations, crutchWords, chartDays, now);
-  const bars = perDay.map((d) => {
+  const daily = dailyCompare(conversations, metric, chartDays, crutchWords, priorities, now);
+  const points = daily.map((d) => {
     const date = new Date(d.start);
     return {
-      key: String(d.start),
       label:
         chartDays > 7
           ? date.toLocaleDateString(undefined, { month: "short", day: "numeric" })
           : date.toLocaleDateString(undefined, { weekday: "short" }),
       fullLabel: date.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }),
-      value: d.total,
-      note: d.conversations ? `${d.conversations} conversation${d.conversations === 1 ? "" : "s"}` : "nothing recorded",
+      cur: d.cur,
+      prev: d.prev,
     };
   });
-  const crutchTotal = sum(totalCrutches(cur, crutchWords));
+  const metricTotal = (k: "cur" | "prev") =>
+    metric === "wpm"
+      ? (() => {
+          const v = daily.map((d) => d[k]).filter((x): x is number => x != null);
+          return v.length ? Math.round(v.reduce((a2, b2) => a2 + b2, 0) / v.length) : null;
+        })()
+      : daily.reduce((acc, d) => acc + (d[k] ?? 0), 0);
+  const curTotal = metricTotal("cur");
+  const prevTotal = metricTotal("prev");
+  const curName = chartDays === 7 ? "This week" : "Last 30 days";
+  const prevName = chartDays === 7 ? "Last week" : "The 30 days before";
+  const rows = (cur.length ? cur : conversations).slice(0, 8);
   // AI suggestions (from vague words only) when available; otherwise the local list.
   const newWords = ai?.newWords ?? wordsToTry(cur.length ? cur : conversations).map((w) => ({ ...w, meaning: "" }));
 
@@ -128,23 +146,31 @@ export default function InsightsPage() {
         {range === "today" ? "today" : range === "week" ? "in the last 7 days" : "in the last 30 days"}
       </p>
 
-      <section aria-label="Your priorities" className={`mt-3 grid grid-cols-1 gap-4 ${priorities.length >= 3 ? "md:grid-cols-3" : priorities.length === 2 ? "md:grid-cols-2" : ""}`}>
-        {priorities.map((p) => {
-          const s = priorityStat(p, cur, crutchWords);
-          const change = describeChange(s, priorityStat(p, prev, crutchWords), pl);
+      <section
+        aria-label="Your priorities"
+        className={`glass mt-3 grid grid-cols-1 overflow-hidden rounded-card border border-white/80 shadow-[var(--shadow-card)] max-md:divide-y md:divide-x divide-border ${priorities.length >= 3 ? "md:grid-cols-3" : priorities.length === 2 ? "md:grid-cols-2" : ""}`}
+      >
+        {priorities.map((p, i) => {
+          const st = priorityStat(p, cur, crutchWords);
+          const change = describeChange(st, priorityStat(p, prev, crutchWords), pl);
+          const ps = PRIORITY_STYLE[p];
           return (
-            <Card key={`${p}-${range}`} className="relative overflow-hidden p-5">
-              <Shape priority={p} size={132} className="pointer-events-none absolute -right-8 -top-8 rotate-12 opacity-[0.16]" />
-              <p className="flex items-center gap-2 text-[13px] font-medium text-ink">
-                <Shape priority={p} size={18} />
+            <div key={`${p}-${range}`} className="relative overflow-hidden p-5 md:p-6">
+              <Shape priority={p} size={132} className="pointer-events-none absolute -right-8 -top-8 rotate-12 opacity-[0.14]" />
+              <p
+                className="text-[30px] font-semibold leading-none tracking-[-0.02em] tabular-nums"
+                style={{ background: `linear-gradient(135deg, ${ps.from}, ${ps.to})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
+              >
+                {String(i + 1).padStart(2, "0")}
+              </p>
+              <p className="mt-3 flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+                <Shape priority={p} size={14} />
                 {PRIORITY_INFO[p].label}
               </p>
-              <p className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
-                <CountUp value={s.display} />
+              <p className="mt-2 text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
+                <CountUp value={st.display} />
               </p>
-              <p className="mt-2 text-[13px] text-muted">
-                {s.hits != null ? `stories ${s.label}` : s.label}
-              </p>
+              <p className="mt-2 text-[13px] text-muted">{st.hits != null ? `stories ${st.label}` : st.label}</p>
               <p
                 className={`mt-2 text-[13px] font-medium ${
                   change?.tone === "good" ? "text-accent" : change?.tone === "bad" ? "text-ink" : "text-muted"
@@ -152,24 +178,54 @@ export default function InsightsPage() {
               >
                 {change ? change.text : cur.length ? `Nothing to compare from ${pl}` : "Nothing recorded yet"}
               </p>
-            </Card>
+            </div>
           );
         })}
       </section>
 
-      <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_380px]">
+      <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_360px]">
         <Card className="p-5">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-[16px] font-semibold">Crutch words per day</h2>
-            <p className="text-[13px] tabular-nums text-muted">
-              {crutchTotal} {range === "today" ? "today" : range === "week" ? "this week" : "this month"}
-            </p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 text-[16px] font-semibold">
+                <AiGlyph kind="cube" size={18} />
+                {curName} vs {prevName.toLowerCase()}
+              </h2>
+              <p className="mt-1 text-[13px] text-muted">
+                {METRICS.find((m) => m.id === metric)!.long}
+                {metric === "crutch" && !priorities.includes("fewer-crutch-words") && " · for your information"}
+                {metric === "wpm" && !priorities.includes("pace") && " · for your information"}
+              </p>
+            </div>
+            <div role="radiogroup" aria-label="What to compare" className="flex rounded-full border border-border bg-white/70 p-1">
+              {METRICS.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={metric === m.id}
+                  onClick={() => setMetric(m.id)}
+                  className={`rounded-full px-3 py-1 text-[12.5px] transition-colors duration-150 ${
+                    metric === m.id ? "bg-ink text-on-ink" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
           </div>
-          {!priorities.includes("fewer-crutch-words") && (
-            <p className="mt-1 text-[13px] text-muted">For your information. Not one of your priorities.</p>
-          )}
-          <div className="mt-6">
-            <BarChart bars={bars} unit="crutch words" />
+          <div className="mt-4 flex flex-wrap gap-8">
+            <div>
+              <p className="text-[12.5px] text-muted">{curName}</p>
+              <p className="text-[26px] font-semibold tabular-nums">{curTotal ?? "—"}</p>
+            </div>
+            <div>
+              <p className="text-[12.5px] text-muted">{prevName}</p>
+              <p className="text-[26px] font-semibold tabular-nums text-muted">{prevTotal ?? "—"}</p>
+            </div>
+          </div>
+          <div className="mt-2">
+            <CompareChart points={points} unit={METRICS.find((m) => m.id === metric)!.long} curLabel={curName} prevLabel={prevName} />
           </div>
         </Card>
 
@@ -177,15 +233,11 @@ export default function InsightsPage() {
           <Card className="p-5">
             <h2 className="text-[16px] font-semibold">{newWords.length || 5} new words to try</h2>
             {newWords.length ? (
-              <ul className="mt-3 flex flex-wrap gap-2">
+              <ul className="mt-3 flex flex-col gap-2">
                 {newWords.map((w) => (
-                  <li
-                    key={w.word}
-                    title={`${w.meaning ? `${w.meaning}. ` : ""}Instead of “${w.insteadOf}”`}
-                    className="rounded-full bg-accent-tint px-3 py-1 text-[13.5px] text-accent"
-                  >
-                    {w.word}
-                    <span className="sr-only">, instead of “{w.insteadOf}”</span>
+                  <li key={w.word} className="flex items-baseline justify-between gap-3 rounded-[12px] bg-accent-tint px-3 py-2">
+                    <span className="text-[14px] font-medium text-accent">{w.word}</span>
+                    <span className="truncate text-[12.5px] text-muted">instead of “{w.insteadOf}”</span>
                   </li>
                 ))}
               </ul>
@@ -194,15 +246,18 @@ export default function InsightsPage() {
                 As you record, we&apos;ll suggest specific words for the vague ones you use.
               </p>
             )}
-            {newWords[0] && (
-              <p className="mt-3 text-[13px] text-muted">
-                Based on words like “{newWords[0].insteadOf}” that you used.
-              </p>
-            )}
           </Card>
           <PatternCards compact />
         </div>
       </div>
+
+      <Card className="mt-6 p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-[16px] font-semibold">Conversation by conversation</h2>
+          <p className="text-[13px] text-muted">{cur.length ? "In this period" : "Your most recent"} · your priorities first</p>
+        </div>
+        <ConversationTable rows={rows} priorities={priorities} crutchWords={crutchWords} />
+      </Card>
 
       {others.length > 0 && cur.length > 0 && (
         <section aria-labelledby="neutral-title" className="mt-8">

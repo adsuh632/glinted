@@ -28,7 +28,7 @@ function FilterChip({ on, onClick, children }: { on: boolean; onClick: () => voi
       aria-pressed={on}
       onClick={onClick}
       className={`rounded-full px-3 py-1 text-[13px] transition-colors duration-150 ${
-        on ? "bg-ink text-white" : "bg-black/[0.04] text-muted hover:text-ink"
+        on ? "bg-ink text-on-ink" : "bg-black/[0.04] text-muted hover:text-ink"
       }`}
     >
       {children}
