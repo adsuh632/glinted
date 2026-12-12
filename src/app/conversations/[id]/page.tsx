@@ -1,12 +1,14 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useState } from "react";
-import { visibleFlags } from "@/lib/flags";
+import { useCallback, useEffect, useState } from "react";
+import { preferredApproaches, visibleFlags } from "@/lib/flags";
 import { formatDay, formatDuration } from "@/lib/metrics";
 import { reanalyze } from "@/lib/pipeline";
 import { useConversations, useSettings } from "@/lib/storage";
 import type { AnalysisError } from "@/lib/types";
+import { setDrawerOpen } from "@/lib/ui-store";
+import { MomentDrawer } from "@/components/recap/MomentDrawer";
 import { MomentsRail } from "@/components/recap/MomentsRail";
 import { Transcript } from "@/components/recap/Transcript";
 import { Button, ButtonLink, PageHeader, Skeleton } from "@/components/ui";
@@ -41,6 +43,25 @@ export default function RecapPage() {
   const [focusMode, setFocusMode] = useState(false);
   const [retrying, setRetrying] = useState(false);
 
+  const c = conversations?.find((x) => x.id === id);
+  const flags = c && settings ? visibleFlags(c, settings.priorities) : [];
+  const drawerFlag = flags.find((f) => f.id === activeId) ?? null;
+
+  // Tell the conversations layout to tuck the list away while the drawer is open.
+  useEffect(() => {
+    setDrawerOpen(!!drawerFlag);
+    return () => setDrawerOpen(false);
+  }, [drawerFlag]);
+
+  const close = useCallback(() => {
+    const id = activeId;
+    setActiveId(null);
+    // Return focus to the phrase that opened the drawer.
+    requestAnimationFrame(() => {
+      if (id) document.querySelector<HTMLElement>(`[data-flag="${CSS.escape(id)}"]`)?.focus();
+    });
+  }, [activeId]);
+
   if (!conversations || !settings) {
     return (
       <div className="px-10 py-10" aria-busy>
@@ -58,7 +79,6 @@ export default function RecapPage() {
     );
   }
 
-  const c = conversations.find((x) => x.id === id);
   if (!c) {
     return (
       <div className="grid min-h-[60vh] place-items-center px-10 text-center">
@@ -73,7 +93,6 @@ export default function RecapPage() {
     );
   }
 
-  const flags = visibleFlags(c, settings.priorities);
   const crutchTotal = Object.values(c.metrics.crutchCounts).reduce((a, b) => a + b, 0);
 
   async function retry() {
@@ -145,6 +164,16 @@ export default function RecapPage() {
           )
         )}
       </div>
+      {drawerFlag && (
+        <MomentDrawer
+          conversation={c}
+          flags={flags}
+          activeId={drawerFlag.id}
+          preferred={preferredApproaches(conversations)}
+          onSelect={setActiveId}
+          onClose={close}
+        />
+      )}
     </article>
   );
 }

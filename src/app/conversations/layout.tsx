@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { momentsLabel, visibleFlags } from "@/lib/flags";
 import { formatDay, formatDuration } from "@/lib/metrics";
 import { useConversations, useSettings } from "@/lib/storage";
+import { useDrawerOpen } from "@/lib/ui-store";
 import { Skeleton } from "@/components/ui";
 
 export default function ConversationsLayout({ children }: { children: ReactNode }) {
@@ -13,6 +14,7 @@ export default function ConversationsLayout({ children }: { children: ReactNode 
   const conversations = useConversations();
   const settings = useSettings();
   const [query, setQuery] = useState("");
+  const drawerOpen = useDrawerOpen();
 
   const list = (conversations ?? []).filter((c) =>
     (c.title + " " + c.transcript).toLowerCase().includes(query.trim().toLowerCase()),
@@ -22,6 +24,7 @@ export default function ConversationsLayout({ children }: { children: ReactNode 
     <div className="flex min-h-dvh">
       <section
         aria-label="Conversation list"
+        hidden={drawerOpen}
         className="sticky top-0 h-dvh w-[300px] shrink-0 overflow-y-auto border-r border-border px-4 py-6"
       >
         <h1 className="px-2 text-[20px] font-semibold">Conversations</h1>
@@ -65,7 +68,9 @@ export default function ConversationsLayout({ children }: { children: ReactNode 
           )}
         </ul>
       </section>
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className={`min-w-0 flex-1 transition-[padding] duration-200 ${drawerOpen ? "pr-[480px]" : ""}`}>
+        {children}
+      </div>
     </div>
   );
 }

@@ -130,3 +130,20 @@ From here I ran steps 4–11 back to back, committing after each one.
 - There was no API key on this machine during the build, so the live model call couldn't be exercised end to end. The
   validation layer was tested with simulated model outputs instead, and the route was tested for the
   not-configured and bad-request paths.
+
+## Step 5: Moment drawer with versions and "Sounds like me"
+
+**Decisions**
+- **The drawer matches wireframe 04:** "Moment 1 of 3", what you said (quote card), why it's flagged, what the
+  listener was missing, then three version cards (Setup first, Name the feeling, Analogy). "Sounds like me"
+  turns black with a ✓ when picked, as in the wireframe, and the card gets a blue border. Clicking it again un-picks.
+- **The conversation list tucks away while the drawer is open,** like the wireframe (sidebar + transcript + drawer),
+  so the transcript stays readable instead of being squeezed. A tiny in-memory store (`ui-store.ts`) lets the
+  page tell the layout, without URL params, which would force Suspense boundaries in Next 16.
+- **Preference learning starts here:** picks are saved on the flag in localStorage. Versions are ordered by the
+  style you pick most, and that one gets a "Your usual style" tag. The same counts are sent to
+  `/api/analyze` as `recentPickedApproaches`.
+- **Keyboard and focus:** opening moves focus to the drawer heading. Esc closes and returns focus to the exact
+  phrase that opened it. Up/down buttons step between moments.
+- **Motion:** the drawer slides in from 24px over 200ms, and content cross-fades between moments. Both turn off under
+  `prefers-reduced-motion`.
