@@ -1,40 +1,149 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { useState } from "react";
+import { visibleFlags } from "@/lib/flags";
 import { formatDay, formatDuration } from "@/lib/metrics";
-import { useConversations } from "@/lib/storage";
-import { PageHeader, Skeleton } from "@/components/ui";
+import { reanalyze } from "@/lib/pipeline";
+import { useConversations, useSettings } from "@/lib/storage";
+import type { AnalysisError } from "@/lib/types";
+import { MomentsRail } from "@/components/recap/MomentsRail";
+import { Transcript } from "@/components/recap/Transcript";
+import { Button, ButtonLink, PageHeader, Skeleton } from "@/components/ui";
+
+const ANALYSIS_COPY: Record<AnalysisError, string> = {
+  not_configured: "AI analysis isn't set up on this server yet, so there are no moments. Your words are saved.",
+  offline: "You were offline, so we couldn't look for moments. Your words are saved.",
+  busy: "The AI was busy, so we couldn't look for moments. Your words are saved.",
+  failed: "We couldn't find your moments this time. Your words are saved.",
+};
+
+function FilterChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`rounded-full px-3 py-1 text-[13px] transition-colors duration-150 ${
+        on ? "bg-ink text-white" : "bg-black/[0.04] text-muted hover:text-ink"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
 
 export default function RecapPage() {
   const { id } = useParams<{ id: string }>();
   const conversations = useConversations();
+  const settings = useSettings();
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [focusMode, setFocusMode] = useState(false);
+  const [retrying, setRetrying] = useState(false);
 
-  if (!conversations) {
+  if (!conversations || !settings) {
     return (
-      <div className="px-10 py-10">
+      <div className="px-10 py-10" aria-busy>
         <Skeleton className="h-9 w-80" />
-        <Skeleton className="mt-8 h-40" />
+        <Skeleton className="mt-3 h-4 w-48" />
+        <div className="mt-10 flex flex-col gap-6">
+          {[0, 1, 2].map((i) => (
+            <div key={i}>
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="mt-3 h-14" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
+
   const c = conversations.find((x) => x.id === id);
   if (!c) {
-    return <div className="px-10 py-10 text-muted">This conversation isn&apos;t on this device.</div>;
+    return (
+      <div className="grid min-h-[60vh] place-items-center px-10 text-center">
+        <div>
+          <h1 className="text-[20px] font-semibold">This conversation isn&apos;t here</h1>
+          <p className="mt-2 text-muted">It may have been deleted, or it was saved in a different browser.</p>
+          <ButtonLink href="/conversations" variant="secondary" className="mt-5">
+            Back to conversations
+          </ButtonLink>
+        </div>
+      </div>
+    );
+  }
+
+  const flags = visibleFlags(c, settings.priorities);
+  const crutchTotal = Object.values(c.metrics.crutchCounts).reduce((a, b) => a + b, 0);
+
+  async function retry() {
+    setRetrying(true);
+    await reanalyze(c!);
+    setRetrying(false);
   }
 
   return (
-    <article className="max-w-[820px] px-10 py-10">
+    <article className="max-w-[860px] px-10 py-10">
       <PageHeader
         title={c.title}
-        subtitle={`${formatDay(c.createdAt)} · ${formatDuration(c.durationSec)} · your words, as you said them`}
+        subtitle={
+          <>
+            {formatDay(c.createdAt)} · {formatDuration(c.durationSec)} · your words, as you said them
+            {c.isSample && (
+              <span className="ml-2 rounded-full bg-black/[0.05] px-2 py-0.5 text-[12px]">Sample</span>
+            )}
+          </>
+        }
       />
-      <div className="mt-8 flex flex-col gap-7">
-        {c.sections.map((s, i) => (
-          <section key={i}>
-            <h2 className="text-[13px] text-muted">{s.label}</h2>
-            <p className="mt-2 text-[17px] leading-[1.7]">{s.text}</p>
-          </section>
-        ))}
+
+      {c.analysisError && (
+        <div
+          role="status"
+          className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-card p-4"
+        >
+          <p className="text-[14px] text-muted">{ANALYSIS_COPY[c.analysisError]}</p>
+          <Button variant="secondary" onClick={retry} disabled={retrying}>
+            {retrying ? "Finding your moments…" : "Try again"}
+          </Button>
+        </div>
+      )}
+
+      {flags.length > 0 && (
+        <div className="mt-6 flex gap-2" role="group" aria-label="Show">
+          <FilterChip on={!focusMode} onClick={() => setFocusMode(false)}>
+            All
+          </FilterChip>
+          <FilterChip on={focusMode} onClick={() => setFocusMode(true)}>
+            {flags.length} moment{flags.length === 1 ? "" : "s"}
+          </FilterChip>
+        </div>
+      )}
+
+      <div className={`mt-8 ${retrying ? "animate-pulse" : ""}`}>
+        <Transcript
+          sections={c.sections}
+          flags={flags}
+          activeId={activeId}
+          focusMode={focusMode}
+          onOpen={setActiveId}
+        />
+      </div>
+
+      <p className="mt-8 text-[13px] text-muted">
+        {c.metrics.wordCount} words · {c.metrics.wpm} words per minute · {crutchTotal} crutch word
+        {crutchTotal === 1 ? "" : "s"}
+      </p>
+
+      <div className="mt-6">
+        {flags.length > 0 ? (
+          <MomentsRail flags={flags} sections={c.sections} activeId={activeId} onOpen={setActiveId} />
+        ) : (
+          !c.analysisError && (
+            <p className="rounded-card border border-border bg-card p-5 text-[14px] text-muted">
+              No moments for your priorities in this one. Nice.
+            </p>
+          )
+        )}
       </div>
     </article>
   );

@@ -78,7 +78,11 @@ export interface Conversation {
   pattern: string;
   metrics: ConversationMetrics;
   isSample?: boolean;
+  /** Set when the AI analysis didn't come back. The words are still saved. */
+  analysisError?: AnalysisError;
 }
+
+export type AnalysisError = "not_configured" | "failed" | "offline" | "busy";
 
 export interface Settings {
   onboarded: boolean;

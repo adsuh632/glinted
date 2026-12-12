@@ -16,6 +16,7 @@ import { openMicLevel } from "@/lib/mic-level";
 import { processTranscript } from "@/lib/pipeline";
 import { createTranscriber, isSpeechSupported, type SpeechErrorKind } from "@/lib/speech";
 import { getSettings } from "@/lib/storage";
+import type { AnalysisError } from "@/lib/types";
 
 export type RecError = SpeechErrorKind | "storage" | "analysis";
 
@@ -24,7 +25,7 @@ export type RecState =
   | { kind: "starting" }
   | { kind: "listening" }
   | { kind: "processing" }
-  | { kind: "saved"; id: string; moments: number }
+  | { kind: "saved"; id: string; moments: number; analysisError?: AnalysisError }
   | { kind: "empty" }
   | { kind: "error"; error: RecError };
 
@@ -114,7 +115,7 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
         return false;
       }
       const moments = visibleFlags(result.conversation, getSettings().priorities).length;
-      go({ kind: "saved", id: result.conversation.id, moments });
+      go({ kind: "saved", id: result.conversation.id, moments, analysisError: result.analysisError });
       return true;
     },
     [go],

@@ -92,3 +92,41 @@ blue-tint "N moments" chips, and a black selected "Sounds like me ✓" button.
   optional duration, otherwise it estimates one at 140 wpm, so pace still works for pasted text.
 - **For now a recording saves as one "Transcript" section with no flags.** Step 4 puts AI analysis into
   that same `processTranscript` function.
+
+## Step 4: /api/analyze and the recap view with flags
+
+**Prompt:** "can you keep going and open up in browser when done, i dont want to have to approve the process everytime".
+From here I ran steps 4–11 back to back, committing after each one.
+
+**Decisions**
+- **Model: Claude Opus 5.5** (`claude-opus-5-5`), called server-side through the official Anthropic SDK, with
+  `effort: "medium"`. That's a balance between writing natural-sounding rewrites and keeping the wait short after you stop recording.
+- **Structured outputs + zod.** `client.beta.messages.parse` with `betaZodOutputFormat` makes the model reply in the
+  schema. A second, stricter zod schema then validates the final contract the browser receives.
+- **Server-side refusal fallback** (`fallbacks: "default"`) is on, so a rare safety decline is retried on a
+  fallback model instead of failing the analysis.
+- **The system prompt is byte-stable and prompt-cached.** Priorities, crutch words and the preferred
+  rewrite style go in the user turn. The transcript is wrapped in `<transcript>` tags and treated as data, not instructions.
+- **"Your exact words" is enforced in code, not just asked for.** The model's sections are used only for their
+  labels and boundaries. The server rebuilds each section's text from the *original* transcript. If the
+  model added, dropped or changed a single word, the output is rejected. Tidied punctuation is quietly
+  restored to what you said. (Tested offline: tidied punctuation is restored; an edited or dropped word is rejected.)
+- **Positions are computed on the server, not by the model.** Models are bad at character offsets, so the model
+  only returns the quote. The server finds it (case-, quote-mark- and spacing-tolerant), checks the stated
+  section first and then the others, and computes `start`/`end` itself.
+- **Bad flags are dropped instead of failing the whole analysis:** flags for an unselected priority, quotes not
+  in the text, overlapping flags, or flags missing any of the three versions.
+- **Retry once with feedback.** If the JSON doesn't parse or the words were changed, the retry tells the model
+  exactly what was wrong. After two failures, the route returns `analysis_failed`.
+- **Your words are never lost.** If analysis fails (no key, offline, busy, failed), the conversation is still
+  saved as "Your words", the pill says "Saved · moments unavailable", and the recap has a Try again button.
+- **Privacy:** the route never logs transcripts, only the failure kind. Without `ANTHROPIC_API_KEY` it answers
+  `503 not_configured` instead of crashing.
+- **Recap:** flagged phrases are real `<button>`s (keyboard reachable, labeled "Check-in: “you know”. Open
+  moment."), underlined in blue. The "N moments" chip dims everything that isn't flagged. A neutral line shows
+  words, words per minute and crutch-word count, without judging them.
+
+**What didn't work / constraints**
+- There was no API key on this machine during the build, so the live model call couldn't be exercised end to end. The
+  validation layer was tested with simulated model outputs instead, and the route was tested for the
+  not-configured and bad-request paths.

@@ -100,9 +100,11 @@ export function RecordingPill() {
     state.kind === "listening"
       ? "Listening. Press Space or the stop button to finish."
       : state.kind === "processing"
-        ? "Saving your conversation."
+        ? "Finding your moments."
         : state.kind === "saved"
-          ? `Saved. ${momentsLabel(state.moments)}.`
+          ? state.analysisError
+            ? "Your words are saved, but we couldn't find your moments."
+            : `Saved. ${momentsLabel(state.moments)}.`
           : state.kind === "empty"
             ? "Didn't catch anything."
             : state.kind === "error"
@@ -173,13 +175,21 @@ export function RecordingPill() {
       {state.kind === "processing" && (
         <div className={`${pillBase} h-[39px] gap-2.5 px-4 text-[14px]`}>
           <span className="size-3.5 animate-spin rounded-full border-2 border-white/25 border-t-white" aria-hidden />
-          Saving…
+          Finding your moments…
         </div>
       )}
 
       {state.kind === "saved" && (
         <div className={`${pillBase} h-[39px] gap-3 pl-4 pr-1.5 text-[14px]`}>
-          <span>Saved · {momentsLabel(state.moments)}</span>
+          <span>
+            {state.analysisError ? (
+              <>
+                Saved · <span className="text-white/70">moments unavailable</span>
+              </>
+            ) : (
+              <>Saved · {momentsLabel(state.moments)}</>
+            )}
+          </span>
           <Link
             href={`/conversations/${state.id}`}
             onClick={dismiss}
