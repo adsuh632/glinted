@@ -1,0 +1,129 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { DEFAULT_SETTINGS, type Conversation, type Settings } from "./types";
+
+/**
+ * Everything lives in this browser's localStorage. No database, no accounts.
+ * Every read and write is wrapped so private mode or a full disk can't crash the app.
+ */
+const KEYS = {
+  settings: "replay.settings.v1",
+  conversations: "replay.conversations.v1",
+} as const;
+
+type Listener = () => void;
+const listeners = new Set<Listener>();
+const cache = new Map<string, { raw: string | null; value: unknown }>();
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    const hit = cache.get(key);
+    if (hit && hit.raw === raw) return hit.value as T;
+    const value = raw ? (JSON.parse(raw) as T) : fallback;
+    cache.set(key, { raw, value });
+    return value;
+  } catch {
+    return fallback;
+  }
+}
+
+function write(key: string, value: unknown): boolean {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    listeners.forEach((l) => l());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function subscribe(l: Listener) {
+  listeners.add(l);
+  const onStorage = (e: StorageEvent) => {
+    if (!e.key || Object.values(KEYS).includes(e.key as never)) l();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(l);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+const EMPTY: Conversation[] = [];
+
+// ---- Settings ----
+export function getSettings(): Settings {
+  return { ...DEFAULT_SETTINGS, ...read<Partial<Settings>>(KEYS.settings, DEFAULT_SETTINGS) };
+}
+let settingsSnap: { src: unknown; value: Settings } | null = null;
+function settingsSnapshot(): Settings {
+  const src = read<Partial<Settings>>(KEYS.settings, DEFAULT_SETTINGS);
+  if (!settingsSnap || settingsSnap.src !== src) {
+    settingsSnap = { src, value: { ...DEFAULT_SETTINGS, ...src } };
+  }
+  return settingsSnap.value;
+}
+export function saveSettings(patch: Partial<Settings>) {
+  return write(KEYS.settings, { ...getSettings(), ...patch });
+}
+
+// ---- Conversations (newest first) ----
+export function getConversations(): Conversation[] {
+  return read<Conversation[]>(KEYS.conversations, EMPTY);
+}
+export function saveConversation(c: Conversation) {
+  const rest = getConversations().filter((x) => x.id !== c.id);
+  return write(
+    KEYS.conversations,
+    [c, ...rest].sort((a, b) => b.createdAt - a.createdAt),
+  );
+}
+export function updateConversation(id: string, fn: (c: Conversation) => Conversation) {
+  return write(
+    KEYS.conversations,
+    getConversations().map((c) => (c.id === id ? fn(c) : c)),
+  );
+}
+export function deleteConversation(id: string) {
+  return write(
+    KEYS.conversations,
+    getConversations().filter((c) => c.id !== id),
+  );
+}
+export function addConversations(list: Conversation[]) {
+  const ids = new Set(list.map((c) => c.id));
+  return write(
+    KEYS.conversations,
+    [...list, ...getConversations().filter((c) => !ids.has(c.id))].sort(
+      (a, b) => b.createdAt - a.createdAt,
+    ),
+  );
+}
+export function removeSamples() {
+  return write(
+    KEYS.conversations,
+    getConversations().filter((c) => !c.isSample),
+  );
+}
+
+export function deleteAllData() {
+  try {
+    Object.values(KEYS).forEach((k) => window.localStorage.removeItem(k));
+  } catch {
+    /* ignore */
+  }
+  cache.clear();
+  settingsSnap = null;
+  listeners.forEach((l) => l());
+}
+
+// ---- React hooks ----
+// The server render has no localStorage, so hooks return `null` until hydrated.
+export function useSettings(): Settings | null {
+  return useSyncExternalStore(subscribe, settingsSnapshot, () => null);
+}
+export function useConversations(): Conversation[] | null {
+  return useSyncExternalStore(subscribe, getConversations, () => null);
+}

@@ -1,0 +1,71 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { momentsLabel, visibleFlags } from "@/lib/flags";
+import { formatDay, formatDuration } from "@/lib/metrics";
+import { useConversations, useSettings } from "@/lib/storage";
+import { Skeleton } from "@/components/ui";
+
+export default function ConversationsLayout({ children }: { children: ReactNode }) {
+  const params = useParams<{ id?: string }>();
+  const conversations = useConversations();
+  const settings = useSettings();
+  const [query, setQuery] = useState("");
+
+  const list = (conversations ?? []).filter((c) =>
+    (c.title + " " + c.transcript).toLowerCase().includes(query.trim().toLowerCase()),
+  );
+
+  return (
+    <div className="flex min-h-dvh">
+      <section
+        aria-label="Conversation list"
+        className="sticky top-0 h-dvh w-[300px] shrink-0 overflow-y-auto border-r border-border px-4 py-6"
+      >
+        <h1 className="px-2 text-[20px] font-semibold">Conversations</h1>
+        <label className="sr-only" htmlFor="conv-search">Search conversations</label>
+        <input
+          id="conv-search"
+          type="search"
+          placeholder="Search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="mt-4 w-full rounded-[10px] border border-border bg-card px-3 py-2 text-[14px] placeholder:text-muted"
+        />
+        <ul className="mt-3 flex flex-col gap-1">
+          {!conversations || !settings
+            ? [0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)
+            : list.map((c) => {
+                const active = params.id === c.id;
+                return (
+                  <li key={c.id}>
+                    <Link
+                      href={`/conversations/${c.id}`}
+                      aria-current={active ? "page" : undefined}
+                      className={`block rounded-[10px] px-3 py-3 transition-colors duration-150 ${
+                        active ? "bg-card shadow-[0_0_0_1px_var(--color-border)]" : "hover:bg-black/[0.03]"
+                      }`}
+                    >
+                      <span className="block truncate text-[14px] font-medium">{c.title}</span>
+                      <span className="text-[13px] text-muted">
+                        {formatDay(c.createdAt)} · {formatDuration(c.durationSec)} ·{" "}
+                        {momentsLabel(visibleFlags(c, settings.priorities).length)}
+                        {c.isSample && " · Sample"}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+          {conversations && list.length === 0 && (
+            <li className="px-3 py-6 text-[14px] text-muted">
+              {query ? "No matches." : "No conversations yet."}
+            </li>
+          )}
+        </ul>
+      </section>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}

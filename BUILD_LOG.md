@@ -1,0 +1,36 @@
+# Build log
+
+A running record of key decisions, dead ends and prompts, for the presentation.
+
+## Step 1: Scaffold, layout shell, sidebar, routing, local storage, sample data
+
+**Prompt:** the full build brief (product, principle, stack, screens, AI contract, pattern engine, build order).
+
+**Read the Figma file first.** Pulled the Wireframes page through the Figma connection: pill states, Home,
+Conversation recap, Moment drawer, Insights. Matched the layout from it: 240px gray sidebar, white cards,
+blue-tint "N moments" chips, and a black selected "Sounds like me ✓" button.
+
+**Decisions**
+- **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind 4, plus `zod` and `@anthropic-ai/sdk` installed for later steps.
+- **Turned off `cacheComponents`.** The Next 16 template enables it, and it failed the build because the
+  shell reads the URL during prerender. Every screen reads from localStorage anyway, so prerendering adds nothing.
+- **Storage:** `localStorage` behind one module (`src/lib/storage.ts`). Every read and write is in try/catch.
+  React reads it via `useSyncExternalStore`, so all screens update the moment something is saved, and the
+  server render shows skeletons instead of guessing.
+- **Flags are filtered at display time** by the user's current priorities (`visibleFlags`). Sample
+  conversations carry flags for every priority, so whatever a reviewer picks in onboarding, they see
+  relevant moments, and changing priorities in Settings updates every screen instantly.
+- **Time-to-point is computed on the client, without the AI:** the point is where a "late-point" flag starts
+  or, if there isn't one, the start of the second section. Converted to seconds using the speaking rate.
+- **Samples are opt-in** ("Try a sample" on Home) and labeled "Sample", so a reviewer's real
+  recordings are never mixed up with demo data.
+- **Nav follows the brief** (Speaking profile) rather than the wireframe's "Word bank".
+- **Sidebar privacy card** says "Saved on this device only" plus "Transcripts go to the AI for analysis and
+  aren't stored there", so the copy stays accurate.
+- **Working name "Replay"** lives in one constant (`src/lib/brand.ts`) until the real name is decided.
+
+**What didn't work**
+- `npm install` failed on a root-owned npm cache (`EACCES`). Worked around it with a temporary cache folder
+  rather than changing permissions on the machine.
+- The first sample durations (2:14 from the wireframe) gave an unrealistic 68 wpm for the text length.
+  Shortened them to match a normal ~130 wpm speaking rate.
