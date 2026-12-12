@@ -145,7 +145,7 @@ export default function ProfilePage() {
             return (
               <Card key={p} className="flex flex-wrap items-center gap-6 p-5">
                 <div className="min-w-[200px] flex-1">
-                  <Label className="font-medium text-accent">{PRIORITY_INFO[p].label}</Label>
+                  <Label accent>{PRIORITY_INFO[p].label}</Label>
                   <p className="mt-1.5 text-[24px] font-semibold tabular-nums">{cur.display}</p>
                   <p className="text-[13px] text-muted">{cur.hits != null ? `stories ${cur.label}` : cur.label} this week</p>
                 </div>

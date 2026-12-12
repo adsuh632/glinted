@@ -6,7 +6,7 @@ import { APP_NAME } from "@/lib/brand";
 import { saveSettings } from "@/lib/storage";
 import type { Priority } from "@/lib/types";
 import { MAX_PRIORITIES, PriorityPicker } from "@/components/PriorityPicker";
-import { Button } from "@/components/ui";
+import { Button, Orb } from "@/components/ui";
 import { LockIcon } from "@/components/icons";
 
 export default function OnboardingPage() {
@@ -22,11 +22,15 @@ export default function OnboardingPage() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[960px] flex-col px-6 py-8 sm:px-10">
-      <p className="text-[17px] font-semibold tracking-tight">{APP_NAME}</p>
+      <p className="flex items-center gap-2.5">
+        <span aria-hidden className="orb inline-block size-6" />
+        <span className="font-display text-[24px] leading-none">{APP_NAME}</span>
+      </p>
 
       <div className="my-auto py-12">
-        <p className="text-[13px] font-medium text-accent">Before you start</p>
-        <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.01em] sm:text-[32px]">
+        <Orb size={72} />
+        <p className="mt-6 text-[13px] font-medium text-accent">Before you start</p>
+        <h1 className="mt-2 font-display text-[40px] leading-[1.05] tracking-[-0.01em] sm:text-[52px]">
           What does good sound like to you?
         </h1>
         <p className="mt-3 max-w-[560px] text-[15px] text-muted">
@@ -45,7 +49,7 @@ export default function OnboardingPage() {
               ? `Pick up to ${MAX_PRIORITIES}.`
               : `${picked.length} of ${MAX_PRIORITIES} picked. You can change these anytime in Settings.`}
           </p>
-          <Button onClick={save} disabled={picked.length === 0} className="px-5">
+          <Button onClick={save} disabled={picked.length === 0} className="px-6 py-2.5">
             Save and continue
           </Button>
         </div>

@@ -125,17 +125,23 @@ export function detectPatterns(
   const cur = inRange(all, b.start, b.end);
   const prev = inRange(all, b.prevStart, b.prevEnd);
   if (cur.length && prev.length) {
-    const trend = (id: string, priority: Priority, label: string, a: number, z: number, betterUp: boolean | null) => {
+    const trend = (
+      id: string,
+      priority: Priority,
+      titles: { up: string; down: string },
+      a: number,
+      z: number,
+      betterUp: boolean | null,
+    ) => {
       if (!z) return;
       const pct = Math.round(((a - z) / z) * 100);
       if (Math.abs(pct) < 15) return;
-      const dir = pct > 0 ? "up" : "down";
       const good = betterUp == null ? null : (pct > 0) === betterUp;
       out.push(mk({
         id: `trend-${id}`,
         kind: "trend",
-        title: `Your ${label} ${dir === "up" ? "went up" : "went down"} ${Math.abs(pct)}% this week`,
-        evidence: `${cur.length} conversation${cur.length === 1 ? "" : "s"} this week vs ${prev.length} last week.${good === null ? "" : good ? " Nice." : ""}`,
+        title: pct > 0 ? titles.up : titles.down,
+        evidence: `${pct > 0 ? "Up" : "Down"} ${Math.abs(pct)}% from last week (${cur.length} conversation${cur.length === 1 ? "" : "s"} vs ${prev.length}).${good ? " Nice." : ""}`,
         priority,
         strength: Math.min(1, Math.abs(pct) / 50) * 0.8,
       }));
@@ -144,12 +150,12 @@ export function detectPatterns(
       const mins = list.reduce((x, c) => x + c.durationSec, 0) / 60;
       return mins ? list.reduce((x, c) => x + sum(crutchCounts(c, crutchWords)), 0) / mins : 0;
     };
-    trend("crutch", "fewer-crutch-words", "crutch words per minute", perMin(cur), perMin(prev), false);
+    trend("crutch", "fewer-crutch-words", { up: "You're using more crutch words this week", down: "You're using fewer crutch words this week" }, perMin(cur), perMin(prev), false);
     const avg = (list: Conversation[], f: (c: Conversation) => number) => list.reduce((x, c) => x + f(c), 0) / list.length;
-    trend("ttp", "get-to-the-point", "time to the point", avg(cur, (c) => c.metrics.timeToPointSec), avg(prev, (c) => c.metrics.timeToPointSec), false);
-    trend("unique", "wider-vocabulary", "word variety", avg(cur, (c) => c.metrics.uniqueRatio), avg(prev, (c) => c.metrics.uniqueRatio), true);
+    trend("ttp", "get-to-the-point", { up: "You're taking longer to get to the point", down: "You're getting to the point faster" }, avg(cur, (c) => c.metrics.timeToPointSec), avg(prev, (c) => c.metrics.timeToPointSec), false);
+    trend("unique", "wider-vocabulary", { up: "You're using a wider range of words", down: "Your word range narrowed a little this week" }, avg(cur, (c) => c.metrics.uniqueRatio), avg(prev, (c) => c.metrics.uniqueRatio), true);
     // Pace is never commented on unless it's a chosen priority.
-    if (priorities.includes("pace")) trend("wpm", "pace", "speaking pace", avg(cur, (c) => c.metrics.wpm), avg(prev, (c) => c.metrics.wpm), null);
+    if (priorities.includes("pace")) trend("wpm", "pace", { up: "You're talking a bit faster this week", down: "You're talking a bit slower this week" }, avg(cur, (c) => c.metrics.wpm), avg(prev, (c) => c.metrics.wpm), null);
   }
 
   // 5. Preference: which rewrite style you pick most.

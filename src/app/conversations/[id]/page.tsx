@@ -118,7 +118,7 @@ export default function RecapPage() {
       {c.analysisError && (
         <div
           role="status"
-          className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-card p-4"
+          className="mt-6 flex flex-wrap items-center justify-between gap-3 glass rounded-card border border-white/80 p-4 shadow-[var(--shadow-card)]"
         >
           <p className="text-[14px] text-muted">{ANALYSIS_COPY[c.analysisError]}</p>
           <Button variant="secondary" onClick={retry} disabled={retrying}>
@@ -158,7 +158,7 @@ export default function RecapPage() {
           <MomentsRail flags={flags} sections={c.sections} activeId={activeId} onOpen={setActiveId} />
         ) : (
           !c.analysisError && (
-            <p className="rounded-card border border-border bg-card p-5 text-[14px] text-muted">
+            <p className="glass rounded-card border border-white/80 p-5 text-[14px] text-muted shadow-[var(--shadow-card)]">
               No moments for your priorities in this one. Nice.
             </p>
           )

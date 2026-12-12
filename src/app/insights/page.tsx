@@ -133,7 +133,7 @@ export default function InsightsPage() {
           const change = describeChange(s, priorityStat(p, prev, crutchWords), pl);
           return (
             <Card key={`${p}-${range}`} className="p-5">
-              <Label className="font-medium text-accent">{PRIORITY_INFO[p].label}</Label>
+              <Label accent>{PRIORITY_INFO[p].label}</Label>
               <p className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
                 <CountUp value={s.display} />
               </p>

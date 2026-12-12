@@ -13,7 +13,7 @@ export function PageHeader({
   return (
     <header className="flex items-end justify-between gap-6">
       <div>
-        <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.01em]">{title}</h1>
+        <h1 className="font-display text-[40px] leading-[1.05] tracking-[-0.01em]">{title}</h1>
         {subtitle && <p className="mt-1.5 text-[14px] text-muted">{subtitle}</p>}
       </div>
       {right}
@@ -21,17 +21,29 @@ export function PageHeader({
   );
 }
 
+/** A white card. Pass your own padding in className to replace the default p-5. */
 export function Card({ className = "", ...props }: ComponentProps<"div">) {
+  const hasPad = /(^|\s)(p|px|py)-/.test(className);
   return (
     <div
-      className={`rounded-card border border-border bg-card p-5 ${className}`}
+      className={`glass rounded-card border border-white/80 shadow-[var(--shadow-card)] ${hasPad ? "" : "p-5"} ${className}`}
       {...props}
     />
   );
 }
 
-export function Label({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <p className={`text-[13px] text-muted ${className}`}>{children}</p>;
+export function Label({
+  children,
+  className = "",
+  accent = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  accent?: boolean;
+}) {
+  return (
+    <p className={`text-[13px] ${accent ? "font-medium text-accent" : "text-muted"} ${className}`}>{children}</p>
+  );
 }
 
 export function Chip({ children, tone = "accent" }: { children: ReactNode; tone?: "accent" | "neutral" }) {
@@ -48,13 +60,13 @@ export function Chip({ children, tone = "accent" }: { children: ReactNode; tone?
 
 const btn = {
   primary: "bg-ink text-white hover:bg-ink/90",
-  secondary: "border border-border bg-card text-ink hover:bg-black/[0.02]",
+  secondary: "border border-border bg-white/80 text-ink hover:bg-white",
   ghost: "text-muted hover:text-ink hover:bg-black/[0.04]",
   danger: "border border-warning/30 bg-card text-warning hover:bg-warning/5",
 };
 type BtnVariant = keyof typeof btn;
 const btnBase =
-  "inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2 text-[14px] font-medium transition-colors duration-150 disabled:opacity-40 disabled:pointer-events-none";
+  "inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-[14px] font-medium transition-colors duration-150 disabled:opacity-40 disabled:pointer-events-none";
 
 export function Button({
   variant = "primary",
@@ -78,4 +90,9 @@ export function Skeleton({ className = "" }: { className?: string }) {
 
 export function PageBody({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-[1120px] px-10 py-10 ${className}`}>{children}</div>;
+}
+
+/** The moodboard's soft gradient orb. Decorative only. */
+export function Orb({ size = 48, className = "" }: { size?: number; className?: string }) {
+  return <span aria-hidden className={`orb orb-drift inline-block shrink-0 ${className}`} style={{ width: size, height: size }} />;
 }

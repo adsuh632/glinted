@@ -8,6 +8,7 @@ import { formatDay, formatDuration } from "@/lib/metrics";
 import { useConversations, useSettings } from "@/lib/storage";
 import { useDrawerOpen } from "@/lib/ui-store";
 import { Skeleton } from "@/components/ui";
+import { PendingRow } from "@/components/PendingRow";
 
 export default function ConversationsLayout({ children }: { children: ReactNode }) {
   const params = useParams<{ id?: string }>();
@@ -25,9 +26,9 @@ export default function ConversationsLayout({ children }: { children: ReactNode 
       <section
         aria-label="Conversation list"
         hidden={drawerOpen}
-        className="sticky top-0 h-dvh w-[300px] shrink-0 overflow-y-auto border-r border-border px-4 py-6"
+        className="sticky top-0 h-dvh w-[300px] shrink-0 overflow-y-auto border-r border-white/70 bg-white/35 px-4 py-6"
       >
-        <h1 className="px-2 text-[20px] font-semibold">Conversations</h1>
+        <h1 className="px-2 font-display text-[28px] leading-none">Conversations</h1>
         <label className="sr-only" htmlFor="conv-search">Search conversations</label>
         <input
           id="conv-search"
@@ -35,9 +36,10 @@ export default function ConversationsLayout({ children }: { children: ReactNode 
           placeholder="Search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="mt-4 w-full rounded-[10px] border border-border bg-card px-3 py-2 text-[14px] placeholder:text-muted"
+          className="mt-4 w-full rounded-full border border-white/80 bg-white/80 px-4 py-2 text-[14px] placeholder:text-muted"
         />
         <ul className="mt-3 flex flex-col gap-1">
+          <PendingRow className="px-3" />
           {!conversations || !settings
             ? [0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)
             : list.map((c) => {
@@ -47,8 +49,8 @@ export default function ConversationsLayout({ children }: { children: ReactNode 
                     <Link
                       href={`/conversations/${c.id}`}
                       aria-current={active ? "page" : undefined}
-                      className={`block rounded-[10px] px-3 py-3 transition-colors duration-150 ${
-                        active ? "bg-card shadow-[0_0_0_1px_var(--color-border)]" : "hover:bg-black/[0.03]"
+                      className={`block rounded-[14px] px-3 py-3 transition-colors duration-150 ${
+                        active ? "bg-white shadow-[var(--shadow-card)]" : "hover:bg-white/60"
                       }`}
                     >
                       <span className="block truncate text-[14px] font-medium">{c.title}</span>

@@ -174,7 +174,7 @@ export function RecordingPill() {
 
       {state.kind === "processing" && (
         <div className={`${pillBase} h-[39px] gap-2.5 px-4 text-[14px]`}>
-          <span className="size-3.5 animate-spin rounded-full border-2 border-white/25 border-t-white" aria-hidden />
+          <span className="orb orb-drift size-4" aria-hidden />
           Finding your moments…
         </div>
       )}

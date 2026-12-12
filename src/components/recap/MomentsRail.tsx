@@ -23,7 +23,7 @@ export function MomentsRail({
 }) {
   if (flags.length === 0) return null;
   return (
-    <section aria-labelledby="moments-title" className="rounded-card border border-border bg-card p-5">
+    <section aria-labelledby="moments-title" className="glass rounded-card border border-white/80 p-5 shadow-[var(--shadow-card)]">
       <h2 id="moments-title" className="text-[15px] font-semibold">
         {flags.length} moment{flags.length === 1 ? "" : "s"} to look at
       </h2>
@@ -34,10 +34,10 @@ export function MomentsRail({
               type="button"
               onClick={() => onOpen(f.id)}
               aria-pressed={activeId === f.id}
-              className={`flex h-full w-full flex-col items-start rounded-[12px] border p-3 text-left transition-colors duration-150 ${
+              className={`flex h-full w-full flex-col items-start rounded-[14px] border p-3 text-left transition-colors duration-150 ${
                 activeId === f.id
-                  ? "border-accent bg-accent-tint/60"
-                  : "border-border hover:border-[#d6d3cf] hover:bg-bg"
+                  ? "border-accent bg-accent-tint/70"
+                  : "border-border/80 bg-white/70 hover:bg-white"
               }`}
             >
               <span className="text-[14px] font-medium">{momentTitle(f)}</span>

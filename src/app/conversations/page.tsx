@@ -1,7 +1,33 @@
+"use client";
+
+import { buildSamples } from "@/lib/sample-data";
+import { addConversations, useConversations } from "@/lib/storage";
+import { Button, Orb } from "@/components/ui";
+import { useRecorder } from "@/components/recorder/RecorderProvider";
+
 export default function ConversationsIndex() {
+  const conversations = useConversations();
+  const { start, openPaste, supported } = useRecorder();
+  const empty = conversations && conversations.length === 0;
   return (
-    <div className="grid min-h-dvh place-items-center px-10 text-center">
-      <p className="text-muted">Pick a conversation to see your words and the moments to look at.</p>
+    <div className="grid min-h-[80dvh] place-items-center px-10 text-center">
+      <div className="max-w-sm">
+        <Orb size={72} />
+        {empty ? (
+          <>
+            <h2 className="mt-6 font-display text-[28px] leading-tight">Record your first conversation</h2>
+            <p className="mt-2 text-muted">Your words show up here, split into parts, with the moments to look at.</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              <Button onClick={supported === false ? () => openPaste("unsupported") : start}>
+                {supported === false ? "Paste a transcript" : "Start recording"}
+              </Button>
+              <Button variant="secondary" onClick={() => addConversations(buildSamples())}>Try a sample</Button>
+            </div>
+          </>
+        ) : (
+          <p className="mt-5 text-muted">Pick a conversation to see your words and the moments to look at.</p>
+        )}
+      </div>
     </div>
   );
 }

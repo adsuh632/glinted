@@ -52,10 +52,10 @@ export function PriorityPicker({
                   ? "Keep at least one priority."
                   : undefined
             }
-            className={`group relative flex min-h-[112px] flex-col items-start rounded-card border bg-card p-5 text-left transition-[border-color,box-shadow,opacity] duration-150 ease-[var(--ease-calm)] ${
+            className={`group relative flex min-h-[112px] flex-col items-start rounded-card border p-5 text-left transition-[border-color,box-shadow,opacity,background-color] duration-150 ease-[var(--ease-calm)] ${
               on
-                ? "border-accent shadow-[0_0_0_1px_var(--color-accent)]"
-                : "border-border hover:border-[#d6d3cf]"
+                ? "border-accent bg-white shadow-[0_0_0_1px_var(--color-accent),var(--shadow-card)]"
+                : "glass border-white/80 shadow-[var(--shadow-card)] hover:bg-white"
             } ${!on && full ? "opacity-50" : ""}`}
           >
             <span className="flex w-full items-start justify-between gap-3">

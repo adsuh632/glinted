@@ -210,3 +210,40 @@ From here I ran steps 4–11 back to back, committing after each one.
   priority is trending (this week vs last + a 4-week mini chart), and a neutral "At a glance" section. Below 3
   conversations it shows "Record 3 conversations to see patterns" with a 3-step progress bar.
 - `/api/patterns` uses `effort: "low"`, since it's a short summarization over numbers.
+
+## Step 8: Visual polish pass
+
+**Prompt (mid-step):** "can you refer to how these frames look here i want the design to look something like this"
+with a link to the **Moodboard** page of the Figma file.
+
+**What the moodboard showed:** soft iridescent light (periwinkle, lavender, blush, sky), frosted-glass cards on a cool
+light-gray ground, glowing gradient orbs, pill-shaped controls, and an elegant serif for big greetings ("Good
+evening, Olivia!"). **This replaced the brief's original warm off-white (#FAF9F7) look.** I kept everything the brief
+treats as product rules: one accent (#295CEB) for flags and highlights, Inter for UI text, and 4.5:1 contrast.
+
+**Decisions**
+- **Tokens, not one-offs.** The reskin lives in `globals.css` (`--color-iris-1..4`, `.glass`, `.orb`, `--shadow-card`,
+  `--font-display`), so every screen picked it up through `Card`, `PageHeader`, the sidebar and buttons.
+- **Background:** four large, low-opacity radial gradients fixed behind everything, so the glass cards have something to
+  frost. Muted text was darkened slightly (#66667A) to keep contrast on the cooler ground.
+- **Glass:** cards, the sidebar, the conversation list, the drawer and the priority cards use white at 72% with a 20px
+  backdrop blur and a very soft two-layer shadow. Radius went from 14px to 20px, closer to the moodboard's softness.
+- **Instrument Serif for display headings only** (page titles, greeting, onboarding, empty states, wordmark). Body and
+  UI stay in Inter for readability.
+- **The orb** (layered radial gradients with a slow hue drift) is the brand mark next to "glinted", sits above the
+  greeting and onboarding, replaces icon circles in empty states, and is the "Finding your moments…" indicator in the
+  pill. It's decorative and hidden from screen readers. The drift stops under reduced motion.
+- **Pill-shaped controls** (buttons, nav items, search) as in the moodboard. The selected "Sounds like me" stays black
+  with a ✓, matching the wireframe.
+
+**Polish found by clicking through the running app in Chrome**
+- **The moment drawer quoted only the flagged phrase** ("you know"). It now shows the whole sentence with the phrase
+  highlighted, as in wireframe 04.
+- **Priority labels on Insights rendered gray** because two Tailwind color classes conflicted. `Label` got an
+  `accent` prop. `Card` had the same problem with padding, so its default padding now steps aside when you pass your own.
+- **Trend titles read awkwardly** ("Your time to the point went up 179%"). They're rewritten as plain sentences per
+  metric ("You're taking longer to get to the point"), with the percentage moved to the evidence line.
+- **The iridescent background didn't show** at first because the body's own background painted over it. It now sits on `html`.
+- **Late-night greeting:** at 1am it said "Good morning". Before 5am it now says "Good evening".
+- **New states:** a "Finding your moments…" skeleton row in Home and the conversation list while a recording is being analyzed,
+  plus a Conversations empty state with Start recording, Try a sample and a paste option.

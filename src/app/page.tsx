@@ -14,15 +14,16 @@ import {
   totalCrutches,
   wordOfTheDay,
 } from "@/lib/stats";
-import { Button, Card, Chip, Label, PageBody, PageHeader, Skeleton } from "@/components/ui";
+import { Button, Card, Chip, Label, Orb, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { CountUp } from "@/components/CountUp";
-import { MicIcon } from "@/components/icons";
+import { PendingRow } from "@/components/PendingRow";
 import { useNow } from "@/lib/use-now";
 import { usePatterns } from "@/lib/use-patterns";
 import { useRecorder } from "@/components/recorder/RecorderProvider";
 
 function greeting() {
   const h = new Date().getHours();
+  if (h < 5) return "Good evening";
   if (h < 12) return "Good morning";
   if (h < 18) return "Good afternoon";
   return "Good evening";
@@ -67,10 +68,8 @@ export default function HomePage() {
       <PageBody>
         <PageHeader title={greeting()} subtitle="Nothing recorded yet." />
         <Card className="mt-8 flex flex-col items-center px-8 py-16 text-center">
-          <span className="grid size-12 place-items-center rounded-full bg-accent-tint text-accent">
-            <MicIcon />
-          </span>
-          <h2 className="mt-5 text-[20px] font-semibold">Record your first conversation</h2>
+          <Orb size={88} />
+          <h2 className="mt-7 font-display text-[30px] leading-tight">Record your first conversation</h2>
           <p className="mt-2 max-w-sm text-muted">
             Click the pill at the bottom of the screen, or hold Space, and talk like you normally
             would. Or look around with a sample first.
@@ -114,6 +113,7 @@ export default function HomePage() {
 
   return (
     <PageBody>
+      <div className="mb-2"><Orb size={44} /></div>
       <PageHeader
         title={greeting()}
         subtitle={
@@ -151,6 +151,7 @@ export default function HomePage() {
             </Link>
           </div>
           <ul className="mt-2 divide-y divide-border">
+            <PendingRow />
             {conversations.slice(0, 5).map((c) => {
               const m = visibleFlags(c, priorities).length;
               return (
