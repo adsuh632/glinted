@@ -259,7 +259,7 @@ export function buildSamples(): Conversation[] {
     make(
       "sample-apartment",
       "The apartment story",
-      74,
+      218,
       49,
       apartment,
       [

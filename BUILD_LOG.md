@@ -147,3 +147,37 @@ From here I ran steps 4–11 back to back, committing after each one.
   phrase that opened it. Up/down buttons step between moments.
 - **Motion:** the drawer slides in from 24px over 200ms, and content cross-fades between moments. Both turn off under
   `prefers-reduced-motion`.
+
+## Step 6: Home and Insights from stored data
+
+**Decisions**
+- **All numbers are computed in the browser** (`src/lib/stats.ts`), never by the AI: crutch counts, words per
+  minute, unique-word ratio, time-to-point, feeling words.
+- **Crutch counts are recounted from stored transcripts with your *current* list**, so adding "honestly" in
+  Settings updates every past conversation, Home and Insights immediately.
+- **One headline number per priority**, so each priority has a clear "did it get better" measure:
+  - Get to the point → stories that reached the point within 40s ("2 of 3")
+  - Give the setup first → stories with no setup flag
+  - Name the feeling → stories with a real feeling word and no vague-feeling flag
+  - Fewer crutch words → crutch words per minute (lower is progress)
+  - Wider vocabulary → share of different words
+  - Pace → words per minute, **with no good/bad color**, because there's no right speed (core principle)
+- **Insights shows only your priorities as progress cards** (blue label, change from last period). Other
+  metrics sit in a muted "Everything else, for your information" row. The crutch chart says "Not one of
+  your priorities" when that's true.
+- **The change line** reads like a person: "↑ from 1 of 2 last week", "↓ 18% from last week". Improvements use the
+  accent color, regressions stay in plain ink rather than red, so it never feels like a scold. The warning red is saved for errors.
+- **Chart (applied the data-viz checklist):** single series, so one accent hue, no legend, accent validated by
+  the palette script (PASS). Columns capped at 24px with 4px rounded tops, square at the baseline, 2px gaps,
+  recessive axis showing only 0 and a clean max. Each bar is a button with a hover/focus tooltip and a full aria
+  label, plus a screen-reader table. Bars grow in once (off under reduced motion).
+- **Home** follows wireframe 02: today's counts for the two crutch words you use most this week, a weekly stat for
+  your top priority, recent conversations with moment chips, this week's focus (top priority + progress) and a
+  word of the day drawn from your own vague words (starter list before you have any).
+- **Stat numbers count up** (600ms ease-out), and show the final value instantly under reduced motion. Screen readers get
+  the final value, not the animation.
+- **Moved one sample to 9 days ago** so the week toggle shows a real "from last week" comparison for reviewers.
+
+**What didn't work**
+- React's purity lint rule rejected `Date.now()` during render. Added a `useNow()` hook that ticks every
+  minute, which also makes "today" roll over at midnight without a reload.

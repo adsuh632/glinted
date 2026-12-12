@@ -1,0 +1,212 @@
+import { countCrutches } from "./metrics";
+import { PRIORITY_INFO } from "./priorities";
+import type { Conversation, Priority } from "./types";
+
+/** All counts are worked out on this device from stored transcripts. Never by the AI. */
+
+export type Range = "today" | "week" | "month";
+const DAY = 86_400_000;
+
+export function startOfDay(ts = Date.now()) {
+  const d = new Date(ts);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+/** [start, end) of the current period and the one before it. */
+export function periodBounds(range: Range, now = Date.now()) {
+  const today = startOfDay(now);
+  const len = range === "today" ? 1 : range === "week" ? 7 : 30;
+  const start = today - (len - 1) * DAY;
+  return { start, end: now + 1, prevStart: start - len * DAY, prevEnd: start, days: len };
+}
+
+export function inRange(list: Conversation[], start: number, end: number) {
+  return list.filter((c) => c.createdAt >= start && c.createdAt < end);
+}
+
+/** Crutch counts recomputed with the CURRENT list, so Settings edits apply to past conversations. */
+export function crutchCounts(c: Conversation, crutchWords: string[]) {
+  return countCrutches(c.sections.map((s) => s.text).join(" "), crutchWords);
+}
+
+export function totalCrutches(list: Conversation[], crutchWords: string[]) {
+  const out: Record<string, number> = {};
+  for (const c of list) {
+    for (const [w, n] of Object.entries(crutchCounts(c, crutchWords))) out[w] = (out[w] ?? 0) + n;
+  }
+  return out;
+}
+
+export function sum(o: Record<string, number>) {
+  return Object.values(o).reduce((a, b) => a + b, 0);
+}
+
+export interface PriorityStat {
+  priority: Priority;
+  /** Numeric value used for trends (null when there's nothing to measure). */
+  value: number | null;
+  display: string;
+  label: string;
+  /** Which direction is progress. "none" for Pace: there is no right speed. */
+  better: "up" | "down" | "none";
+  /** For count-based stats ("2 of 5"), how many hit it. */
+  hits?: number;
+  of?: number;
+}
+
+const TTP_GOAL = 40; // seconds
+
+function hasPriorityFlag(c: Conversation, p: Priority) {
+  return c.flags.some((f) => f.priority === p);
+}
+
+/** One headline number per priority, over a set of conversations. */
+export function priorityStat(p: Priority, list: Conversation[], crutchWords: string[]): PriorityStat {
+  const n = list.length;
+  const ofN = (hits: number, label: string, better: "up" = "up"): PriorityStat => ({
+    priority: p,
+    value: n ? hits / n : null,
+    display: n ? `${hits} of ${n}` : "—",
+    label,
+    better,
+    hits,
+    of: n,
+  });
+  switch (p) {
+    case "get-to-the-point":
+      return ofN(
+        list.filter((c) => c.metrics.timeToPointSec <= TTP_GOAL).length,
+        `got to the point within ${TTP_GOAL}s`,
+      );
+    case "setup-first":
+      return ofN(list.filter((c) => !hasPriorityFlag(c, "setup-first")).length, "gave the setup first");
+    case "name-the-feeling":
+      return ofN(
+        list.filter((c) => c.metrics.feelingWords.length > 0 && !c.flags.some((f) => f.signal === "vague-feeling")).length,
+        "named the feeling",
+      );
+    case "fewer-crutch-words": {
+      const mins = list.reduce((a, c) => a + c.durationSec, 0) / 60;
+      const total = sum(totalCrutches(list, crutchWords));
+      const perMin = mins > 0 ? total / mins : null;
+      return {
+        priority: p,
+        value: perMin,
+        display: perMin == null ? "—" : perMin.toFixed(1),
+        label: "crutch words per minute",
+        better: "down",
+      };
+    }
+    case "wider-vocabulary": {
+      const avg = n ? list.reduce((a, c) => a + c.metrics.uniqueRatio, 0) / n : null;
+      return {
+        priority: p,
+        value: avg,
+        display: avg == null ? "—" : `${Math.round(avg * 100)}%`,
+        label: "of your words were different words",
+        better: "up",
+      };
+    }
+    case "pace": {
+      const words = list.reduce((a, c) => a + c.metrics.wordCount, 0);
+      const mins = list.reduce((a, c) => a + c.durationSec, 0) / 60;
+      const wpm = mins > 0 ? Math.round(words / mins) : null;
+      return {
+        priority: p,
+        value: wpm,
+        display: wpm == null ? "—" : `${wpm}`,
+        label: "words per minute",
+        better: "none",
+      };
+    }
+  }
+}
+
+export interface Change {
+  text: string;
+  tone: "good" | "bad" | "neutral";
+}
+
+/** Change vs the previous period, phrased plainly. */
+export function describeChange(cur: PriorityStat, prev: PriorityStat, prevLabel: string): Change | null {
+  if (cur.value == null || prev.value == null) return null;
+  if (cur.hits != null && prev.hits != null) {
+    const pc = Math.round(cur.value * 100);
+    const pp = Math.round(prev.value * 100);
+    if (pc === pp) return { text: `Same as ${prevLabel}`, tone: "neutral" };
+    const up = pc > pp;
+    return {
+      text: `${up ? "↑" : "↓"} from ${prev.hits} of ${prev.of} ${prevLabel}`,
+      tone: up ? "good" : "bad",
+    };
+  }
+  if (prev.value === 0) return null;
+  const pct = Math.round(((cur.value - prev.value) / prev.value) * 100);
+  if (pct === 0) return { text: `Same as ${prevLabel}`, tone: "neutral" };
+  const up = pct > 0;
+  const tone = cur.better === "none" ? "neutral" : (up === (cur.better === "up") ? "good" : "bad");
+  return { text: `${up ? "↑" : "↓"} ${Math.abs(pct)}% from ${prevLabel}`, tone };
+}
+
+export function prevLabel(range: Range) {
+  return range === "today" ? "yesterday" : range === "week" ? "last week" : "last month";
+}
+
+/** Crutch words per day for the last `days` days (oldest first). */
+export function crutchesPerDay(list: Conversation[], crutchWords: string[], days: number, now = Date.now()) {
+  const today = startOfDay(now);
+  return Array.from({ length: days }, (_, i) => {
+    const start = today - (days - 1 - i) * DAY;
+    const dayList = inRange(list, start, start + DAY);
+    return { start, total: sum(totalCrutches(dayList, crutchWords)), conversations: dayList.length };
+  });
+}
+
+/** Five words to try, from vague words actually used (most recent first). */
+export function wordsToTry(list: Conversation[], n = 5) {
+  const out: { word: string; insteadOf: string }[] = [];
+  const seen = new Set<string>();
+  for (const c of list) {
+    for (const v of c.vagueWords) {
+      for (const s of v.suggestions) {
+        const k = s.toLowerCase();
+        if (seen.has(k)) continue;
+        seen.add(k);
+        out.push({ word: s, insteadOf: v.word });
+        break; // one per vague word first, for variety
+      }
+    }
+  }
+  // Second pass fills up with remaining suggestions.
+  for (const c of list) for (const v of c.vagueWords) for (const s of v.suggestions) {
+    if (out.length >= n) break;
+    if (!seen.has(s.toLowerCase())) {
+      seen.add(s.toLowerCase());
+      out.push({ word: s, insteadOf: v.word });
+    }
+  }
+  return out.slice(0, n);
+}
+
+// A small fallback list so "word of the day" works before any vague words are recorded.
+const STARTER_WORDS = [
+  { word: "overwhelmed", insteadOf: "it was a lot", meaning: "too much at once" },
+  { word: "relieved", insteadOf: "it was fine", meaning: "the worry lifted" },
+  { word: "frustrated", insteadOf: "annoying", meaning: "blocked from what you wanted" },
+  { word: "sheepish", insteadOf: "awkward", meaning: "a little embarrassed" },
+  { word: "rattled", insteadOf: "crazy", meaning: "shaken up" },
+  { word: "thrilled", insteadOf: "so good", meaning: "very happy" },
+  { word: "hectic", insteadOf: "crazy busy", meaning: "fast and chaotic" },
+];
+
+export function wordOfTheDay(list: Conversation[], now = Date.now()) {
+  const pool = wordsToTry(list, 7);
+  const dayIndex = Math.floor(startOfDay(now) / DAY);
+  if (pool.length) return { ...pool[dayIndex % pool.length], meaning: null as string | null };
+  return STARTER_WORDS[dayIndex % STARTER_WORDS.length];
+}
+
+export function focusFor(top: Priority | undefined) {
+  return top ? PRIORITY_INFO[top] : null;
+}

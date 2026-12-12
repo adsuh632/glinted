@@ -1,12 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { visibleFlags, momentsLabel } from "@/lib/flags";
+import { momentsLabel, visibleFlags } from "@/lib/flags";
 import { formatDay, formatDuration } from "@/lib/metrics";
+import { PRIORITY_INFO } from "@/lib/priorities";
 import { buildSamples } from "@/lib/sample-data";
 import { addConversations, useConversations, useSettings } from "@/lib/storage";
-import { Button, Card, Chip, PageBody, PageHeader, Skeleton } from "@/components/ui";
+import {
+  inRange,
+  periodBounds,
+  priorityStat,
+  startOfDay,
+  totalCrutches,
+  wordOfTheDay,
+} from "@/lib/stats";
+import { Button, Card, Chip, Label, PageBody, PageHeader, Skeleton } from "@/components/ui";
+import { CountUp } from "@/components/CountUp";
 import { MicIcon } from "@/components/icons";
+import { useNow } from "@/lib/use-now";
 import { useRecorder } from "@/components/recorder/RecorderProvider";
 
 function greeting() {
@@ -16,17 +27,34 @@ function greeting() {
   return "Good evening";
 }
 
+function StatCard({ value, label }: { value: string; label: string }) {
+  return (
+    <Card className="p-5">
+      <p className="text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
+        <CountUp value={value} />
+      </p>
+      <p className="mt-2.5 text-[13px] text-muted">{label}</p>
+    </Card>
+  );
+}
+
 export default function HomePage() {
   const settings = useSettings();
   const conversations = useConversations();
   const { start, openPaste, supported } = useRecorder();
+  const now = useNow();
 
   if (!settings || !conversations) {
     return (
       <PageBody>
         <Skeleton className="h-9 w-56" />
-        <div className="mt-8 grid grid-cols-3 gap-4">
+        <Skeleton className="mt-3 h-4 w-72" />
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
           {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)}
+        </div>
+        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_360px]">
+          <Skeleton className="h-72" />
+          <Skeleton className="h-72" />
         </div>
       </PageBody>
     );
@@ -65,36 +93,111 @@ export default function HomePage() {
     );
   }
 
+  const { crutchWords, priorities } = settings;
+  const week = periodBounds("week", now);
+  const thisWeek = inRange(conversations, week.start, week.end);
+  const today = inRange(conversations, startOfDay(now), now + 1);
+
+  // Show today's counts for the two crutch words you use most this week.
+  const weekCounts = totalCrutches(thisWeek, crutchWords);
+  const todayCounts = totalCrutches(today, crutchWords);
+  const topWords = [...crutchWords]
+    .sort((a, b) => (weekCounts[b] ?? 0) - (weekCounts[a] ?? 0))
+    .slice(0, 2);
+
+  const top = priorities[0];
+  const topStat = top ? priorityStat(top, thisWeek, crutchWords) : null;
+  const word = wordOfTheDay(conversations, now);
+  const n = thisWeek.length;
+
   return (
     <PageBody>
       <PageHeader
         title={greeting()}
-        subtitle={`${conversations.length} conversations saved.`}
+        subtitle={
+          n === 0
+            ? "Nothing recorded this week yet."
+            : `You recorded ${n} conversation${n === 1 ? "" : "s"} this week.`
+        }
         right={
           <Button variant="secondary" onClick={() => openPaste()}>
             Paste a transcript
           </Button>
         }
       />
-      <Card className="mt-8">
-        <h2 className="text-[16px] font-semibold">Recent conversations</h2>
-        <ul className="mt-2 divide-y divide-border">
-          {conversations.slice(0, 5).map((c) => (
-            <li key={c.id}>
-              <Link href={`/conversations/${c.id}`} className="flex items-center justify-between gap-4 py-3">
-                <span>
-                  <span className="block font-medium">{c.title}</span>
-                  <span className="text-[13px] text-muted">
-                    {formatDay(c.createdAt)} · {formatDuration(c.durationSec)}
-                    {c.isSample && " · Sample"}
-                  </span>
-                </span>
-                <Chip>{momentsLabel(visibleFlags(c, settings.priorities).length)}</Chip>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Card>
+
+      <section aria-label="Today" className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {topWords.map((w) => (
+          <StatCard key={w} value={`${todayCounts[w] ?? 0}`} label={`“${w}” today`} />
+        ))}
+        {topStat && (
+          <StatCard
+            value={topStat.display}
+            label={top === "fewer-crutch-words" || top === "wider-vocabulary" || top === "pace"
+              ? `${topStat.label} this week`
+              : `stories ${topStat.label} this week`}
+          />
+        )}
+      </section>
+
+      <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_360px]">
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[16px] font-semibold">Recent conversations</h2>
+            <Link href="/conversations" className="text-[13px] text-muted hover:text-ink">
+              See all
+            </Link>
+          </div>
+          <ul className="mt-2 divide-y divide-border">
+            {conversations.slice(0, 5).map((c) => {
+              const m = visibleFlags(c, priorities).length;
+              return (
+                <li key={c.id}>
+                  <Link
+                    href={`/conversations/${c.id}`}
+                    className="-mx-2 flex items-center justify-between gap-4 rounded-[10px] px-2 py-3.5 transition-colors duration-150 hover:bg-bg"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-[15px] font-medium">{c.title}</span>
+                      <span className="text-[13px] text-muted">
+                        {formatDay(c.createdAt)} · {formatDuration(c.durationSec)}
+                        {c.isSample && " · Sample"}
+                      </span>
+                    </span>
+                    {c.analysisError ? (
+                      <Chip tone="neutral">Not analyzed</Chip>
+                    ) : (
+                      <Chip tone={m ? "accent" : "neutral"}>{momentsLabel(m)}</Chip>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+
+        <div className="flex flex-col gap-4">
+          {top && (
+            <Card className="p-5">
+              <Label>This week&apos;s focus</Label>
+              <p className="mt-1.5 text-[20px] font-semibold leading-snug">{PRIORITY_INFO[top].label}</p>
+              <p className="mt-2 text-[14px] leading-relaxed text-muted">
+                {PRIORITY_INFO[top].description}{" "}
+                {topStat?.hits != null && topStat.of
+                  ? `${topStat.hits} of ${topStat.of} stories so far.`
+                  : ""}
+              </p>
+            </Card>
+          )}
+          <Card className="p-5">
+            <Label>Word of the day</Label>
+            <p className="mt-1.5 text-[20px] font-semibold leading-snug">{word.word}</p>
+            <p className="mt-2 text-[14px] leading-relaxed text-muted">
+              Instead of “{word.insteadOf}”{word.meaning ? `, when you mean ${word.meaning}.` : "."}
+            </p>
+          </Card>
+        </div>
+      </div>
     </PageBody>
   );
 }
