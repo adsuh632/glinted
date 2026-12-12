@@ -299,3 +299,26 @@ on the page):
 - **What didn't work:** pill variants were clipped after `combineAsVariants` reset their sizing, and the orb turned into a
   rounded square when an instance was scaled up because its radius was a fixed 24. Both were fixed in the components.
 - **Not drawn:** Speaking profile, Settings and the mobile layouts. They're in the running app.
+
+## Step 12: Round 2 notes from Figma
+
+**12a: Rail, dark mode, profile, Home, Insights, Ask glinted**
+- Sidebar became a 76px icon rail with tooltips, a light/dark toggle and a profile menu.
+- Light/dark/system theme, plus the palette experiments from the moodboard (Iris, Sorbet, Lime) in Settings → Appearance.
+- Profile: an optional name (asked at onboarding) used in the greeting and avatar.
+- Home: the orb sits beside "Good evening, {name}", with headline numbers. "Words you said most" shows each word as a bar and a count, with the change from last week.
+- Insights: numbered 01/02/03 priority stats, a this-period vs last-period chart (crutch words, moments, speed), and a table with an inline bar per number.
+- Ask glinted (`/api/chat`): streaming chat that knows how glinted works and can read your saved conversations to reflect on them. The conversations are prompt-cached.
+- AI glyph (sphere/flower/cube with a dot network) marks AI-made content.
+
+**12b: Deepgram + real progress**
+- `/api/transcribe` (Deepgram nova-3, speaker labels, filler words kept). Only the speaker who talks most is analyzed.
+- `/api/analyze` streams real progress (sections → moments → better versions), shown in the pill and the pending row.
+
+**12c: Chrome extension** (`extension/`)
+- A Wispr Flow–style pill on every site, plus the Alt+Shift+G toggle. It records in an offscreen document, then transcribes and analyzes.
+- Finished recordings are handed to glinted the next time it's opened.
+- Verified: every pill state (rendered with a stubbed `chrome` API) and the inbox handoff into glinted.
+- Not verified: the installed extension and live Deepgram/Claude calls, because there are no keys here.
+
+**Figma:** new "Design system" page with Light/Dark variable modes, a palette collection, a foundations board and the Components v2 board. "High-fi screens" gains Home v2, Ask glinted and Insights v2.
