@@ -37,3 +37,24 @@ blue-tint "N moments" chips, and a black selected "Sounds like me ✓" button.
 
 **Later decisions**
 - Repo creation and Vercel deploy will be done by the user (step 10 becomes: README and deploy instructions).
+
+## Step 2: Onboarding priority picker and Settings
+
+**Prompt:** "go". The user also named the product "glinted" and chose to create the repo and deploy themselves.
+
+**Decisions**
+- **One shared `PriorityPicker`** for onboarding and Settings, so the two can't drift apart. Each card is a
+  toggle button (`aria-pressed`) with a one-line description.
+- **Pick order matters.** The badge on each picked card shows 1, 2, 3, and the first pick is the
+  "top priority" that drives this week's focus on Home. This answers "which is my top priority?" without adding
+  a ranking step.
+- **The 1–3 limit is shown, not scolded.** At 3, unpicked cards fade and won't select, with a tooltip saying to
+  unpick one to swap. Settings won't let you remove the last priority. There are no error messages for either.
+- **Settings saves instantly** with a small "Saved" confirmation, announced to screen readers through a live region. There's no Save button to forget.
+- **Crutch words:** add with Enter, remove with a labeled ✕, catch duplicates, and "Reset to defaults" appears
+  only once the list has changed. Plan for step 6: count crutch words from the stored transcripts with the
+  *current* list, so edits apply to past conversations too.
+- **Delete all data** uses an inline two-step confirm that names how many conversations will go. Afterwards
+  the app returns to onboarding automatically, because settings are gone.
+- **Add or remove samples** from Settings too, so a reviewer can reset the demo.
+- **Privacy copy** is repeated on onboarding and on the data section, worded the same way as the sidebar.

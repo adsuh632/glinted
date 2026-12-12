@@ -1,30 +1,66 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { APP_NAME } from "@/lib/brand";
 import { saveSettings } from "@/lib/storage";
+import type { Priority } from "@/lib/types";
+import { MAX_PRIORITIES, PriorityPicker } from "@/components/PriorityPicker";
 import { Button } from "@/components/ui";
+import { LockIcon } from "@/components/icons";
 
-// Placeholder until step 2 (priority picker).
 export default function OnboardingPage() {
   const router = useRouter();
+  const [picked, setPicked] = useState<Priority[]>([]);
+  const [error, setError] = useState(false);
+
+  function save() {
+    const ok = saveSettings({ onboarded: true, priorities: picked });
+    if (!ok) return setError(true);
+    router.replace("/");
+  }
+
   return (
-    <div className="grid min-h-dvh place-items-center px-6 text-center">
-      <div>
-        <h1 className="text-[28px] font-semibold">What does good sound like to you?</h1>
-        <p className="mt-2 text-muted">The priority picker arrives in step 2.</p>
-        <Button
-          className="mt-6"
-          onClick={() => {
-            saveSettings({
-              onboarded: true,
-              priorities: ["setup-first", "get-to-the-point", "name-the-feeling"],
-            });
-            router.replace("/");
-          }}
-        >
-          Continue
-        </Button>
+    <div className="mx-auto flex min-h-dvh max-w-[960px] flex-col px-6 py-8 sm:px-10">
+      <p className="text-[17px] font-semibold tracking-tight">{APP_NAME}</p>
+
+      <div className="my-auto py-12">
+        <p className="text-[13px] font-medium text-accent">Before you start</p>
+        <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.01em] sm:text-[32px]">
+          What does good sound like to you?
+        </h1>
+        <p className="mt-3 max-w-[560px] text-[15px] text-muted">
+          There&apos;s no single right way to talk. Pick 1–3 things you care about.{" "}
+          {APP_NAME} measures everything, but only flags what you pick. Your first pick sets
+          your weekly focus.
+        </p>
+
+        <div className="mt-8">
+          <PriorityPicker value={picked} onChange={setPicked} />
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+          <p className="text-[13px] text-muted" aria-live="polite">
+            {picked.length === 0
+              ? `Pick up to ${MAX_PRIORITIES}.`
+              : `${picked.length} of ${MAX_PRIORITIES} picked. You can change these anytime in Settings.`}
+          </p>
+          <Button onClick={save} disabled={picked.length === 0} className="px-5">
+            Save and continue
+          </Button>
+        </div>
+        {error && (
+          <p role="alert" className="mt-4 text-[14px] text-warning">
+            Couldn&apos;t save on this device. Private browsing can block storage. Try a regular window.
+          </p>
+        )}
       </div>
+
+      <p className="flex items-center gap-2 text-[13px] text-muted">
+        <LockIcon width={14} height={14} />
+        Conversations are saved only on this device. Transcripts are sent to the AI for analysis
+        and aren&apos;t stored there.
+      </p>
     </div>
   );
 }
