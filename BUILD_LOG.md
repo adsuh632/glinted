@@ -58,3 +58,37 @@ blue-tint "N moments" chips, and a black selected "Sounds like me ✓" button.
   the app returns to onboarding automatically, because settings are gone.
 - **Add or remove samples** from Settings too, so a reviewer can reset the demo.
 - **Privacy copy** is repeated on onboarding and on the data section, worded the same way as the sidebar.
+
+## Step 3: Recording pill, Web Speech transcription and paste fallback
+
+**Prompt:** "go".
+
+**Decisions**
+- **One recorder for the whole app.** `RecorderProvider` lives in the shell and holds a small state machine:
+  idle → starting → listening → processing → saved / empty / error. The pill, the Space shortcut, the Home
+  buttons and the paste dialog all drive the same machine, so there's one save path.
+- **Space works two ways:** hold it to talk (push-to-talk, release to save), or tap it to start and tap
+  again to stop. Holding Space through a whole interview isn't realistic, so the tap mode is what makes the
+  shortcut usable. A tap is under 400ms.
+- **Space is ignored while typing** in a field, in the paste dialog, or on a button reached with the keyboard,
+  where Space should press the button. A button or link you just *clicked* doesn't block it. Found that
+  by thinking through "click a sidebar link, then hold Space". The first version swallowed the shortcut there.
+- **The waveform follows the real microphone volume** (Web Audio `AnalyserNode`, RMS, smoothed). Bars are
+  updated directly in the DOM every frame instead of through React state, so there are no 60fps re-renders.
+  Each bar has a fixed weight plus a slight wobble so it reads as a voice, not an equalizer. No audio is
+  recorded or sent anywhere; the mic stream is only measured.
+- **Chrome ends speech recognition after a pause.** The transcriber restarts quietly if it ends while
+  you're still recording, and on stop it waits up to 1.5s for the last words to arrive.
+- **Hover controls also work without a mouse.** ✕ and ■ appear on hover, on keyboard focus, and always on
+  touch screens (`@media (hover: none)`).
+- **"Saved · N moments · Open" lasts 3 seconds**, but pauses while the pointer or focus is on it, so
+  nobody loses the Open link mid-read (WCAG timing).
+- **Every failure has a specific card** at the pill: mic blocked (with how to fix it), no mic, speech
+  service offline, unsupported browser, storage failed, and analysis failed (used in step 4). Each offers
+  Try again and/or Paste a transcript. An empty recording shows "Didn't catch anything" instead of saving
+  a blank conversation.
+- **Paste fallback** uses a native `<dialog>`, so focus trapping and Esc come free. In unsupported browsers,
+  clicking the pill opens it directly with a note that live transcription works in Chrome. It asks for an
+  optional duration, otherwise it estimates one at 140 wpm, so pace still works for pasted text.
+- **For now a recording saves as one "Transcript" section with no flags.** Step 4 puts AI analysis into
+  that same `processTranscript` function.

@@ -7,6 +7,7 @@ import { buildSamples } from "@/lib/sample-data";
 import { addConversations, useConversations, useSettings } from "@/lib/storage";
 import { Button, Card, Chip, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { MicIcon } from "@/components/icons";
+import { useRecorder } from "@/components/recorder/RecorderProvider";
 
 function greeting() {
   const h = new Date().getHours();
@@ -18,6 +19,7 @@ function greeting() {
 export default function HomePage() {
   const settings = useSettings();
   const conversations = useConversations();
+  const { start, openPaste, supported } = useRecorder();
 
   if (!settings || !conversations) {
     return (
@@ -43,9 +45,21 @@ export default function HomePage() {
             Click the pill at the bottom of the screen, or hold Space, and talk like you normally
             would. Or look around with a sample first.
           </p>
-          <Button className="mt-6" variant="secondary" onClick={() => addConversations(buildSamples())}>
-            Try a sample
-          </Button>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <Button onClick={start}>{supported === false ? "Paste a transcript" : "Start recording"}</Button>
+            <Button variant="secondary" onClick={() => addConversations(buildSamples())}>
+              Try a sample
+            </Button>
+          </div>
+          {supported !== false && (
+            <button
+              type="button"
+              onClick={() => openPaste()}
+              className="mt-4 text-[13px] text-muted underline-offset-4 hover:text-ink hover:underline"
+            >
+              Or paste a transcript
+            </button>
+          )}
         </Card>
       </PageBody>
     );
@@ -53,7 +67,15 @@ export default function HomePage() {
 
   return (
     <PageBody>
-      <PageHeader title={greeting()} subtitle={`${conversations.length} conversations saved.`} />
+      <PageHeader
+        title={greeting()}
+        subtitle={`${conversations.length} conversations saved.`}
+        right={
+          <Button variant="secondary" onClick={() => openPaste()}>
+            Paste a transcript
+          </Button>
+        }
+      />
       <Card className="mt-8">
         <h2 className="text-[16px] font-semibold">Recent conversations</h2>
         <ul className="mt-2 divide-y divide-border">
