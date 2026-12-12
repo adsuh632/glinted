@@ -277,3 +277,9 @@ treats as product rules: one accent (#295CEB) for flags and highlights, Inter fo
 - **What didn't work, testing:** Chrome wouldn't shrink the window below its minimum width, so I tested
   mobile by putting three 390px iframes of the app side by side in the page.
 - **Smaller:** the "Space" hint is hidden on touch screens. Page padding and heading sizes step down.
+
+## Step 10: README (in place of deploying)
+
+The user is creating the repo and deploying it themselves, so this step became a README: what the app does,
+how analysis keeps your exact words, local setup, the one env var, and Vercel deploy steps (dashboard and CLI).
+It also covers how the app behaves with no key, so a reviewer can try it before adding one.
