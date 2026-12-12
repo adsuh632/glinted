@@ -27,10 +27,13 @@ blue-tint "N moments" chips, and a black selected "Sounds like me ✓" button.
 - **Nav follows the brief** (Speaking profile) rather than the wireframe's "Word bank".
 - **Sidebar privacy card** says "Saved on this device only" plus "Transcripts go to the AI for analysis and
   aren't stored there", so the copy stays accurate.
-- **Working name "Replay"** lives in one constant (`src/lib/brand.ts`) until the real name is decided.
+- **Product name: glinted.** Started as the working name "Replay"; renamed after the user chose "glinted". It lives in one constant (`src/lib/brand.ts`), in lowercase to match how it was given.
 
 **What didn't work**
 - `npm install` failed on a root-owned npm cache (`EACCES`). Worked around it with a temporary cache folder
   rather than changing permissions on the machine.
 - The first sample durations (2:14 from the wireframe) gave an unrealistic 68 wpm for the text length.
   Shortened them to match a normal ~130 wpm speaking rate.
+
+**Later decisions**
+- Repo creation and Vercel deploy will be done by the user (step 10 becomes: README and deploy instructions).

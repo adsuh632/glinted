@@ -8,8 +8,8 @@ import { DEFAULT_SETTINGS, type Conversation, type Settings } from "./types";
  * Every read and write is wrapped so private mode or a full disk can't crash the app.
  */
 const KEYS = {
-  settings: "replay.settings.v1",
-  conversations: "replay.conversations.v1",
+  settings: "glinted.settings.v1",
+  conversations: "glinted.conversations.v1",
 } as const;
 
 type Listener = () => void;
