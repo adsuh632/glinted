@@ -9,6 +9,7 @@ import { APPROACHES, type Conversation } from "@/lib/types";
 import { useNow } from "@/lib/use-now";
 import { Button, Card, Label, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { PatternCards } from "@/components/insights/PatternCards";
+import { PRIORITY_STYLE, Shape } from "@/components/Shape";
 
 const WEEK = 7 * 86_400_000;
 
@@ -145,7 +146,10 @@ export default function ProfilePage() {
             return (
               <Card key={p} className="flex flex-wrap items-center gap-6 p-5">
                 <div className="min-w-[200px] flex-1">
-                  <Label accent>{PRIORITY_INFO[p].label}</Label>
+                  <p className="flex items-center gap-2 text-[13px] font-medium">
+                    <Shape priority={p} size={18} />
+                    {PRIORITY_INFO[p].label}
+                  </p>
                   <p className="mt-1.5 text-[24px] font-semibold tabular-nums">{cur.display}</p>
                   <p className="text-[13px] text-muted">{cur.hits != null ? `stories ${cur.label}` : cur.label} this week</p>
                 </div>
@@ -156,8 +160,12 @@ export default function ProfilePage() {
                   {series.map((s, i) => (
                     <div key={i} className="flex flex-col items-center gap-1">
                       <div
-                        className={`w-5 rounded-t-[4px] ${i === 3 ? "bg-accent" : "bg-accent/30"}`}
-                        style={{ height: s.value == null ? 2 : Math.max(3, (vals[i] / max) * 36) }}
+                        className="w-5 rounded-t-[4px]"
+                        style={{
+                          height: s.value == null ? 2 : Math.max(3, (vals[i] / max) * 36),
+                          background: `linear-gradient(${PRIORITY_STYLE[p].from}, ${PRIORITY_STYLE[p].to})`,
+                          opacity: i === 3 ? 1 : 0.4,
+                        }}
                       />
                       <span className="text-[10.5px] text-muted">{i === 3 ? "now" : `${3 - i}w`}</span>
                     </div>

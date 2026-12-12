@@ -20,6 +20,8 @@ import { PendingRow } from "@/components/PendingRow";
 import { useNow } from "@/lib/use-now";
 import { usePatterns } from "@/lib/use-patterns";
 import { useRecorder } from "@/components/recorder/RecorderProvider";
+import { PRIORITY_STYLE, Shape } from "@/components/Shape";
+import type { Priority } from "@/lib/types";
 
 function greeting() {
   const h = new Date().getHours();
@@ -29,9 +31,12 @@ function greeting() {
   return "Good evening";
 }
 
-function StatCard({ value, label }: { value: string; label: string }) {
+function StatCard({ value, label, priority }: { value: string; label: string; priority?: Priority }) {
   return (
-    <Card className="p-5">
+    <Card className="relative overflow-hidden p-5">
+      {priority && (
+        <Shape priority={priority} size={120} className="pointer-events-none absolute -bottom-10 -right-6 -rotate-12 opacity-[0.22]" />
+      )}
       <p className="text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
         <CountUp value={value} />
       </p>
@@ -69,7 +74,7 @@ export default function HomePage() {
         <PageHeader title={greeting()} subtitle="Nothing recorded yet." />
         <Card className="mt-8 flex flex-col items-center px-8 py-16 text-center">
           <Orb size={88} />
-          <h2 className="mt-7 font-display text-[30px] leading-tight">Record your first conversation</h2>
+          <h2 className="mt-7 font-display text-[24px] leading-tight">Record your first conversation</h2>
           <p className="mt-2 max-w-sm text-muted">
             Click the pill at the bottom of the screen, or hold Space, and talk like you normally
             would. Or look around with a sample first.
@@ -138,6 +143,7 @@ export default function HomePage() {
             label={top === "fewer-crutch-words" || top === "wider-vocabulary" || top === "pace"
               ? `${topStat.label} this week`
               : `stories ${topStat.label} this week`}
+            priority={top}
           />
         )}
       </section>
@@ -181,7 +187,11 @@ export default function HomePage() {
 
         <div className="flex flex-col gap-4">
           {top && (
-            <Card className="p-5">
+            <Card
+              className="relative overflow-hidden p-5"
+              style={{ background: `linear-gradient(150deg, rgb(255 255 255 / 0.85) 45%, ${PRIORITY_STYLE[top].tint})` }}
+            >
+              <Shape priority={top} size={96} className="pointer-events-none absolute -right-5 -top-5 rotate-12 opacity-70" />
               <Label>This week&apos;s focus</Label>
               <p className="mt-1.5 text-[20px] font-semibold leading-snug">
                 {ai?.weeklyFocus.title ?? PRIORITY_INFO[top].label}

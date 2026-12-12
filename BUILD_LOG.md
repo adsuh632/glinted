@@ -247,3 +247,33 @@ treats as product rules: one accent (#295CEB) for flags and highlights, Inter fo
 - **Late-night greeting:** at 1am it said "Good morning". Before 5am it now says "Good evening".
 - **New states:** a "Finding your moments…" skeleton row in Home and the conversation list while a recording is being analyzed,
   plus a Conversations empty state with Start recording, Try a sample and a paste option.
+
+### Step 8b: Feedback round on the restyle
+
+**Prompt:** "i dont like the font going on. i would also like the pill to be more noticeable, introduce more color and shapes, experiment"
+
+- **Font:** dropped Instrument Serif. Display headings are now Inter at weight 650 with tight tracking (-0.03em),
+  smaller (28–32px), so one family runs through the whole app.
+- **A color and a shape for each priority** (`components/Shape.tsx`): Get to the point is a periwinkle play-arrow,
+  Setup first sky stacked bars, Name the feeling a blush flower, Fewer crutch words a lavender squircle, Wider vocabulary
+  a mint sparkle, Pace a peach wave. They appear on the priority cards (tile, tinted selected state), as large faded
+  shapes behind Insights and Home stat cards, on the weekly-focus card, the moment rail, drawer tags, pattern tags and the
+  profile trend bars. Shapes are decorative (`aria-hidden`), the priority name is always there as text, and the
+  single accent blue is still the only color that means "flagged".
+- **Pill:** it was a thin gray handle. It's now a real button: an orb, "Record" and a Space hint, wrapped in a slowly
+  turning iridescent conic ring with a breathing glow. While listening, the ring spins faster, an orb swells with your
+  voice level, and the waveform bars run periwinkle → blush → sky. Saved shows a gradient check. Reduced motion stops
+  the spin and the breathing.
+
+## Step 9: Responsive
+
+- **Below 768px the sidebar becomes a glass bottom tab bar** (5 tabs, safe-area padding). The pill sits just above it.
+- **Conversations on mobile:** the list is the whole page. Opening one replaces it, with a "← Conversations" back link.
+- **The moment drawer becomes a bottom sheet** (88dvh max, grab handle, dimmed backdrop you can tap to close, slides up).
+  The pill hides while the sheet is open so it doesn't cover "Sounds like me".
+- **What didn't work:** the sheet first used the same frosted glass as on desktop, and the transcript showed through
+  it in a distracting way. On mobile it's now solid white with no blur. To make that possible, `.glass` moved into Tailwind's
+  `components` layer; as an unlayered class it was overriding every utility.
+- **What didn't work, testing:** Chrome wouldn't shrink the window below its minimum width, so I tested
+  mobile by putting three 390px iframes of the app side by side in the page.
+- **Smaller:** the "Space" hint is hidden on touch screens. Page padding and heading sizes step down.

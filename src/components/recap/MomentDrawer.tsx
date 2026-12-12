@@ -5,6 +5,8 @@ import { APPROACH_LABEL } from "@/lib/priorities";
 import { updateConversation } from "@/lib/storage";
 import { APPROACHES, type Approach, type Conversation, type Flag } from "@/lib/types";
 import { CheckIcon, CloseIcon } from "../icons";
+import { PRIORITY_STYLE, Shape } from "../Shape";
+import { PRIORITY_INFO } from "@/lib/priorities";
 
 /** Order the three versions so the style the user picks most comes first. */
 export function orderVersions(flag: Flag, preferred: Approach[]) {
@@ -80,11 +82,15 @@ export function MomentDrawer({
   const favorite = preferred[0];
 
   return (
+    <>
+    {/* Mobile: dim the page behind the bottom sheet; tap to close. */}
+    <div aria-hidden onClick={onClose} className="fade-in fixed inset-0 z-40 bg-ink/25 md:hidden" />
     <aside
       aria-label="Moment details"
-      className="drawer-in glass fixed inset-y-0 right-0 z-30 flex w-[480px] max-w-full flex-col border-l border-white/80 shadow-drawer"
+      className="drawer-in glass fixed inset-x-0 bottom-0 z-50 flex max-md:[--glass-bg:#fff] max-md:backdrop-blur-none md:[--glass-bg:rgb(255_255_255/0.72)] max-h-[88dvh] flex-col rounded-t-[24px] border-t border-white/80 shadow-drawer md:inset-x-auto md:inset-y-0 md:right-0 md:z-30 md:max-h-none md:w-[480px] md:rounded-none md:border-l md:border-t-0"
     >
-      <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4">
+      <span aria-hidden className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-black/15 md:hidden" />
+      <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-3 md:px-6 md:py-4">
         <h2 ref={headingRef} tabIndex={-1} className="text-[13px] font-medium text-muted outline-none">
           Moment {index + 1} of {flags.length}
         </h2>
@@ -118,7 +124,7 @@ export function MomentDrawer({
         </div>
       </div>
 
-      <div key={flag.id} className="fade-in flex-1 overflow-y-auto px-6 pb-28 pt-5">
+      <div key={flag.id} className="fade-in flex-1 overflow-y-auto px-5 pb-10 pt-5 md:px-6 md:pb-28">
         <figure className="rounded-[16px] border border-white bg-white/80 p-4 shadow-[var(--shadow-card)]">
           <figcaption className="text-[13px] text-muted">What you said</figcaption>
           <blockquote className="mt-1.5 text-[15px] leading-relaxed">
@@ -134,7 +140,16 @@ export function MomentDrawer({
               );
             })()}
           </blockquote>
-          <p className="mt-2 text-[12.5px] text-muted">{conversation.sections[flag.sectionIndex]?.label}</p>
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium text-ink"
+              style={{ background: PRIORITY_STYLE[flag.priority].tint }}
+            >
+              <Shape priority={flag.priority} size={14} />
+              {PRIORITY_INFO[flag.priority].label}
+            </span>
+            {conversation.sections[flag.sectionIndex]?.label}
+          </p>
         </figure>
 
         <h3 className="mt-6 text-[15px] font-semibold">Why it&apos;s flagged</h3>
@@ -183,5 +198,6 @@ export function MomentDrawer({
         </p>
       </div>
     </aside>
+    </>
   );
 }

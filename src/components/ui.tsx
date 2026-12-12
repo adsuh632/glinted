@@ -11,9 +11,9 @@ export function PageHeader({
   right?: ReactNode;
 }) {
   return (
-    <header className="flex items-end justify-between gap-6">
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
       <div>
-        <h1 className="font-display text-[40px] leading-[1.05] tracking-[-0.01em]">{title}</h1>
+        <h1 className="font-display text-[28px] leading-[1.1] md:text-[32px]">{title}</h1>
         {subtitle && <p className="mt-1.5 text-[14px] text-muted">{subtitle}</p>}
       </div>
       {right}
@@ -89,7 +89,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
 }
 
 export function PageBody({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`mx-auto w-full max-w-[1120px] px-10 py-10 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-[1120px] px-5 py-7 md:px-10 md:py-10 ${className}`}>{children}</div>;
 }
 
 /** The moodboard's soft gradient orb. Decorative only. */

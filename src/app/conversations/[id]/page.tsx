@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { preferredApproaches, visibleFlags } from "@/lib/flags";
@@ -102,7 +103,10 @@ export default function RecapPage() {
   }
 
   return (
-    <article className="max-w-[860px] px-10 py-10">
+    <article className="max-w-[860px] px-5 py-6 md:px-10 md:py-10">
+      <Link href="/conversations" className="mb-4 inline-flex items-center gap-1 text-[13px] text-muted hover:text-ink md:hidden">
+        ← Conversations
+      </Link>
       <PageHeader
         title={c.title}
         subtitle={

@@ -20,10 +20,10 @@ export function isActive(pathname: string, href: string) {
 export function Sidebar() {
   const pathname = usePathname();
   return (
-    <aside className="glass sticky top-0 flex h-dvh w-60 shrink-0 flex-col border-r border-white/70 px-4 py-6">
+    <aside className="glass sticky top-0 hidden h-dvh w-60 md:flex shrink-0 flex-col border-r border-white/70 px-4 py-6">
       <Link href="/" className="flex items-center gap-2.5 px-3">
         <span aria-hidden className="orb inline-block size-6" />
-        <span className="font-display text-[24px] leading-none tracking-tight">{APP_NAME}</span>
+        <span className="font-display text-[19px] leading-none">{APP_NAME}</span>
       </Link>
       <nav aria-label="Main" className="mt-8 flex flex-col gap-1">
         {NAV.map(({ href, label, Icon }) => {

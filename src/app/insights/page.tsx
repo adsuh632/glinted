@@ -22,7 +22,8 @@ import { usePatterns } from "@/lib/use-patterns";
 import { BarChart } from "@/components/BarChart";
 import { CountUp } from "@/components/CountUp";
 import { PatternCards } from "@/components/insights/PatternCards";
-import { Button, Card, Label, PageBody, PageHeader, Skeleton } from "@/components/ui";
+import { Shape } from "@/components/Shape";
+import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 
 const RANGES: { id: Range; label: string }[] = [
   { id: "today", label: "Today" },
@@ -132,8 +133,12 @@ export default function InsightsPage() {
           const s = priorityStat(p, cur, crutchWords);
           const change = describeChange(s, priorityStat(p, prev, crutchWords), pl);
           return (
-            <Card key={`${p}-${range}`} className="p-5">
-              <Label accent>{PRIORITY_INFO[p].label}</Label>
+            <Card key={`${p}-${range}`} className="relative overflow-hidden p-5">
+              <Shape priority={p} size={132} className="pointer-events-none absolute -right-8 -top-8 rotate-12 opacity-[0.16]" />
+              <p className="flex items-center gap-2 text-[13px] font-medium text-ink">
+                <Shape priority={p} size={18} />
+                {PRIORITY_INFO[p].label}
+              </p>
               <p className="mt-3 text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
                 <CountUp value={s.display} />
               </p>

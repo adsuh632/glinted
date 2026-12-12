@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useSettings } from "@/lib/storage";
 import { Sidebar } from "./Sidebar";
+import { MobileTabBar } from "./MobileTabBar";
 import { PasteDialog } from "./recorder/PasteDialog";
 import { RecorderProvider } from "./recorder/RecorderProvider";
 import { RecordingPill } from "./recorder/RecordingPill";
@@ -32,10 +33,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <Sidebar />
-        <main id="main" className="min-w-0 flex-1 pb-24">
+        <main id="main" className="min-w-0 flex-1 pb-40 md:pb-24">
           {children}
         </main>
-        <RecordingPill />
+        <MobileTabBar />
+      <RecordingPill />
         <PasteDialog />
       </div>
     </RecorderProvider>

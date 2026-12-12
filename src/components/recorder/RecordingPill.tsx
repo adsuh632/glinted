@@ -5,11 +5,28 @@ import { useEffect, useRef, useState } from "react";
 import { momentsLabel } from "@/lib/flags";
 import { CloseIcon } from "../icons";
 import { useRecorder, type RecError } from "./RecorderProvider";
+import { useDrawerOpen } from "@/lib/ui-store";
 
 // Relative bar heights so the waveform looks like speech, not an equalizer.
 const WEIGHTS = [0.35, 0.65, 1, 0.55, 0.9, 0.45, 0.8, 0.4, 0.6];
 const MIN_H = 4;
+// The waveform runs through the iridescent palette, periwinkle to blush to sky.
+const BAR_COLORS = ["#8E9BFF", "#A99BFF", "#C39BFF", "#E59BF0", "#FF9DCB", "#FFB3B0", "#FFC9A0", "#9FD4FF", "#7FC4FF"];
 const MAX_H = 18;
+
+/** A small orb that swells with your voice. */
+function LevelOrb() {
+  const { subscribeLevel } = useRecorder();
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(
+    () =>
+      subscribeLevel((level) => {
+        if (ref.current) ref.current.style.transform = `scale(${0.85 + Math.min(1, level * 1.4) * 0.35})`;
+      }),
+    [subscribeLevel],
+  );
+  return <span ref={ref} aria-hidden className="orb size-7 transition-transform duration-75 group-hover:hidden group-focus-within:hidden [@media(hover:none)]:hidden" />;
+}
 
 function Waveform() {
   const { subscribeLevel } = useRecorder();
@@ -37,8 +54,8 @@ function Waveform() {
           ref={(el) => {
             bars.current[i] = el;
           }}
-          className="w-[3px] rounded-full bg-white transition-[height] duration-75"
-          style={{ height: MIN_H }}
+          className="w-[3px] rounded-full transition-[height] duration-75"
+          style={{ height: MIN_H, background: BAR_COLORS[i] }}
         />
       ))}
     </span>
@@ -79,12 +96,14 @@ const ERROR_COPY: Record<RecError, { title: string; body: string; paste: boolean
 };
 
 const pillBase =
-  "pointer-events-auto flex items-center rounded-full bg-ink text-white shadow-[0_8px_24px_-8px_rgb(24_24_27/0.35)] transition-[width,height,padding] duration-200 ease-[var(--ease-calm)]";
+  "pill-ring pill-glow pointer-events-auto flex items-center rounded-full bg-ink text-white transition-[width,height,padding,transform] duration-200 ease-[var(--ease-calm)]";
 
 const ctlBtn =
   "grid size-[26px] shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-white";
 
 export function RecordingPill() {
+  // On phones the moment sheet covers the bottom of the screen, so the pill steps aside.
+  const drawerOpen = useDrawerOpen();
   const { state, supported, start, stop, cancel, dismiss, openPaste } = useRecorder();
   const [paused, setPaused] = useState(false);
 
@@ -113,7 +132,7 @@ export function RecordingPill() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center"
+      className={`pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 flex justify-center md:bottom-6 ${drawerOpen ? "max-md:hidden" : ""}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -126,17 +145,18 @@ export function RecordingPill() {
           type="button"
           onClick={start}
           aria-label={supported === false ? "Paste a transcript" : "Start recording. Or hold Space."}
-          className="group pointer-events-auto relative grid h-7 w-20 place-items-center rounded-full"
+          className={`group ${pillBase} pill-breathe h-11 gap-2.5 pl-2 pr-3 hover:-translate-y-0.5`}
         >
-          <span className="h-2 w-11 rounded-full bg-ink/80 transition-all duration-200 ease-[var(--ease-calm)] group-hover:h-2.5 group-hover:w-14 group-hover:bg-ink group-focus-visible:h-2.5 group-focus-visible:w-14" />
-          <span className="pointer-events-none absolute bottom-full mb-2 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-[12.5px] text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
-            {supported === false ? "Paste a transcript" : "Click or hold Space to record"}
-          </span>
+          <span className="orb orb-drift size-7" aria-hidden />
+          <span className="text-[14px] font-medium">{supported === false ? "Paste a transcript" : "Record"}</span>
+          {supported !== false && (
+            <kbd className="hidden rounded-[6px] md:inline bg-white/15 px-1.5 py-0.5 font-sans text-[11px] text-white/80">Space</kbd>
+          )}
         </button>
       )}
 
       {state.kind === "starting" && (
-        <div className={`${pillBase} h-[38px] px-4`}>
+        <div className={`${pillBase} pill-ring-fast h-11 px-5`}>
           <span className="flex gap-1" aria-hidden>
             {[0, 1, 2].map((i) => (
               <span
@@ -151,7 +171,7 @@ export function RecordingPill() {
       )}
 
       {state.kind === "listening" && (
-        <div className={`group ${pillBase} h-[38px] gap-0 px-4 hover:h-[42px] hover:gap-3 hover:px-2 focus-within:h-[42px] focus-within:gap-3 focus-within:px-2 [@media(hover:none)]:h-[42px] [@media(hover:none)]:gap-3 [@media(hover:none)]:px-2`}>
+        <div className={`group ${pillBase} pill-ring-fast h-11 gap-2 pl-2 pr-4 hover:h-11 hover:gap-3 hover:px-2 focus-within:h-[42px] focus-within:gap-3 focus-within:px-2 [@media(hover:none)]:h-[42px] [@media(hover:none)]:gap-3 [@media(hover:none)]:px-2`}>
           <button
             type="button"
             onClick={cancel}
@@ -160,6 +180,7 @@ export function RecordingPill() {
           >
             <CloseIcon width={12} height={12} strokeWidth={2.25} />
           </button>
+          <LevelOrb />
           <Waveform />
           <button
             type="button"
@@ -173,14 +194,17 @@ export function RecordingPill() {
       )}
 
       {state.kind === "processing" && (
-        <div className={`${pillBase} h-[39px] gap-2.5 px-4 text-[14px]`}>
-          <span className="orb orb-drift size-4" aria-hidden />
+        <div className={`${pillBase} pill-ring-fast h-11 gap-2.5 pl-2 pr-4 text-[14px]`}>
+          <span className="orb orb-drift size-7" aria-hidden />
           Finding your moments…
         </div>
       )}
 
       {state.kind === "saved" && (
-        <div className={`${pillBase} h-[39px] gap-3 pl-4 pr-1.5 text-[14px]`}>
+        <div className={`${pillBase} h-11 gap-3 pl-2 pr-1.5 text-[14px]`}>
+          <span className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-[#6F7CFF] to-[#FF8EC4]" aria-hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          </span>
           <span>
             {state.analysisError ? (
               <>
@@ -201,7 +225,7 @@ export function RecordingPill() {
       )}
 
       {state.kind === "empty" && (
-        <div className={`${pillBase} h-[39px] px-4 text-[14px]`}>Didn&apos;t catch anything</div>
+        <div className={`${pillBase} h-11 px-5 text-[14px]`}>Didn&apos;t catch anything</div>
       )}
 
       {state.kind === "error" && (

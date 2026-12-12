@@ -26,9 +26,11 @@ export default function ConversationsLayout({ children }: { children: ReactNode 
       <section
         aria-label="Conversation list"
         hidden={drawerOpen}
-        className="sticky top-0 h-dvh w-[300px] shrink-0 overflow-y-auto border-r border-white/70 bg-white/35 px-4 py-6"
+        className={`shrink-0 border-white/70 px-4 py-6 md:sticky md:top-0 md:block md:h-dvh md:w-[300px] md:overflow-y-auto md:border-r md:bg-white/35 ${
+          params.id ? "hidden" : "w-full"
+        }`}
       >
-        <h1 className="px-2 font-display text-[28px] leading-none">Conversations</h1>
+        <h1 className="px-2 font-display text-[22px] leading-none">Conversations</h1>
         <label className="sr-only" htmlFor="conv-search">Search conversations</label>
         <input
           id="conv-search"
@@ -70,7 +72,11 @@ export default function ConversationsLayout({ children }: { children: ReactNode 
           )}
         </ul>
       </section>
-      <div className={`min-w-0 flex-1 transition-[padding] duration-200 ${drawerOpen ? "pr-[480px]" : ""}`}>
+      <div
+        className={`min-w-0 flex-1 transition-[padding] duration-200 ${drawerOpen ? "md:pr-[480px]" : ""} ${
+          params.id ? "" : "hidden md:block"
+        }`}
+      >
         {children}
       </div>
     </div>

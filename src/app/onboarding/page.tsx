@@ -24,13 +24,13 @@ export default function OnboardingPage() {
     <div className="mx-auto flex min-h-dvh max-w-[960px] flex-col px-6 py-8 sm:px-10">
       <p className="flex items-center gap-2.5">
         <span aria-hidden className="orb inline-block size-6" />
-        <span className="font-display text-[24px] leading-none">{APP_NAME}</span>
+        <span className="font-display text-[19px] leading-none">{APP_NAME}</span>
       </p>
 
       <div className="my-auto py-12">
         <Orb size={72} />
         <p className="mt-6 text-[13px] font-medium text-accent">Before you start</p>
-        <h1 className="mt-2 font-display text-[40px] leading-[1.05] tracking-[-0.01em] sm:text-[52px]">
+        <h1 className="mt-2 font-display text-[32px] leading-[1.1] sm:text-[40px]">
           What does good sound like to you?
         </h1>
         <p className="mt-3 max-w-[560px] text-[15px] text-muted">

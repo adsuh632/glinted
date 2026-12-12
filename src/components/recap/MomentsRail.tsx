@@ -2,6 +2,7 @@
 
 import { PRIORITY_INFO, SIGNAL_LABEL } from "@/lib/priorities";
 import type { Flag, Section } from "@/lib/types";
+import { Shape } from "../Shape";
 
 export function momentTitle(f: Flag) {
   const q = f.quote.length > 26 ? `${f.quote.slice(0, 24).trimEnd()}…` : f.quote;
@@ -40,7 +41,10 @@ export function MomentsRail({
                   : "border-border/80 bg-white/70 hover:bg-white"
               }`}
             >
-              <span className="text-[14px] font-medium">{momentTitle(f)}</span>
+              <span className="flex items-start gap-2 text-[14px] font-medium">
+                <Shape priority={f.priority} size={16} className="mt-0.5" />
+                {momentTitle(f)}
+              </span>
               <span className="mt-1 text-[13px] text-muted">
                 {sections[f.sectionIndex]?.label} · {PRIORITY_INFO[f.priority].label}
               </span>
