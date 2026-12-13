@@ -11,6 +11,7 @@ import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { AiGlyph } from "@/components/AiGlyph";
 import { PRIORITY_STYLE, Shape, tintBg } from "@/components/Shape";
 import { usePatterns } from "@/lib/use-patterns";
+import { ChangeHighlight } from "@/components/ChangeHighlight";
 
 const WEEK = 7 * 86_400_000;
 
@@ -182,6 +183,36 @@ export default function ProfilePage() {
               </div>
             </dl>
           </Card>
+
+          <ChangeHighlight label="New: your focus over time" className="mt-6">
+            <section aria-labelledby="focus-timeline">
+              <h2 id="focus-timeline" className="text-[16px] font-semibold">Your focus over time</h2>
+              <p className="mt-1 text-[13px] text-muted">Each time you took a focus suggestion.</p>
+              <Card className="mt-3 p-5">
+                {settings.focusHistory.length ? (
+                  <ol className="relative flex flex-col gap-4 border-l border-border pl-5">
+                    {settings.focusHistory
+                      .slice()
+                      .reverse()
+                      .map((f) => (
+                        <li key={f.at} className="relative text-[14px]">
+                          <span aria-hidden className="absolute -left-[25px] top-1.5 size-2.5 rounded-full bg-accent ring-4 ring-[var(--color-card,white)]" />
+                          <span className="font-medium">
+                            {new Date(f.at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}:
+                          </span>{" "}
+                          moved on to {PRIORITY_INFO[f.to].label}
+                          {f.replaced && <span className="text-muted"> (instead of {PRIORITY_INFO[f.replaced].label})</span>}
+                        </li>
+                      ))}
+                  </ol>
+                ) : (
+                  <p className="text-[14px] text-muted">
+                    When one part of your score stays strong, we&apos;ll suggest what to work on next. What you take shows up here.
+                  </p>
+                )}
+              </Card>
+            </section>
+          </ChangeHighlight>
         </aside>
       </div>
     </PageBody>

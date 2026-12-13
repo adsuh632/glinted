@@ -16,6 +16,8 @@ import { useRecorder } from "@/components/recorder/RecorderProvider";
 import { Ring } from "@/components/Ring";
 import { AiGlyph } from "@/components/AiGlyph";
 import { ConversationMenu } from "@/components/conversation/ConversationMenu";
+import { FocusCard } from "@/components/FocusCard";
+import { useScoreHistory } from "@/lib/use-score";
 
 function greeting() {
   const h = new Date().getHours();
@@ -31,6 +33,7 @@ export default function HomePage() {
   const { start, openPaste, supported } = useRecorder();
   const now = useNow();
   const { ai } = usePatterns();
+  const history = useScoreHistory(conversations, settings);
 
   if (!settings || !conversations) {
     return (
@@ -127,6 +130,10 @@ export default function HomePage() {
           Paste a transcript
         </Button>
       </header>
+
+      <div className="mt-8 empty:hidden">
+        <FocusCard history={history} settings={settings} />
+      </div>
 
       <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">

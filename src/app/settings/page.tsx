@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { buildSamples } from "@/lib/sample-data";
 import {
@@ -14,6 +15,8 @@ import { AUDIO_RETENTION, DEFAULT_CRUTCH_WORDS } from "@/lib/types";
 import { clearAudio, pruneAudio } from "@/lib/audio-store";
 import { Avatar } from "@/components/Sidebar";
 import { PriorityPicker } from "@/components/PriorityPicker";
+import { ChangeHighlight } from "@/components/ChangeHighlight";
+import { Q3 } from "@/lib/onboarding";
 import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { CloseIcon } from "@/components/icons";
 
@@ -128,12 +131,54 @@ export default function SettingsPage() {
           title="Your priorities"
           description="Pick 1–3. Only these get flagged or tracked as progress. Everything else stays neutral. Your first pick sets the weekly focus."
         >
-          <PriorityPicker
-            minOne
-            value={settings.priorities}
-            onChange={(priorities) => announce(saveSettings({ priorities }))}
-          />
+          <ChangeHighlight label="Changed: priority cards change color when picked, and explain the 3-pick limit">
+            <PriorityPicker
+              minOne
+              value={settings.priorities}
+              onChange={(priorities) => announce(saveSettings({ priorities }))}
+            />
+          </ChangeHighlight>
+          <ChangeHighlight label="New: Change my answers" inline className="mt-5">
+            <p className="text-[13.5px] text-muted">
+              Not sure what to pick?{" "}
+              <Link href="/onboarding?redo=1" className="font-medium text-accent underline-offset-4 hover:underline">
+                Change my answers
+              </Link>{" "}
+              to the three questions and we&apos;ll suggest them again.
+            </p>
+          </ChangeHighlight>
         </Section>
+
+        <ChangeHighlight label="New: how your progress should feel">
+          <Section
+            id="progress"
+            title="How your progress feels"
+            description="How your Glint score shows on each recap and in Insights. It's only ever compared with you."
+          >
+            <div role="radiogroup" aria-label="How your progress feels" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {Q3.options.map((o) => {
+                const on = settings.progressStyle === o.id;
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => announce(saveSettings({ progressStyle: o.id }))}
+                    className={`flex flex-col items-start rounded-[14px] border p-4 text-left transition-[background-color,border-color,box-shadow,color] duration-150 ${
+                      on
+                        ? "border-accent bg-accent-tint text-[color-mix(in_oklab,var(--color-accent)_45%,var(--color-ink))] shadow-[0_0_0_1px_var(--color-accent)]"
+                        : "border-border bg-card hover:border-[color-mix(in_oklab,var(--color-accent)_35%,var(--color-border))]"
+                    }`}
+                  >
+                    <span className="text-[14.5px] font-semibold">{o.label}</span>
+                    <span className={`mt-1 text-[13px] leading-snug ${on ? "opacity-85" : "text-muted"}`}>{o.body}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </Section>
+        </ChangeHighlight>
 
         <Section
           title="Crutch words"
@@ -262,9 +307,10 @@ export default function SettingsPage() {
           </div>
         </Section>
 
-        <Section
+<ChangeHighlight label="Changed: twelve samples over three weeks, hidden after 3 real conversations">
+                <Section
           title="Sample conversations"
-          description="Three made-up conversations, already analyzed, so you can see how recaps, moments and Insights work before you record your own. They're marked “Sample”, they count in your stats while they're here, and removing them doesn't touch anything you recorded."
+          description="Twelve made-up conversations from the last three weeks (stories, pitches and research meetings), already analyzed, so you can see recaps, your Glint score and Insights before you record your own. They're marked “Sample” and count in your stats while they're here. They're removed automatically once you've recorded 3 real conversations, and removing them never touches anything you recorded."
         >
           {hasSamples ? (
             <Button variant="secondary" onClick={() => announce(removeSamples(), "Samples removed")}>
@@ -279,6 +325,7 @@ export default function SettingsPage() {
             </Button>
           )}
         </Section>
+        </ChangeHighlight>
 
         <Section
           title="Your data"

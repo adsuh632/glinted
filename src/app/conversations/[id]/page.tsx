@@ -18,6 +18,8 @@ import { MomentsRail } from "@/components/recap/MomentsRail";
 import { Transcript } from "@/components/recap/Transcript";
 import { AudioPlayer, usePlayback } from "@/components/recap/AudioPlayer";
 import { FlaggedFor } from "@/components/recap/FlagLegend";
+import { GlintScore } from "@/components/recap/GlintScore";
+import { useScoreHistory } from "@/lib/use-score";
 import { ConversationMenu } from "@/components/conversation/ConversationMenu";
 import { Button, ButtonLink, PageHeader, Skeleton } from "@/components/ui";
 
@@ -55,6 +57,7 @@ export default function RecapPage() {
   const flags = c && settings ? visibleFlags(c, settings.priorities) : [];
   const drawerFlag = flags.find((f) => f.id === activeId) ?? null;
   const pb = usePlayback(id, !!c?.hasAudio && !c?.isSample);
+  const history = useScoreHistory(conversations, settings);
 
   // Tell the conversations layout to tuck the list away while the drawer is open.
   useEffect(() => {
@@ -143,6 +146,8 @@ export default function RecapPage() {
         right={<ConversationMenu conversation={c} viewing className="self-start sm:self-auto" />}
       />
       <AudioPlayer conversation={c} pb={pb} />
+
+      {!c.analysisError && <GlintScore key={c.id} history={history} id={c.id} style={settings.progressStyle} />}
 
       {c.analysisError && (
         <div

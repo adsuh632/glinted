@@ -6,7 +6,8 @@ import { useSettings } from "@/lib/storage";
 import { applyTheme } from "@/lib/theme";
 import { importInbox } from "@/lib/inbox";
 import { pruneAudio } from "@/lib/audio-store";
-import { getConversations } from "@/lib/storage";
+import { getConversations, useConversations } from "@/lib/storage";
+import { syncSamples } from "@/lib/samples";
 import { ChatWidget } from "./chat/ChatWidget";
 import { UndoToast } from "./conversation/UndoToast";
 import { Sidebar } from "./Sidebar";
@@ -49,6 +50,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     window.addEventListener("glinted-inbox", on);
     return () => window.removeEventListener("glinted-inbox", on);
   }, []);
+
+  // Swap in the current samples, and hide them once there are 3 real conversations.
+  const conversations = useConversations();
+  useEffect(() => {
+    if (conversations) syncSamples();
+  }, [conversations]);
 
   // Clear out audio that's past its auto-delete date, or whose conversation is gone.
   const retention = settings?.audioRetentionDays;

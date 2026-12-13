@@ -95,6 +95,8 @@ export interface Conversation {
   hasAudio?: boolean;
   /** Set when the AI analysis didn't come back. The words are still saved. */
   analysisError?: AnalysisError;
+  /** Which set of samples this came from, so an older set can be swapped for the current one. */
+  sampleVersion?: number;
 }
 
 export type AnalysisError = "not_configured" | "failed" | "offline" | "busy";
@@ -102,6 +104,24 @@ export type AnalysisError = "not_configured" | "failed" | "offline" | "busy";
 export type ThemePref = "system" | "light" | "dark";
 export const PALETTES = ["lime"] as const;
 export type Palette = (typeof PALETTES)[number];
+
+/** How progress should feel, chosen in onboarding. */
+export const PROGRESS_STYLES = ["bests", "direction", "hidden"] as const;
+export type ProgressStyle = (typeof PROGRESS_STYLES)[number];
+
+/** Onboarding answers, kept so "Change my answers" can start from them and focus suggestions can use them. */
+export interface OnboardingAnswers {
+  q1: string[];
+  q2: string[];
+}
+
+/** One accepted focus change, for the timeline on the Speaking profile. */
+export interface FocusChange {
+  at: number;
+  to: Priority;
+  /** The priority it replaced, when there were already 3. */
+  replaced?: Priority;
+}
 
 export interface Settings {
   onboarded: boolean;
@@ -113,6 +133,11 @@ export interface Settings {
   palette: Palette;
   /** Delete recordings after this many days. 0 = never. */
   audioRetentionDays: AudioRetention;
+  progressStyle: ProgressStyle;
+  answers: OnboardingAnswers | null;
+  /** "Not now" on a focus suggestion hides it until this time. */
+  focusSnoozeUntil: number;
+  focusHistory: FocusChange[];
 }
 
 export const AUDIO_RETENTION = [7, 30, 0] as const;
@@ -135,4 +160,8 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   palette: "lime",
   audioRetentionDays: 0,
+  progressStyle: "bests",
+  answers: null,
+  focusSnoozeUntil: 0,
+  focusHistory: [],
 };
