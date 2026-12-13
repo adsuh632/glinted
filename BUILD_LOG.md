@@ -661,3 +661,13 @@ stay (unused), and everything after Step 18 (AI Gateway, the animated orb) is ke
 - **Speaking profile:** the descriptions under "Your habits" and "About how you talk" each reserve
   two lines on wide screens, so both cards start on the same line (checked: both tops at 216px).
   The right column no longer sticks while scrolling.
+
+## Step 25: Ask Glinted button restored; calmer orb
+
+- **Ask Glinted:** the button is back to the round 48px icon button from before Step 24, and
+  `.ask-glow` is removed.
+- **Orb:** toned down between the first and second versions:
+  - swirl 9s, scale 1.08, blur 5px, 80% opacity
+  - the wandering highlight is fainter and slower (8s)
+  - the pulse is softer (4s, smaller ring)
+  - the drift is back to 9s
