@@ -9,6 +9,10 @@ stays neutral.
 
 ## How it works
 
+- **Welcome page** (`/welcome`): what glinted does, a clickable demo on the sample story (nothing is
+  saved), the signal tags, and the privacy note. First-time visitors land here; "Get started" goes to
+  onboarding. There's no account or sign-up: everything stays on the device.
+
 - **Recording**: with `DEEPGRAM_API_KEY` set, the app records audio and `POST /api/transcribe` sends it
   to Deepgram (nova-3), which labels speakers and keeps filler words. Only your voice (the speaker who
   talks most) is analyzed. Without it, the browser's Web Speech API is used (Chrome, Edge, Safari).
@@ -90,7 +94,7 @@ that's usually fine; for real use, add sign-in or Vercel's deployment protection
 ## Project map
 
 ```
-src/app/                 screens (Home, onboarding, conversations, insights, profile, settings)
+src/app/                 screens (welcome, Home, onboarding, conversations, insights, profile, settings)
 src/app/api/analyze      transcript → sections, flags, rewrites (Claude)
 src/app/api/patterns     numbers-only summary → patterns + new words (Claude)
 src/app/api/chat         Ask Glinted: questions + saved conversations → streamed answer (Claude)

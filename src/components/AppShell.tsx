@@ -20,12 +20,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const settings = useSettings();
   const isOnboarding = pathname.startsWith("/onboarding");
+  // Pages that stand alone, without the sidebar, pill or chat.
+  const isStandalone = isOnboarding || pathname.startsWith("/welcome");
 
-  // First visit: send people to pick their priorities.
+  // First visit: show the welcome page, which leads into picking priorities.
   useEffect(() => {
-    if (settings && !settings.onboarded && !isOnboarding)
-      router.replace("/onboarding");
-  }, [settings, isOnboarding, router]);
+    if (settings && !settings.onboarded && !isStandalone)
+      router.replace("/welcome");
+  }, [settings, isStandalone, router]);
 
   // Keep the theme and palette in step with Settings, and with the OS when set to "system".
   const theme = settings?.theme;
@@ -55,7 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     pruneAudio(new Set(getConversations().map((c) => c.id)), retention);
   }, [retention]);
 
-  if (isOnboarding) return <main className="min-h-dvh">{children}</main>;
+  if (isStandalone) return <main className="min-h-dvh">{children}</main>;
 
   return (
     <RecorderProvider>

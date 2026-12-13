@@ -389,3 +389,31 @@ keeps its stats.
 
 **Not verified:** a real microphone recording end to end (timestamps from live speech recognition,
 and the stored webm playing back).
+
+## Step 14: Welcome page with a demo
+
+**Asked:** a page for the demo and getting started. Two options came up: a landing page that leads
+straight into onboarding, or real accounts (a login service and a database, which would change the
+"saved only on this device" promise). The user chose the landing page, with no accounts.
+
+**Built:** `/welcome`, shown without the app's sidebar, pill or chat.
+- **Hero:** the tagline as the headline, a short explainer, and two buttons: "Get started" and
+  "Try the demo". Underneath: "No account. Everything stays on this device."
+- **How it works:** three steps (talk, see where you lost them, find a better way to say it).
+- **Demo:** the real `Transcript` component on the "A day that didn't go as planned" sample, with tags
+  and tooltips. Beside it is a panel with the drawer's content (why it was flagged, what you said, what
+  your listener needed, three rewrites). "Sounds like me" works but only in memory. Nothing is written
+  to storage. On wide screens the panel stays in view as you scroll; on phones, tapping a highlight
+  scrolls down to it.
+- **What it listens for:** every signal tag with its one-line meaning.
+- **Privacy:** the same privacy copy as the rest of the app, plus another "Get started".
+
+**Routing:** first-time visitors (not onboarded) are now sent to `/welcome` instead of
+`/onboarding`. If you've already onboarded, the buttons say "Open glinted" and go Home. The glinted
+logo on onboarding links back to the welcome page.
+
+**Verified in the browser:** with onboarding switched off for a moment (and restored afterwards),
+`/` redirected to `/welcome` and every "Get started" pointed to `/onboarding`. Clicking a highlight
+updated the panel ("Moment 2 of 5", Restart). At 390px the tapped moment scrolled into view.
+
+**Not done:** the welcome page isn't in Figma yet.

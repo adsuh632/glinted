@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { APP_NAME } from "@/lib/brand";
@@ -23,10 +24,10 @@ export default function OnboardingPage() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[960px] flex-col px-6 py-8 sm:px-10">
-      <p className="flex items-center gap-2.5">
+      <Link href="/welcome" className="flex items-center gap-2.5 self-start">
         <span aria-hidden className="orb inline-block size-6" />
         <span className="font-display text-[19px] leading-none">{APP_NAME}</span>
-      </p>
+      </Link>
 
       <div className="my-auto py-12">
         <Orb size={72} />
