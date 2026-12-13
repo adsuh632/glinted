@@ -808,3 +808,17 @@ When you say "deploy":
 3. Confirm a search for `ChangeHighlight` returns nothing.
 4. Run the production build and check each changed page with `npm start`.
 5. Merge to `main`, push and confirm the Vercel deployment.
+
+## Step 31: Revision 4 deployed
+
+Deployed December 13, 2026 at 5:36 PM EST to https://glinted.vercel.app.
+
+- Removed every review highlight. The content stays. Deleted the highlight component and the
+  `NEXT_PUBLIC_SHOW_CHANGES` flag (from `.env.local` and `.env.example`). A search of the code
+  for the component's name now finds nothing; it only appears in the history above.
+- `npm run build` passes with no errors or warnings.
+- Checked Home, the recap, Insights, onboarding, the Speaking profile and Settings in
+  `npm start`. No highlights were left and the console had no errors.
+- Merged `revision-4` into `main` and pushed.
+- A push doesn't deploy because GitHub isn't connected to the Vercel project, so I deployed with
+  `vercel --prod`. The deployment is Ready and aliased to glinted.vercel.app.
