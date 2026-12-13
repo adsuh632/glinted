@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { APP_NAME } from "@/lib/brand";
 import { saveSettings, useSettings } from "@/lib/storage";
 import { resolveTheme } from "@/lib/theme";
 import {
@@ -155,11 +154,7 @@ export function Sidebar() {
   const pathname = usePathname();
   return (
     <aside className="glass sticky top-0 z-30 hidden h-dvh w-[76px] shrink-0 flex-col items-center border-r border-white/70 py-5 md:flex">
-      <Link href="/" aria-label={`${APP_NAME} home`} className="group relative grid size-10 place-items-center">
-        <span aria-hidden className="orb orb-drift inline-block size-7" />
-        <Tip>{APP_NAME}</Tip>
-      </Link>
-      <nav aria-label="Main" className="mt-6 flex flex-col items-center gap-1.5 border-t border-border pt-6">
+      <nav aria-label="Main" className="flex flex-col items-center gap-1.5 pt-1">
         {NAV.map(({ href, label, Icon }) => {
           const active = isActive(pathname, href);
           return (

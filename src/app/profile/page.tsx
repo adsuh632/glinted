@@ -91,7 +91,7 @@ export default function ProfilePage() {
         <div className="flex flex-col gap-6">
           <section aria-labelledby="habits">
             <h2 id="habits" className="text-[16px] font-semibold">Your habits</h2>
-            <p className="mt-1 text-[13px] text-muted">
+            <p className="mt-1 text-[13px] leading-[20px] text-muted lg:h-10">
               What shows up in at least 3 of your last 5 conversations. Your priorities come first.
             </p>
             <Card className="mt-3 p-1">
@@ -146,9 +146,9 @@ export default function ProfilePage() {
           </section>
         </div>
 
-        <aside aria-labelledby="about" className="lg:sticky lg:top-8">
+        <aside aria-labelledby="about">
           <h2 id="about" className="text-[16px] font-semibold">About how you talk</h2>
-          <p className="mt-1 text-[13px] text-muted">For your information. Only your priorities are scored.</p>
+          <p className="mt-1 text-[13px] leading-[20px] text-muted lg:h-10">For your information. Only your priorities are scored.</p>
           <Card className="mt-3 p-5">
             <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
               {facts.map((f) => (

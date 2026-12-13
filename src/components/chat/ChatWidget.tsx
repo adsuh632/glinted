@@ -39,11 +39,21 @@ export function ChatWidget() {
           aria-expanded={shown}
           aria-controls="ask-glinted"
           onClick={() => setOpen((o) => !o)}
-          className={`fixed right-4 z-40 grid size-12 place-items-center rounded-full bg-pill text-[#fff] shadow-[0_10px_28px_-10px_color-mix(in_oklab,var(--color-pill)_70%,transparent)] transition-transform duration-150 hover:scale-105 bottom-[calc(140px+env(safe-area-inset-bottom))] md:bottom-6 md:right-6 ${
-            shown ? "max-md:hidden" : ""
+          className={`ask-glow fixed right-4 z-40 flex items-center rounded-full bg-pill text-[#fff] transition-transform duration-150 hover:scale-105 bottom-[calc(140px+env(safe-area-inset-bottom))] md:bottom-6 md:right-6 ${
+            shown ? "max-md:hidden size-14 justify-center" : "h-14 gap-2.5 pl-2 pr-5"
           }`}
         >
-          {shown ? <CloseIcon width={20} height={20} /> : <AskIcon width={21} height={21} />}
+          {shown ? (
+            <CloseIcon width={22} height={22} />
+          ) : (
+            <>
+              <span aria-hidden className="orb orb-drift size-10" />
+              <span className="flex items-center gap-1.5 text-[15px] font-semibold">
+                <AskIcon width={17} height={17} />
+                Ask Glinted
+              </span>
+            </>
+          )}
         </button>
       )}
       {shown && (

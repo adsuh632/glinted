@@ -645,3 +645,19 @@ stay (unused), and everything after Step 18 (AI Gateway, the animated orb) is ke
 - **Sample conversations (Settings):** the description now says what they are (three made-up,
   already-analyzed conversations to explore before recording), that they're marked "Sample", that
   they count in stats while present, and that removing them doesn't touch your own recordings.
+
+## Step 24: Bigger Ask Glinted, livelier orb, aligned profile, no sidebar orb
+
+- **Sidebar:** the orb (home link) at the top is removed; the nav starts at the top.
+- **Ask Glinted:** now a 56px pill with its own orb, a sparkle and the words "Ask Glinted", with a
+  breathing glow (`.ask-glow`). When the chat is open it becomes a round close button. The panel
+  still opens above it.
+- **Orb motion, more visible:**
+  - the swirl runs about twice as fast (4.5s), scales more (1.25) and is more saturated, with the
+    theme accent mixed in
+  - a bright blob wanders inside (`orb-wander`)
+  - the pulse is deeper and faster (2.8s)
+  - Reduced motion still stops all of it.
+- **Speaking profile:** the descriptions under "Your habits" and "About how you talk" each reserve
+  two lines on wide screens, so both cards start on the same line (checked: both tops at 216px).
+  The right column no longer sticks while scrolling.

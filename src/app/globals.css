@@ -142,52 +142,62 @@ body::before {
     radial-gradient(circle at 70% 75%, var(--color-iris-3), transparent 55%),
     radial-gradient(circle at 25% 80%, var(--color-iris-4), transparent 55%),
     linear-gradient(135deg, var(--color-iris-1), var(--color-iris-2));
-  animation: orb-pulse 3.6s ease-in-out infinite;
+  animation: orb-pulse 2.8s ease-in-out infinite;
 }
-/* A slow swirl of the palette inside the ball. Behind any content (the avatar's initials). */
+/* A swirl of the palette turning inside the ball. Behind any content (the avatar's initials). */
 .orb::before {
   content: "";
   position: absolute;
-  inset: -30%;
+  inset: -35%;
   z-index: -1;
   border-radius: 9999px;
   background: conic-gradient(
     from 0deg,
     var(--color-iris-1),
     var(--color-iris-3),
+    color-mix(in oklab, var(--color-accent) 70%, white),
     var(--color-iris-4),
     var(--color-iris-2),
     var(--color-iris-1)
   );
-  filter: blur(5px);
-  opacity: 0.75;
-  animation: orb-swirl 8s linear infinite;
+  filter: blur(3px) saturate(1.3);
+  animation: orb-swirl 4.5s linear infinite;
 }
-/* The glassy highlight and inner shade, drifting a little so the light seems to move. */
+/* A bright blob that wanders inside, plus the glassy highlight on top of it. */
 .orb::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: 9999px;
-  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.9), transparent 34%);
-  box-shadow: inset 0 -6px 18px color-mix(in oklab, var(--ring-1) 30%, transparent);
-  animation: orb-shine 5s ease-in-out infinite alternate;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.95), transparent 30%),
+    radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.55), transparent 38%);
+  background-size: 100% 100%, 140% 140%;
+  box-shadow: inset 0 -6px 18px color-mix(in oklab, var(--ring-1) 35%, transparent);
+  animation: orb-wander 3.2s ease-in-out infinite;
 }
 @keyframes orb-swirl {
   0% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(180deg) scale(1.12); }
+  50% { transform: rotate(180deg) scale(1.25); }
   100% { transform: rotate(360deg) scale(1); }
 }
-@keyframes orb-shine {
-  from { transform: translate(0, 0); }
-  to { transform: translate(8%, 6%); }
+@keyframes orb-wander {
+  0%, 100% { background-position: 0 0, 10% 80%; }
+  33% { background-position: 0 0, 85% 25%; }
+  66% { background-position: 0 0, 30% 15%; }
 }
 @keyframes orb-pulse {
-  0%, 100% { box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--ring-2) 45%, transparent); }
-  50% { box-shadow: 0 12px 44px -6px color-mix(in oklab, var(--ring-2) 75%, transparent), 0 0 0 4px color-mix(in oklab, var(--ring-2) 12%, transparent); }
+  0%, 100% { box-shadow: 0 8px 26px -10px color-mix(in oklab, var(--ring-2) 50%, transparent); }
+  50% { box-shadow: 0 12px 48px -4px color-mix(in oklab, var(--ring-2) 85%, transparent), 0 0 0 5px color-mix(in oklab, var(--ring-2) 18%, transparent); }
 }
-.orb-drift { animation: orb-pulse 3.6s ease-in-out infinite, orb-drift 9s ease-in-out infinite alternate; }
+/* The Ask Glinted button breathes softly so it's easy to find. */
+.ask-glow { animation: ask-glow 3s ease-in-out infinite; }
+@keyframes ask-glow {
+  0%, 100% { box-shadow: 0 10px 28px -10px color-mix(in oklab, var(--color-pill) 70%, transparent), 0 0 0 0 color-mix(in oklab, var(--color-pill) 30%, transparent); }
+  50% { box-shadow: 0 14px 36px -8px color-mix(in oklab, var(--color-pill) 80%, transparent), 0 0 0 8px color-mix(in oklab, var(--color-pill) 0%, transparent); }
+}
+.orb-drift { animation: orb-pulse 2.8s ease-in-out infinite, orb-drift 6s ease-in-out infinite alternate; }
 @keyframes orb-drift {
   from { transform: translateY(0) rotate(0deg) scale(1); filter: hue-rotate(0deg); }
   to { transform: translateY(-4px) rotate(20deg) scale(1.04); filter: hue-rotate(-18deg); }
