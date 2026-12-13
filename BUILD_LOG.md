@@ -836,3 +836,5 @@ Deployed December 13, 2026 at 5:36 PM EST to https://glinted.vercel.app.
 - **Ask Glinted button:** a soft outline ring around the circle.
 - **Speaking profile:** every habit row has an icon. The secondary, "for your information" rows
   had none.
+
+Deployed December 13, 2026 at 5:54 PM EST to https://glinted.vercel.app.
