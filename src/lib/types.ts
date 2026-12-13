@@ -66,6 +66,13 @@ export interface ConversationMetrics {
   feelingWords: string[];
 }
 
+/** A stretch of your words and roughly when it was said, in seconds from the start of the audio. */
+export interface TimedSegment {
+  start: number;
+  end: number;
+  text: string;
+}
+
 export interface Conversation {
   id: string;
   title: string;
@@ -82,6 +89,10 @@ export interface Conversation {
   speakers?: number;
   /** Recorded with the Chrome extension, on another site. */
   fromExtension?: boolean;
+  /** Rough timestamps for the transcript, for jumping around in the audio. */
+  timeline?: TimedSegment[];
+  /** Audio was saved on this device (IndexedDB) when it was recorded. It may since have been deleted. */
+  hasAudio?: boolean;
   /** Set when the AI analysis didn't come back. The words are still saved. */
   analysisError?: AnalysisError;
 }
@@ -100,7 +111,12 @@ export interface Settings {
   name: string;
   theme: ThemePref;
   palette: Palette;
+  /** Delete recordings after this many days. 0 = never. */
+  audioRetentionDays: AudioRetention;
 }
+
+export const AUDIO_RETENTION = [7, 30, 0] as const;
+export type AudioRetention = (typeof AUDIO_RETENTION)[number];
 
 export const DEFAULT_CRUTCH_WORDS = [
   "like",
@@ -118,4 +134,5 @@ export const DEFAULT_SETTINGS: Settings = {
   name: "",
   theme: "system",
   palette: "iris",
+  audioRetentionDays: 0,
 };

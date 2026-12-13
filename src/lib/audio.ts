@@ -1,5 +1,7 @@
 "use client";
 
+import type { TimedSegment } from "./types";
+
 /**
  * Records the mic for server-side transcription. Every few minutes it starts a fresh
  * file, so each upload stays well under the 4.5 MB request limit and long
@@ -68,11 +70,46 @@ export function createAudioRecorder(stream: MediaStream) {
   };
 }
 
+/**
+ * One continuous recording of the whole conversation, kept on this device so you can
+ * listen back. Separate from the segmented recorder above, whose pieces can't be joined
+ * into one playable file.
+ */
+export function createPlaybackRecorder(stream: MediaStream) {
+  const mimeType = pickType();
+  const chunks: Blob[] = [];
+  const rec = new MediaRecorder(stream, { mimeType: mimeType || undefined, audioBitsPerSecond: 32_000 });
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const startedAt = Date.now();
+  rec.start(1000);
+  return {
+    startedAt,
+    stop(): Promise<{ blob: Blob; durationSec: number } | null> {
+      const durationSec = (Date.now() - startedAt) / 1000;
+      if (rec.state === "inactive") return Promise.resolve(null);
+      return new Promise((resolve) => {
+        rec.onstop = () =>
+          resolve(chunks.length ? { blob: new Blob(chunks, { type: rec.mimeType || mimeType || "audio/webm" }), durationSec } : null);
+        rec.stop();
+      });
+    },
+    cancel() {
+      try {
+        rec.stop();
+      } catch {
+        /* ignore */
+      }
+    },
+  };
+}
+
 export interface TranscribeResult {
   transcript: string;
   durationSec: number;
   speakingSec: number;
   speakers: number;
+  /** Your utterances with Deepgram's times, in seconds from the start of that piece. */
+  segments?: TimedSegment[];
 }
 
 let enabledCache: Promise<boolean> | null = null;
@@ -102,8 +139,16 @@ export async function transcribeSegments(segments: Blob[]): Promise<TranscribeRe
       return null;
     }
   }
-  if (!parts.length) return { transcript: "", durationSec: 0, speakingSec: 0, speakers: 1 };
+  if (!parts.length) return { transcript: "", durationSec: 0, speakingSec: 0, speakers: 1, segments: [] };
+  // Each piece's times start at zero; shift them so they line up with the whole recording.
+  let offset = 0;
+  const timed: TimedSegment[] = [];
+  for (const p of parts) {
+    for (const s of p.segments ?? []) timed.push({ start: s.start + offset, end: s.end + offset, text: s.text });
+    offset += p.durationSec;
+  }
   return {
+    segments: timed,
     transcript: parts.map((p) => p.transcript).filter(Boolean).join(" "),
     durationSec: parts.reduce((a, p) => a + p.durationSec, 0),
     speakingSec: parts.reduce((a, p) => a + p.speakingSec, 0),

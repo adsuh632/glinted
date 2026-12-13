@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { momentsLabel } from "@/lib/flags";
 import { CloseIcon } from "../icons";
@@ -109,8 +108,6 @@ export function RecordingPill() {
   const drawerOpen = useDrawerOpen();
   const { state, supported, start, stop, cancel, dismiss, openPaste, serverStt } = useRecorder();
   const [paused, setPaused] = useState(false);
-  // Ask glinted has its own composer at the bottom; the idle pill steps aside there.
-  const onAsk = usePathname().startsWith("/ask");
 
   // "Saved" and "Didn't catch anything" step back to idle on their own, unless
   // the pointer or keyboard focus is on them (so nobody gets cut off mid-read).
@@ -145,7 +142,7 @@ export function RecordingPill() {
     >
       <p role="status" className="sr-only">{announce}</p>
 
-      {state.kind === "idle" && !onAsk && (
+      {state.kind === "idle" && (
         <button
           type="button"
           onClick={start}

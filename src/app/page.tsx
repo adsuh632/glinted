@@ -16,7 +16,7 @@ import { useRecorder } from "@/components/recorder/RecorderProvider";
 import { PRIORITY_STYLE, Shape, tintBg } from "@/components/Shape";
 import { Ring } from "@/components/Ring";
 import { AiGlyph } from "@/components/AiGlyph";
-import { AskCard } from "@/components/chat/AskCard";
+import { ConversationMenu } from "@/components/conversation/ConversationMenu";
 
 function greeting() {
   const h = new Date().getHours();
@@ -24,18 +24,6 @@ function greeting() {
   if (h < 12) return "Good morning";
   if (h < 18) return "Good afternoon";
   return "Good evening";
-}
-
-/** A big number in the page header, like the moodboard's "Tasks done 2,543". */
-function HeaderStat({ value, label }: { value: string; label: string }) {
-  return (
-    <div>
-      <p className="text-[12.5px] text-muted">{label}</p>
-      <p className="mt-0.5 text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
-        <CountUp value={value} />
-      </p>
-    </div>
-  );
 }
 
 export default function HomePage() {
@@ -50,10 +38,7 @@ export default function HomePage() {
       <PageBody>
         <Skeleton className="h-9 w-56" />
         <Skeleton className="mt-3 h-4 w-72" />
-        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)}
-        </div>
-        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_360px]">
+        <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_360px]">
           <Skeleton className="h-72" />
           <Skeleton className="h-72" />
         </div>
@@ -102,8 +87,6 @@ export default function HomePage() {
   const topChange = top && topStat ? describeChange(topStat, priorityStat(top, lastWeek, crutchWords), "last week") : null;
   const word = wordOfTheDay(conversations, now);
   const n = thisWeek.length;
-  const minutes = Math.round(thisWeek.reduce((a, c) => a + c.durationSec, 0) / 60);
-  const momentsThisWeek = thisWeek.reduce((a, c) => a + visibleFlags(c, priorities).length, 0);
   // Fall back to everything recorded when this week is empty, so the card isn't blank.
   const wordsSource = thisWeek.length ? thisWeek : conversations;
   const most = topWords(wordsSource, thisWeek.length ? lastWeek : [], crutchWords, 6);
@@ -125,14 +108,9 @@ export default function HomePage() {
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-end gap-6 sm:gap-8">
-          <HeaderStat value={`${n}`} label={`conversation${n === 1 ? "" : "s"} this week`} />
-          <HeaderStat value={`${minutes}`} label="minutes talked" />
-          <HeaderStat value={`${momentsThisWeek}`} label="moments to look at" />
-          <Button variant="secondary" onClick={() => openPaste()}>
-            Paste a transcript
-          </Button>
-        </div>
+        <Button variant="secondary" className="self-start lg:self-auto" onClick={() => openPaste()}>
+          Paste a transcript
+        </Button>
       </header>
 
       <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -234,10 +212,10 @@ export default function HomePage() {
             {conversations.slice(0, 5).map((c) => {
               const m = visibleFlags(c, priorities).length;
               return (
-                <li key={c.id}>
+                <li key={c.id} className="flex items-center gap-1">
                   <Link
                     href={`/conversations/${c.id}`}
-                    className="-mx-2 flex items-center justify-between gap-4 rounded-[10px] px-2 py-3.5 transition-colors duration-150 hover:bg-black/[0.03]"
+                    className="-ml-2 flex min-w-0 flex-1 items-center justify-between gap-4 rounded-[10px] px-2 py-3.5 transition-colors duration-150 hover:bg-black/[0.03]"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-medium">{c.title}</span>
@@ -252,6 +230,7 @@ export default function HomePage() {
                       <Chip tone={m ? "accent" : "neutral"}>{momentsLabel(m)}</Chip>
                     )}
                   </Link>
+                  <ConversationMenu conversation={c} viewing={false} className="-mr-2" />
                 </li>
               );
             })}
@@ -284,7 +263,6 @@ export default function HomePage() {
               Instead of “{word.insteadOf}”{word.meaning ? `, when you mean ${word.meaning}.` : "."}
             </p>
           </Card>
-          <AskCard />
         </div>
       </div>
     </PageBody>

@@ -61,3 +61,15 @@ export const ArrowUpRightIcon = (p: P) => (
 export const PlusIcon = (p: P) => (
   <svg {...base} {...p}><path d="M12 5v14M5 12h14" /></svg>
 );
+export const MoreIcon = (p: P) => (
+  <svg {...base} {...p}><circle cx="5.5" cy="12" r="1.3" fill="currentColor" /><circle cx="12" cy="12" r="1.3" fill="currentColor" /><circle cx="18.5" cy="12" r="1.3" fill="currentColor" /></svg>
+);
+export const TrashIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M10 11v5.5M14 11v5.5" /></svg>
+);
+export const PlayIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none" /></svg>
+);
+export const PauseIcon = (p: P) => (
+  <svg {...base} {...p}><rect x="6.5" y="5" width="3.8" height="14" rx="1" fill="currentColor" stroke="none" /><rect x="13.7" y="5" width="3.8" height="14" rx="1" fill="currentColor" stroke="none" /></svg>
+);

@@ -78,8 +78,8 @@ export default function OnboardingPage() {
 
       <p className="flex items-center gap-2 text-[13px] text-muted">
         <LockIcon width={14} height={14} />
-        Conversations are saved only on this device. Transcripts are sent to the AI for analysis
-        and aren&apos;t stored there.
+        Your conversations and their audio are saved only on this device. Transcripts are sent to
+        AI for analysis and aren&apos;t stored there.
       </p>
     </div>
   );

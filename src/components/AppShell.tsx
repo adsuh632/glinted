@@ -5,6 +5,10 @@ import { useEffect, type ReactNode } from "react";
 import { useSettings } from "@/lib/storage";
 import { applyTheme } from "@/lib/theme";
 import { importInbox } from "@/lib/inbox";
+import { pruneAudio } from "@/lib/audio-store";
+import { getConversations } from "@/lib/storage";
+import { ChatWidget } from "./chat/ChatWidget";
+import { UndoToast } from "./conversation/UndoToast";
 import { Sidebar } from "./Sidebar";
 import { MobileTabBar } from "./MobileTabBar";
 import { PasteDialog } from "./recorder/PasteDialog";
@@ -44,6 +48,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("glinted-inbox", on);
   }, []);
 
+  // Clear out audio that's past its auto-delete date, or whose conversation is gone.
+  const retention = settings?.audioRetentionDays;
+  useEffect(() => {
+    if (retention === undefined) return;
+    pruneAudio(new Set(getConversations().map((c) => c.id)), retention);
+  }, [retention]);
+
   if (isOnboarding) return <main className="min-h-dvh">{children}</main>;
 
   return (
@@ -60,7 +71,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
         <MobileTabBar />
-      <RecordingPill />
+        <RecordingPill />
+        <ChatWidget />
+        <UndoToast />
         <PasteDialog />
       </div>
     </RecorderProvider>

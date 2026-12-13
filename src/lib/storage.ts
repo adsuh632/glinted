@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { clearAudio } from "./audio-store";
 import type { PatternsResponse } from "./patterns-schema";
 import { DEFAULT_SETTINGS, type Conversation, type Settings } from "./types";
 
@@ -112,6 +113,7 @@ export function removeSamples() {
 }
 
 export function deleteAllData() {
+  clearAudio();
   try {
     Object.values(KEYS).forEach((k) => window.localStorage.removeItem(k));
   } catch {

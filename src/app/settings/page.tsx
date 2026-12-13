@@ -10,7 +10,8 @@ import {
   useConversations,
   useSettings,
 } from "@/lib/storage";
-import { DEFAULT_CRUTCH_WORDS, PALETTES, type ThemePref } from "@/lib/types";
+import { AUDIO_RETENTION, DEFAULT_CRUTCH_WORDS, PALETTES, type ThemePref } from "@/lib/types";
+import { clearAudio, pruneAudio } from "@/lib/audio-store";
 import { PALETTE_INFO } from "@/lib/theme";
 import { Avatar } from "@/components/Sidebar";
 import { PriorityPicker } from "@/components/PriorityPicker";
@@ -44,6 +45,7 @@ export default function SettingsPage() {
   const [word, setWord] = useState("");
   const [wordError, setWordError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmAudio, setConfirmAudio] = useState(false);
   const [name, setName] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -168,6 +170,7 @@ export default function SettingsPage() {
         </Section>
 
         <Section
+          id="priorities"
           title="Your priorities"
           description="Pick 1–3. Only these get flagged or tracked as progress. Everything else stays neutral. Your first pick sets the weekly focus."
         >
@@ -249,6 +252,63 @@ export default function SettingsPage() {
         </Section>
 
         <Section
+          id="audio"
+          title="Audio"
+          description="When you record, the audio is saved with the conversation on this device so you can listen back. It isn't uploaded for storage."
+        >
+          <p id="retention-label" className="text-[14px] font-medium">Delete audio automatically</p>
+          <div role="radiogroup" aria-labelledby="retention-label" className="mt-2 inline-flex rounded-full border border-border bg-white/70 p-1">
+            {AUDIO_RETENTION.map((d) => (
+              <button
+                key={d}
+                type="button"
+                role="radio"
+                aria-checked={settings.audioRetentionDays === d}
+                onClick={() => {
+                  const ok = saveSettings({ audioRetentionDays: d });
+                  if (d) pruneAudio(new Set(conversations.map((c) => c.id)), d);
+                  announce(ok);
+                }}
+                className={`rounded-full px-4 py-1.5 text-[13.5px] transition-colors duration-150 ${
+                  settings.audioRetentionDays === d ? "bg-ink text-on-ink" : "text-muted hover:text-ink"
+                }`}
+              >
+                {d ? `After ${d} days` : "Never"}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-[13px] text-muted">Transcripts and moments stay. Only the audio is removed.</p>
+          <div className="mt-5">
+            {!confirmAudio ? (
+              <Button variant="danger" onClick={() => setConfirmAudio(true)}>
+                Delete all audio
+              </Button>
+            ) : (
+              <div role="alertdialog" aria-labelledby="confirm-audio-title" className="rounded-[12px] border border-warning/30 bg-warning/[0.04] p-4">
+                <p id="confirm-audio-title" className="text-[14px] font-medium">Delete the audio for every conversation?</p>
+                <p className="mt-1 text-[13px] text-muted">Your transcripts and moments stay. This can&apos;t be undone.</p>
+                <div className="mt-3 flex gap-2">
+                  <Button
+                    autoFocus
+                    className="bg-warning hover:bg-warning/90"
+                    onClick={async () => {
+                      await clearAudio();
+                      setConfirmAudio(false);
+                      announce(true, "All audio deleted");
+                    }}
+                  >
+                    Delete all audio
+                  </Button>
+                  <Button variant="secondary" onClick={() => setConfirmAudio(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </Section>
+
+        <Section
           title="Sample conversations"
           description="Three example conversations so you can look around without recording."
         >
@@ -268,7 +328,7 @@ export default function SettingsPage() {
 
         <Section
           title="Your data"
-          description="Conversations and settings are saved only in this browser. Transcripts are sent to the AI when you analyze a conversation or ask glinted something, and aren't stored there. Deleting removes everything from this device and can't be undone."
+          description="Your conversations and their audio are saved only on this device. Transcripts are sent to AI for analysis and aren't stored there. Deleting removes everything from this device and can't be undone."
         >
           {!confirmDelete ? (
             <Button variant="danger" onClick={() => setConfirmDelete(true)}>

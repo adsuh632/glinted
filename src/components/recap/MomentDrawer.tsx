@@ -6,6 +6,7 @@ import { updateConversation } from "@/lib/storage";
 import { APPROACHES, type Approach, type Conversation, type Flag } from "@/lib/types";
 import { CheckIcon, CloseIcon } from "../icons";
 import { Shape, tintBg } from "../Shape";
+import { SignalTag } from "./SignalTag";
 import { PRIORITY_INFO } from "@/lib/priorities";
 
 /** Order the three versions so the style the user picks most comes first. */
@@ -125,9 +126,24 @@ export function MomentDrawer({
       </div>
 
       <div key={flag.id} className="fade-in flex-1 overflow-y-auto px-5 pb-10 pt-5 md:px-6 md:pb-28">
-        <figure className="rounded-[16px] border border-white bg-white/80 p-4 shadow-[var(--shadow-card)]">
-          <figcaption className="text-[13px] text-muted">What you said</figcaption>
-          <blockquote className="mt-1.5 text-[15px] leading-relaxed">
+        <section aria-labelledby="why-title" className="rounded-[16px] border border-white bg-white/80 p-4 shadow-[var(--shadow-card)]">
+          <h3 id="why-title" className="text-[15px] font-semibold">Why this was flagged</h3>
+          <p className="mt-2.5 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+            <SignalTag signal={flag.signal} size="md" />
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium text-ink"
+              style={{ background: tintBg(flag.priority) }}
+            >
+              <Shape priority={flag.priority} size={14} />
+              {PRIORITY_INFO[flag.priority].label}
+            </span>
+          </p>
+          <p className="mt-2.5 text-[14.5px] leading-relaxed">{flag.why}</p>
+        </section>
+
+        <figure className="mt-5">
+          <figcaption className="text-[15px] font-semibold">What you said</figcaption>
+          <blockquote className="mt-1.5 text-[15px] leading-relaxed text-muted">
             {(() => {
               const t = conversation.sections[flag.sectionIndex]?.text ?? flag.quote;
               const q = sentenceAround(t, flag.start, flag.end);
@@ -140,22 +156,10 @@ export function MomentDrawer({
               );
             })()}
           </blockquote>
-          <p className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium text-ink"
-              style={{ background: tintBg(flag.priority) }}
-            >
-              <Shape priority={flag.priority} size={14} />
-              {PRIORITY_INFO[flag.priority].label}
-            </span>
-            {conversation.sections[flag.sectionIndex]?.label}
-          </p>
+          <p className="mt-1.5 text-[12.5px] text-muted">{conversation.sections[flag.sectionIndex]?.label}</p>
         </figure>
 
-        <h3 className="mt-6 text-[15px] font-semibold">Why it&apos;s flagged</h3>
-        <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{flag.why}</p>
-
-        <h3 className="mt-5 text-[15px] font-semibold">What the listener was missing</h3>
+        <h3 className="mt-5 text-[15px] font-semibold">What your listener needed</h3>
         <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{flag.missing}</p>
 
         <h3 className="mt-6 text-[15px] font-semibold">Ways to say it, in your words</h3>

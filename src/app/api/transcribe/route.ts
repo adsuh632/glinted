@@ -94,6 +94,10 @@ export async function POST(request: Request) {
       speakingSec: speakingSec || durationSec,
       speakers: Math.max(1, wordsBy.size),
       otherWords: ranked.slice(1).reduce((a, [, n]) => a + n, 0),
+      // When each of your utterances happened, so the app can jump to a moment in the audio.
+      segments: mine
+        .map((u) => ({ start: u.start, end: u.end, text: u.transcript.trim() }))
+        .filter((u) => u.text),
     },
     { headers: corsHeaders(request) },
   );

@@ -7,7 +7,6 @@ import { APP_NAME } from "@/lib/brand";
 import { saveSettings, useSettings } from "@/lib/storage";
 import { resolveTheme } from "@/lib/theme";
 import {
-  AskIcon,
   ChartIcon,
   ChatIcon,
   HomeIcon,
@@ -21,7 +20,6 @@ import {
 export const NAV = [
   { href: "/", label: "Home", Icon: HomeIcon },
   { href: "/conversations", label: "Conversations", Icon: ChatIcon },
-  { href: "/ask", label: "Ask glinted", Icon: AskIcon },
   { href: "/insights", label: "Insights", Icon: ChartIcon },
   { href: "/profile", label: "Speaking profile", Icon: ProfileIcon },
   { href: "/settings", label: "Settings", Icon: SettingsIcon },
@@ -136,8 +134,8 @@ function ProfileMenu() {
           </Link>
           <p className="mt-3 flex items-start gap-2 border-t border-border pt-3 text-[12px] leading-snug text-muted">
             <LockIcon width={14} height={14} className="mt-px shrink-0" />
-            Saved on this device only. Transcripts go to the AI when you analyze or ask, and
-            aren&apos;t stored there.
+            Your conversations and their audio are saved only on this device. Transcripts are
+            sent to AI for analysis and aren&apos;t stored there.
           </p>
         </div>
       )}

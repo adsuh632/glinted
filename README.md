@@ -22,11 +22,17 @@ stays neutral.
   each section's text from your original transcript, so what you see is always your exact words.
 - **Patterns**: `POST /api/patterns` sends only numbers (counts, rates, trends), never transcript text,
   and gets back short pattern write-ups and new words to try.
-- **Ask glinted**: `POST /api/chat` streams answers from Claude. Each question sends your saved
+- **Ask Glinted**: the round chat button in the bottom-right corner of every screen opens a small chat
+  (a bottom sheet on phones). `POST /api/chat` streams answers from Claude. Each question sends your saved
   conversations (full words for the newest, up to a budget) so it can quote and reflect on them, and
   it knows how glinted works. The conversations are prompt-cached so follow-up questions are cheap.
-- **Storage**: everything is kept in `localStorage` on your device. There are no accounts and no database.
-  Transcripts are sent to the AI for analysis and aren't stored there.
+- **Listening back**: while you record, `MediaRecorder` also keeps a copy of the audio. It's saved in
+  this browser's IndexedDB with the conversation, along with a rough timestamp for each part of the
+  transcript. The recap has a player; clicking a flagged moment jumps there. Settings → Audio can
+  delete all audio or auto-delete it after 7 or 30 days.
+- **Storage**: conversations and settings are kept in `localStorage`, audio in IndexedDB, all on your
+  device. There are no accounts and no database. Your conversations and their audio are saved only on
+  this device. Transcripts are sent to AI for analysis and aren't stored there.
 
 ## Run it locally
 
@@ -48,7 +54,7 @@ Other scripts: `npm run build`, `npm run lint`.
 
 | Name | Required | What it's for |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | For analysis and Ask glinted | Server-side key for the Claude API. Get one at https://console.anthropic.com. |
+| `ANTHROPIC_API_KEY` | For analysis and Ask Glinted | Server-side key for the Claude API. Get one at https://console.anthropic.com. |
 | `DEEPGRAM_API_KEY` | For the extension; optional in the app | Server-side key for Deepgram speech-to-text. Get one at https://console.deepgram.com. Billed per minute of audio. |
 
 Both keys are read only on the server (`src/lib/server/anthropic.ts`, `src/app/api/transcribe/route.ts`)
@@ -87,7 +93,7 @@ that's usually fine; for real use, add sign-in or Vercel's deployment protection
 src/app/                 screens (Home, onboarding, conversations, insights, profile, settings)
 src/app/api/analyze      transcript → sections, flags, rewrites (Claude)
 src/app/api/patterns     numbers-only summary → patterns + new words (Claude)
-src/app/api/chat         Ask glinted: questions + saved conversations → streamed answer (Claude)
+src/app/api/chat         Ask Glinted: questions + saved conversations → streamed answer (Claude)
 src/app/api/transcribe   audio → your words, speaker-labeled (Deepgram)
 extension/               Chrome extension: pill on every site, offscreen recorder
 src/components/          shell, sidebar/tab bar, recording pill, recap, drawer, charts
@@ -97,8 +103,8 @@ BUILD_LOG.md             decisions, dead ends and prompts, step by step
 
 ## Privacy
 
-- Conversations, picks and settings stay in this browser's storage. **Settings → Delete all data**
-  removes everything.
-- Transcripts go to the Claude API to analyze a conversation or answer a question in Ask glinted.
+- Conversations, their audio, picks and settings stay in this browser's storage. Deleting a
+  conversation removes its transcript and audio. **Settings → Delete all data** removes everything.
+- Transcripts go to the Claude API to analyze a conversation or answer a question in Ask Glinted.
   Audio goes to Deepgram for transcription. The server doesn't log or store either.
 - Crutch-word counts are worked out on your device, not by the AI.

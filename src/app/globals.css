@@ -267,3 +267,6 @@ body {
   animation: shimmer 2.2s linear infinite;
 }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Undo toast: a thin bar that runs out with the undo window. */
+@keyframes undo-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }

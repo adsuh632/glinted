@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { flagTime, rangeAtTime, toSectionRanges } from "@/lib/timeline";
 import { preferredApproaches, visibleFlags } from "@/lib/flags";
 import { formatDay, formatDuration } from "@/lib/metrics";
 import { reanalyze } from "@/lib/pipeline";
@@ -15,6 +16,9 @@ import { setDrawerOpen } from "@/lib/ui-store";
 import { MomentDrawer } from "@/components/recap/MomentDrawer";
 import { MomentsRail } from "@/components/recap/MomentsRail";
 import { Transcript } from "@/components/recap/Transcript";
+import { AudioPlayer, usePlayback } from "@/components/recap/AudioPlayer";
+import { FlaggedFor } from "@/components/recap/FlagLegend";
+import { ConversationMenu } from "@/components/conversation/ConversationMenu";
 import { Button, ButtonLink, PageHeader, Skeleton } from "@/components/ui";
 
 const ANALYSIS_COPY: Record<AnalysisError, string> = {
@@ -50,6 +54,7 @@ export default function RecapPage() {
   const c = conversations?.find((x) => x.id === id);
   const flags = c && settings ? visibleFlags(c, settings.priorities) : [];
   const drawerFlag = flags.find((f) => f.id === activeId) ?? null;
+  const pb = usePlayback(id, !!c?.hasAudio && !c?.isSample);
 
   // Tell the conversations layout to tuck the list away while the drawer is open.
   useEffect(() => {
@@ -98,6 +103,19 @@ export default function RecapPage() {
   }
 
   const crutchTotal = Object.values(c.metrics.crutchCounts).reduce((a, b) => a + b, 0);
+  const conv = c;
+
+  // Opening a moment jumps the audio to it (a second early, so you hear the lead-in).
+  // From the transcript or the list it also starts playing; stepping in the drawer doesn't.
+  function openFlag(fid: string, play = true) {
+    setActiveId(fid);
+    const f = flags.find((x) => x.id === fid);
+    if (f && pb.status === "ready") pb.seek(Math.max(0, flagTime(conv, f, pb.duration) - 1), play || undefined);
+  }
+
+  const playingNow =
+    pb.status === "ready" && (pb.playing || pb.time > 0) ? rangeAtTime(c, pb.time, pb.duration) : null;
+  const playing = playingNow ? toSectionRanges(c, playingNow) : [];
 
   async function retry() {
     setRetrying({ stage: "reading" });
@@ -122,7 +140,9 @@ export default function RecapPage() {
             )}
           </>
         }
+        right={<ConversationMenu conversation={c} viewing className="self-start sm:self-auto" />}
       />
+      <AudioPlayer conversation={c} pb={pb} />
 
       {c.analysisError && (
         <div
@@ -144,8 +164,10 @@ export default function RecapPage() {
         </div>
       )}
 
+      {!c.analysisError && <FlaggedFor priorities={settings.priorities} />}
+
       {flags.length > 0 && (
-        <div className="mt-6 flex gap-2" role="group" aria-label="Show">
+        <div className="mt-4 flex gap-2" role="group" aria-label="Show">
           <FilterChip on={!focusMode} onClick={() => setFocusMode(false)}>
             All
           </FilterChip>
@@ -161,7 +183,8 @@ export default function RecapPage() {
           flags={flags}
           activeId={activeId}
           focusMode={focusMode}
-          onOpen={setActiveId}
+          onOpen={openFlag}
+          playing={playing}
         />
       </div>
 
@@ -172,7 +195,7 @@ export default function RecapPage() {
 
       <div className="mt-6">
         {flags.length > 0 ? (
-          <MomentsRail flags={flags} sections={c.sections} activeId={activeId} onOpen={setActiveId} />
+          <MomentsRail flags={flags} sections={c.sections} activeId={activeId} onOpen={openFlag} />
         ) : (
           !c.analysisError && (
             <p className="glass rounded-card border border-white/80 p-5 text-[14px] text-muted shadow-[var(--shadow-card)]">
@@ -187,7 +210,7 @@ export default function RecapPage() {
           flags={flags}
           activeId={drawerFlag.id}
           preferred={preferredApproaches(conversations)}
-          onSelect={setActiveId}
+          onSelect={(fid) => openFlag(fid, false)}
           onClose={close}
         />
       )}

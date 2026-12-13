@@ -15,10 +15,34 @@ import { visibleFlags } from "@/lib/flags";
 import { openMicLevel } from "@/lib/mic-level";
 import { processTranscript } from "@/lib/pipeline";
 import { createTranscriber, isSpeechSupported, type SpeechErrorKind } from "@/lib/speech";
-import { canRecordAudio, createAudioRecorder, serverTranscriptionEnabled, transcribeSegments } from "@/lib/audio";
+import {
+  canRecordAudio,
+  createAudioRecorder,
+  createPlaybackRecorder,
+  serverTranscriptionEnabled,
+  transcribeSegments,
+} from "@/lib/audio";
+import { putAudio } from "@/lib/audio-store";
 import type { Stage } from "@/lib/progress";
 import { getSettings } from "@/lib/storage";
-import type { AnalysisError } from "@/lib/types";
+import type { AnalysisError, TimedSegment } from "@/lib/types";
+
+/** What a recording leaves behind besides the words: when each part was said, and the audio. */
+type Extras = { timeline?: TimedSegment[]; audio?: { blob: Blob; durationSec: number } | null };
+
+/** Turns the browser recognizer's phrase arrival times into rough start/end seconds. */
+function browserTimeline(parts: { text: string; at: number }[], zero: number): TimedSegment[] {
+  let prev = 0;
+  return parts.map((p) => {
+    const end = Math.max(prev, (p.at - zero) / 1000);
+    // A phrase is recognized a moment after it's said. Start it where the last one ended,
+    // but no earlier than its words could take (~0.45s a word, plus a little lag).
+    const est = p.text.split(/\s+/).length * 0.45 + 0.6;
+    const start = Math.max(prev, end - est);
+    prev = end;
+    return { start, end, text: p.text };
+  });
+}
 
 export type RecError = SpeechErrorKind | "storage" | "analysis";
 
@@ -100,6 +124,8 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
   const session = useRef<{
     transcriber: ReturnType<typeof createTranscriber> | null;
     audio: ReturnType<typeof createAudioRecorder> | null;
+    /** The continuous copy kept on this device for listening back. */
+    playback: ReturnType<typeof createPlaybackRecorder> | null;
     closeMic: (() => void) | null;
     startedAt: number;
     pendingStop: boolean;
@@ -117,6 +143,7 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
     (error: RecError) => {
       session.current?.transcriber?.cancel();
       session.current?.audio?.cancel();
+      session.current?.playback?.cancel();
       teardown();
       go({ kind: "error", error });
     },
@@ -124,7 +151,7 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
   );
 
   const finish = useCallback(
-    async (text: string, durationSec: number, speakers?: number) => {
+    async (text: string, durationSec: number, speakers?: number, extras: Extras = {}) => {
       if (!text.trim()) {
         go({ kind: "empty" });
         return false;
@@ -132,11 +159,21 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
       go({ kind: "processing", stage: "reading" });
       const result = await processTranscript(text, durationSec, {
         speakers,
+        timeline: extras.timeline?.length ? extras.timeline : undefined,
+        hasAudio: !!extras.audio,
         onStage: (stage, moments) => go({ kind: "processing", stage, moments }),
       });
       if (!result.ok) {
         go({ kind: "error", error: result.reason });
         return false;
+      }
+      if (extras.audio) {
+        await putAudio({
+          id: result.conversation.id,
+          blob: extras.audio.blob,
+          durationSec: extras.audio.durationSec,
+          createdAt: result.conversation.createdAt,
+        });
       }
       const moments = visibleFlags(result.conversation, getSettings().priorities).length;
       go({ kind: "saved", id: result.conversation.id, moments, analysisError: result.analysisError });
@@ -156,19 +193,25 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
     const durationSec = Math.max(1, Math.round((Date.now() - s.startedAt) / 1000));
     go({ kind: "processing", stage: s.audio ? "transcribing" : "reading" });
     // The browser's own transcript, if it ran: the whole result without Deepgram, a backup with it.
-    const [backup, segments] = await Promise.all([
-      s.transcriber ? s.transcriber.stop() : Promise.resolve(""),
+    const [backup, segments, audio] = await Promise.all([
+      s.transcriber ? s.transcriber.stop() : Promise.resolve({ text: "", parts: [] }),
       s.audio ? s.audio.stop() : Promise.resolve(null),
+      s.playback ? s.playback.stop() : Promise.resolve(null),
     ]);
     teardown();
+    // Times are measured from when the kept audio started, so jumps land in the right place.
+    const zero = s.playback?.startedAt ?? s.startedAt;
     if (segments) {
       const result = await transcribeSegments(segments);
       if (result) {
-        await finish(result.transcript, result.speakingSec || durationSec, result.speakers);
+        await finish(result.transcript, result.speakingSec || durationSec, result.speakers, {
+          timeline: result.segments,
+          audio,
+        });
         return;
       }
     }
-    await finish(backup, durationSec);
+    await finish(backup.text, durationSec, undefined, { timeline: browserTimeline(backup.parts, zero), audio });
   }, [finish, go, teardown]);
 
   const start = useCallback(async () => {
@@ -180,13 +223,21 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
       setPasteOpen(true);
       return;
     }
-    session.current = { transcriber: null, audio: null, closeMic: null, startedAt: 0, pendingStop: false };
+    session.current = { transcriber: null, audio: null, playback: null, closeMic: null, startedAt: 0, pendingStop: false };
     go({ kind: "starting" });
     try {
       const mic = await openMicLevel((l) => levelSubs.current.forEach((fn) => fn(l)));
       if (!session.current) return mic.close(); // cancelled while the permission prompt was up
       session.current.closeMic = mic.close;
       if (useServer) session.current.audio = createAudioRecorder(mic.stream);
+      // Keep a copy to listen back to, whichever way the words are transcribed.
+      if (canRecordAudio()) {
+        try {
+          session.current.playback = createPlaybackRecorder(mic.stream);
+        } catch {
+          /* recording still works; there just won't be audio to play */
+        }
+      }
     } catch (err) {
       const name = err instanceof DOMException ? err.name : "";
       return fail(name === "NotFoundError" ? "no-mic" : "mic-denied");
@@ -215,6 +266,7 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
   const cancel = useCallback(() => {
     session.current?.transcriber?.cancel();
     session.current?.audio?.cancel();
+    session.current?.playback?.cancel();
     teardown();
     go({ kind: "idle" });
   }, [go, teardown]);
@@ -256,6 +308,7 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
   useEffect(() => () => {
     session.current?.transcriber?.cancel();
     session.current?.audio?.cancel();
+    session.current?.playback?.cancel();
     session.current?.closeMic?.();
   }, []);
 

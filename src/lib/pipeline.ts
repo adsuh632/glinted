@@ -4,7 +4,7 @@ import type { AnalyzeResponse } from "./analysis";
 import type { ProgressEvent, Stage } from "./progress";
 import { computeMetrics, words } from "./metrics";
 import { getConversations, getSettings, saveConversation } from "./storage";
-import type { AnalysisError, Approach, Conversation } from "./types";
+import type { AnalysisError, Approach, Conversation, TimedSegment } from "./types";
 
 export const AVG_WPM = 140;
 
@@ -95,7 +95,7 @@ async function analyze(transcript: string, onStage: OnStage = () => {}): Promise
 }
 
 export function buildConversation(
-  c: Pick<Conversation, "id" | "createdAt" | "durationSec" | "transcript" | "isSample" | "speakers" | "fromExtension">,
+  c: Pick<Conversation, "id" | "createdAt" | "durationSec" | "transcript" | "isSample" | "speakers" | "fromExtension" | "timeline" | "hasAudio">,
   result: AnalyzeResult): Conversation {
   const { crutchWords } = getSettings();
   const base = {
@@ -106,6 +106,8 @@ export function buildConversation(
     isSample: c.isSample,
     speakers: c.speakers,
     fromExtension: c.fromExtension,
+    timeline: c.timeline,
+    hasAudio: c.hasAudio,
   };
   if (result.ok) {
     const d = result.data;
@@ -145,11 +147,19 @@ export type ProcessResult =
 export async function processTranscript(
   transcript: string,
   durationSec: number,
-  opts: { onStage?: OnStage; speakers?: number } = {},
+  opts: { onStage?: OnStage; speakers?: number; timeline?: TimedSegment[]; hasAudio?: boolean } = {},
 ): Promise<ProcessResult> {
   const result = await analyze(transcript, opts.onStage);
   const conversation = buildConversation(
-    { id: newId(), createdAt: Date.now(), durationSec, transcript, speakers: opts.speakers },
+    {
+      id: newId(),
+      createdAt: Date.now(),
+      durationSec,
+      transcript,
+      speakers: opts.speakers,
+      timeline: opts.timeline,
+      hasAudio: opts.hasAudio,
+    },
     result,
   );
   if (!saveConversation(conversation)) return { ok: false, reason: "storage" };

@@ -52,7 +52,8 @@ export function createTranscriber(opts: { onFatal: (kind: SpeechErrorKind) => vo
   rec.interimResults = true;
   rec.lang = navigator.language || "en-US";
 
-  const finals: string[] = [];
+  /** Each final phrase and when it arrived (ms since epoch): a rough timestamp for listening back. */
+  const finals: { text: string; at: number }[] = [];
   let interim = "";
   let wanted = true;
   let endResolve: (() => void) | null = null;
@@ -61,7 +62,10 @@ export function createTranscriber(opts: { onFatal: (kind: SpeechErrorKind) => vo
     interim = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const r = e.results[i];
-      if (r.isFinal) finals.push(r[0].transcript.trim());
+      if (r.isFinal) {
+        const text = r[0].transcript.trim();
+        if (text) finals.push({ text, at: Date.now() });
+      }
       else interim += r[0].transcript;
     }
   };
@@ -86,14 +90,22 @@ export function createTranscriber(opts: { onFatal: (kind: SpeechErrorKind) => vo
 
   rec.start();
 
-  const text = () => [...finals, interim.trim()].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  const clean = (t: string) => t.replace(/\s+/g, " ").trim();
+  const text = () => clean([...finals.map((f) => f.text), interim.trim()].filter(Boolean).join(" "));
+  /** The phrases with their arrival times, including any words still in progress. */
+  const parts = (stoppedAt: number) => {
+    const out = finals.map((f) => ({ text: clean(f.text), at: f.at }));
+    if (interim.trim()) out.push({ text: clean(interim), at: stoppedAt });
+    return out.filter((p) => p.text);
+  };
 
   return {
     /** Stop and wait for the last words to arrive (up to 1.5s). */
-    stop(): Promise<string> {
+    stop(): Promise<{ text: string; parts: { text: string; at: number }[] }> {
       wanted = false;
+      const stoppedAt = Date.now();
       return new Promise((resolve) => {
-        const done = () => resolve(text());
+        const done = () => resolve({ text: text(), parts: parts(stoppedAt) });
         endResolve = done;
         setTimeout(done, 1500);
         try {

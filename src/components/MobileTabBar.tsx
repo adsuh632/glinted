@@ -7,7 +7,6 @@ import { isActive, NAV } from "./Sidebar";
 const SHORT: Record<string, string> = {
   "/": "Home",
   "/conversations": "Talks",
-  "/ask": "Ask",
   "/insights": "Insights",
   "/profile": "Profile",
   "/settings": "Settings",
@@ -21,7 +20,7 @@ export function MobileTabBar() {
       aria-label="Main"
       className="glass fixed inset-x-0 bottom-0 z-30 border-t border-white/80 pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="mx-auto grid max-w-[560px] grid-cols-6">
+      <ul className="mx-auto grid max-w-[560px] grid-cols-5">
         {NAV.map(({ href, label, Icon }) => {
           const active = isActive(pathname, href);
           return (

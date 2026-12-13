@@ -322,3 +322,70 @@ on the page):
 - Not verified: the installed extension and live Deepgram/Claude calls, because there are no keys here.
 
 **Figma:** new "Design system" page with Light/Dark variable modes, a palette collection, a foundations board and the Components v2 board. "High-fi screens" gains Home v2, Ask glinted and Insights v2.
+
+## Step 13: Revision 1
+
+**1. Summary numbers removed.** Home no longer has the "conversations this week / minutes talked /
+moments to look at" row. The greeting and "Paste a transcript" sit directly above the cards. Insights
+keeps its stats.
+
+**2. Ask Glinted is a floating chat.**
+- The `/ask` page, its rail and tab-bar links, and the Home card are gone.
+- A dark round button with a spark icon sits in the bottom-right corner of every screen
+  (`aria-label="Ask Glinted"`). It opens a 360×480 popover above itself on desktop and a bottom sheet
+  on phones.
+- Close it with ✕, Esc or a click outside. Following a link to a conversation also closes it.
+- Same chat, history and `/api/chat` as before.
+- On phones the button sits above the recording pill's row. It hides while a moment's drawer is open.
+- The Next dev badge is off, since it sat in the same corner.
+
+**3. Delete and listen back.**
+- **Delete:**
+  - ⋯ menu on every conversation row (list and Home) and in the recap header.
+  - A confirm dialog, then a 5-second Undo toast (bottom-left on desktop, top on phones).
+  - If you were looking at it, you move to the next conversation, or the empty state.
+  - The audio is deleted when the undo window closes. Audio left behind by a closed tab is cleaned up
+    on the next visit.
+- **Audio:**
+  - While recording, `MediaRecorder` keeps one continuous copy, alongside speech recognition (and
+    Deepgram's own segmented recorder).
+  - It's stored in IndexedDB (`glinted-audio`), keyed by conversation id.
+- **Timestamps:**
+  - Web Speech: each final result's arrival time, eased back by an estimate of how long the phrase took.
+  - Deepgram: its per-utterance start and end, offset across the 8-minute pieces.
+  - Saved as `conversation.timeline`.
+- **Player** under the title:
+  - Play/pause, scrubber, elapsed and total time, and a 1× / 1.25× / 1.5× speed button.
+  - It works out the length of MediaRecorder files, which often arrive without one.
+  - Clicking a flag (in the transcript or the moments list) jumps a second before it and plays.
+  - The part playing now gets a soft highlight.
+  - Samples say "Audio isn't available for sample conversations". Extension, pasted and deleted
+    conversations each get their own line instead.
+- **Settings → Audio:** auto-delete after 7 / 30 days / never, and "Delete all audio". "Delete all data"
+  clears audio too.
+- **Privacy copy:** updated in the profile menu, onboarding and Settings.
+
+**4. Why something was flagged.**
+- Each highlight carries a small tag (Check-in, Repeat, Restart, Reset phrase, Vague feeling, Missing
+  setup, Late point). Each tag has its own icon and tint, chosen away from the accent used for the
+  underline.
+- Hover or keyboard focus shows the one-sentence reason (`flag.why`, already one plain sentence from
+  the prompt) as a tooltip tied by `aria-describedby`.
+- Above the transcript: "Flagged based on what you care about: …" with a Change link to Settings →
+  priorities. A "?" opens a legend of every tag.
+- The drawer leads with "Why this was flagged": the tag, the priority, then the reason. Then "What you
+  said", then "What your listener needed".
+- The chat's app guide now covers the tags, playback, delete and the floating chat.
+
+**Verified in the browser:**
+- No stat row on Home.
+- `/ask` is gone from the build and the nav.
+- The chat opens, and closes with Esc and with a click outside. Checked on desktop and as a phone sheet.
+- Tags, tooltip, legend and the drawer order.
+- With a test conversation and a generated 68-second audio file: clicking "Restart" jumped to 0:20 and
+  played, with the sentence highlighted; speed changed to 1.25×.
+- Delete → Undo restored the conversation, its URL and its audio. Delete from a list row removed the
+  audio after 5 seconds. The test data was removed afterwards.
+
+**Not verified:** a real microphone recording end to end (timestamps from live speech recognition,
+and the stored webm playing back).

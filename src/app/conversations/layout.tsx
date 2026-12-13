@@ -9,6 +9,7 @@ import { useConversations, useSettings } from "@/lib/storage";
 import { useDrawerOpen } from "@/lib/ui-store";
 import { Skeleton } from "@/components/ui";
 import { PendingRow } from "@/components/PendingRow";
+import { ConversationMenu } from "@/components/conversation/ConversationMenu";
 
 export default function ConversationsLayout({ children }: { children: ReactNode }) {
   const params = useParams<{ id?: string }>();
@@ -47,11 +48,11 @@ export default function ConversationsLayout({ children }: { children: ReactNode 
             : list.map((c) => {
                 const active = params.id === c.id;
                 return (
-                  <li key={c.id}>
+                  <li key={c.id} className="group/row relative">
                     <Link
                       href={`/conversations/${c.id}`}
                       aria-current={active ? "page" : undefined}
-                      className={`block rounded-[14px] px-3 py-3 transition-colors duration-150 ${
+                      className={`block rounded-[14px] py-3 pl-3 pr-11 transition-colors duration-150 ${
                         active ? "bg-white shadow-[var(--shadow-card)]" : "hover:bg-white/60"
                       }`}
                     >
@@ -62,6 +63,11 @@ export default function ConversationsLayout({ children }: { children: ReactNode 
                         {c.isSample && " · Sample"}
                       </span>
                     </Link>
+                    <ConversationMenu
+                      conversation={c}
+                      viewing={active}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 transition-opacity duration-150 md:opacity-0 md:focus-within:opacity-100 md:group-hover/row:opacity-100 md:has-[[aria-expanded=true]]:opacity-100"
+                    />
                   </li>
                 );
               })}
