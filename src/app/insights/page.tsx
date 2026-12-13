@@ -19,6 +19,9 @@ import { CompareChart } from "@/components/CompareChart";
 import { AiGlyph } from "@/components/AiGlyph";
 import { ConversationTable } from "@/components/insights/ConversationTable";
 import { PatternCards } from "@/components/insights/PatternCards";
+import { ScoreTrend } from "@/components/insights/ScoreTrend";
+import { FocusCard } from "@/components/FocusCard";
+import { useScoreHistory } from "@/lib/use-score";
 import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 
 const METRICS: { id: DailyMetric; label: string; long: string }[] = [
@@ -40,6 +43,7 @@ export default function InsightsPage() {
   const [metric, setMetric] = useState<DailyMetric>("crutch");
   const now = useNow();
   const { ai } = usePatterns();
+  const history = useScoreHistory(conversations, settings);
 
   const header = (
     <PageHeader
@@ -132,6 +136,14 @@ export default function InsightsPage() {
   return (
     <PageBody>
       {header}
+
+      <div className="mt-6">
+        <FocusCard history={history} settings={settings} />
+      </div>
+
+      <div className="mt-6">
+        <ScoreTrend history={history} style={settings.progressStyle} />
+      </div>
 
       <p className="mt-6 text-[13px] text-muted" aria-live="polite">
         {cur.length} conversation{cur.length === 1 ? "" : "s"}{" "}

@@ -3,9 +3,12 @@ import type { Approach, Conversation, Flag, Priority, Section, Signal } from "./
 import { DEFAULT_CRUTCH_WORDS } from "./types";
 
 /**
- * Three sample conversations so reviewers can click through without recording.
- * Flags cover every priority; the UI only shows the ones matching the user's picks.
+ * Twelve sample conversations over the last three weeks (stories to friends, pitches, research
+ * meetings), so the demo can show a score trend, a personal best, a dip and a focus suggestion
+ * without recording. Flags cover every priority; the UI only shows the ones matching your picks.
+ * Bump SAMPLE_VERSION when they change, so older copies on a device get swapped out.
  */
+export const SAMPLE_VERSION = 2;
 
 type FlagInput = {
   section: number;
@@ -61,6 +64,7 @@ function make(
     pattern,
     metrics: computeMetrics(sections, flags, durationSec, DEFAULT_CRUTCH_WORDS),
     isSample: true,
+    sampleVersion: SAMPLE_VERSION,
   };
 }
 
@@ -114,7 +118,7 @@ export function buildSamples(): Conversation[] {
     make(
       "sample-day",
       "A day that didn't go as planned",
-      2,
+      16 * 24 + 2,
       68,
       day,
       [
@@ -193,7 +197,7 @@ export function buildSamples(): Conversation[] {
     make(
       "sample-interview",
       "Interview: a time you led a project",
-      26,
+      18 * 24 + 3,
       72,
       interview,
       [
@@ -259,7 +263,7 @@ export function buildSamples(): Conversation[] {
     make(
       "sample-apartment",
       "The apartment story",
-      218,
+      20 * 24 + 1,
       49,
       apartment,
       [
@@ -308,6 +312,353 @@ export function buildSamples(): Conversation[] {
         { word: "a whole thing", suggestions: ["an ordeal", "a mess", "a hassle"] },
       ],
       "You name the feeling only at the very end, and keep it vague.",
+    ),
+    make(
+      "sample-lab1",
+      "Explaining my research in lab meeting",
+      14 * 24 + 4,
+      44,
+      [
+        {
+          label: "Background",
+          text: "Um, so basically, okay, so the thing about my project is, like, we've been looking at how students use, like, the dining app, and there's a lot of, um, different stuff going on, and I guess it's kind of a whole thing.",
+        },
+        {
+          label: "Findings",
+          text: "Wait, let me back up. So we did interviews, like twelve of them, and basically people said it was confusing. Like, literally everyone said the menu was weird. So, um, yeah.",
+        },
+        {
+          label: "The point",
+          text: "So I guess the main thing is that the menu page needs to be redesigned first, before anything else.",
+        },
+      ],
+      [
+        {
+          section: 2,
+          quote: "the menu page needs to be redesigned first, before anything else",
+          priority: "get-to-the-point",
+          signal: "late-point",
+          why: "This is what you wanted the lab to decide, and it came last.",
+          missing: "The recommendation first, so they could judge the evidence against it.",
+          versions: [
+            "I think we should redesign the menu page first. Here's why: twelve interviews, same complaint.",
+            "I'm pretty convinced the menu page has to come first, and I was surprised how unanimous it was.",
+            "The menu is the front door. Everyone in our interviews got stuck right there.",
+          ],
+        },
+        {
+          section: 1,
+          quote: "Wait, let me back up",
+          priority: "fewer-crutch-words",
+          signal: "restart",
+          why: "You rewound because the lab didn't know what the interviews were for yet.",
+          missing: "What question the interviews were answering.",
+          versions: [
+            "We interviewed twelve students to find out why they avoid the app.",
+            "I was curious why nobody uses the app, so we asked twelve students.",
+            "We wanted to know why the app sits on everyone's phone unopened, so we asked.",
+          ],
+        },
+        {
+          section: 0,
+          quote: "Um, so basically, okay, so",
+          priority: "fewer-crutch-words",
+          signal: "reset-phrase",
+          why: "Four fillers before the first real word. The room waits for you to start.",
+          missing: "A clean first sentence.",
+          versions: [
+            "My project looks at how students use the dining app.",
+            "I'm excited about this one: we've been studying the dining app.",
+            "Think of the dining app as a store most students walk past.",
+          ],
+        },
+        {
+          section: 0,
+          quote: "the thing about my project is",
+          priority: "setup-first",
+          signal: "missing-setup",
+          why: "You jumped into the project before saying what question it answers.",
+          missing: "Who you studied and what you wanted to learn.",
+          versions: [
+            "We're trying to learn why students avoid the dining app, so we talked to them.",
+            "I care about this because I avoid the app too, and I wanted to know why.",
+            "It's like asking why a shortcut nobody takes is still on the map.",
+          ],
+        },
+        {
+          section: 0,
+          quote: "it's kind of a whole thing",
+          priority: "name-the-feeling",
+          signal: "vague-feeling",
+          why: "“A whole thing” hides what's actually hard about it.",
+          missing: "Whether it's messy, surprising or frustrating.",
+          versions: [
+            "It's messier than I expected.",
+            "Honestly it's been frustrating, because every answer opens a new question.",
+            "It's like pulling one thread and the whole sweater moves.",
+          ],
+        },
+      ],
+      [
+        { word: "a whole thing", suggestions: ["convoluted", "an ordeal", "a tangle"] },
+        { word: "weird", suggestions: ["disconcerting", "counterintuitive", "confusing"] },
+      ],
+      "Your recommendation comes after the evidence.",
+    ),
+    make(
+      "sample-chicago",
+      "A weekend in Chicago",
+      12 * 24 + 6,
+      38,
+      [
+        { label: "Setup", text: "So last weekend my roommate and I took the train to Chicago for her birthday." },
+        {
+          label: "What happened",
+          text: "We went to the art museum and then, like, this tiny jazz bar her cousin told us about. The music was amazing, and we stayed way later than we planned, so we basically missed the last train and had to wait two hours at the station.",
+        },
+        { label: "How it felt", text: "It was a lot. But honestly I was happy we went, even with the train thing." },
+      ],
+      [
+        {
+          section: 2,
+          quote: "It was a lot",
+          priority: "name-the-feeling",
+          signal: "vague-feeling",
+          why: "“A lot” tells them it was big, not how it felt.",
+          missing: "Whether you were exhausted, giddy, or both.",
+          versions: [
+            "We got home at three, completely wiped.",
+            "I was exhausted, but in the best way.",
+            "It was like a whole trip squeezed into one night.",
+          ],
+        },
+      ],
+      [{ word: "a lot", suggestions: ["exhilarating", "draining", "hectic"] }],
+      "You set the scene well, then the feeling stays vague.",
+    ),
+    make(
+      "sample-pitch1",
+      "Pitching the study-group app",
+      10 * 24 + 2,
+      31,
+      [
+        { label: "The pitch", text: "Um, yeah, so basically our app helps students find study groups for the same class." },
+        {
+          label: "Why",
+          text: "Right now people just post in, like, the class group chat and nobody answers. We tested it with forty students and most of them, you know, joined a group in the first week.",
+        },
+        { label: "The ask", text: "So we're looking for, I guess, feedback on whether to launch it campus-wide this fall." },
+      ],
+      [
+        {
+          section: 0,
+          quote: "Um, yeah, so basically",
+          priority: "fewer-crutch-words",
+          signal: "reset-phrase",
+          why: "The first thing they hear is you finding your footing.",
+          missing: "The pitch in the very first breath.",
+          versions: [
+            "Our app finds you a study group for your exact class.",
+            "I'm proud of this: our app gets students into study groups fast.",
+            "It's a matchmaker, but for study groups.",
+          ],
+        },
+        {
+          section: 1,
+          quote: "you know",
+          priority: "fewer-crutch-words",
+          signal: "check-in",
+          why: "Right before your best number, you checked whether they were with you.",
+          missing: "Confidence in the result.",
+          versions: [
+            "Most of them joined a group in the first week.",
+            "We were thrilled: most of them joined a group in week one.",
+            "It worked like a good icebreaker. Most joined in week one.",
+          ],
+        },
+      ],
+      [],
+      "Strong numbers, soft delivery.",
+    ),
+    make(
+      "sample-lab2",
+      "Lab meeting: survey results",
+      8 * 24 + 5,
+      35,
+      [
+        { label: "The point", text: "Short version: students skip the dining app because the menu loads too slowly." },
+        {
+          label: "What we found",
+          text: "We timed it on twelve phones. The menu took eight seconds on average, and most people gave up after five. I was surprised, because we'd assumed the layout was the problem, but basically it was speed all along.",
+        },
+        { label: "Next step", text: "So I'd like us to fix the loading before we touch the design." },
+      ],
+      [],
+      [],
+      "You lead with the point now.",
+    ),
+    make(
+      "sample-sam",
+      "Catching up with Sam",
+      6 * 24 + 3,
+      30,
+      [
+        { label: "Setup", text: "Remember Sam from my design class? We finally got coffee on Thursday, after a whole semester of saying we would." },
+        {
+          label: "What happened",
+          text: "She told me she's leaving for Lisbon in January to work at a small studio, and she asked if I'd want to visit. I was genuinely thrilled for her, and a little jealous, honestly.",
+        },
+        { label: "Why it mattered", text: "It made me take a candid look at what I want to do after graduation." },
+      ],
+      [],
+      [],
+      "Setup, story, feeling, in that order.",
+    ),
+    make(
+      "sample-pitch2",
+      "Two-minute pitch practice",
+      4 * 24 + 5,
+      32,
+      [
+        { label: "The pitch", text: "StudyCircle matches you with a study group for your exact class in under a minute." },
+        {
+          label: "Why it works",
+          text: "Group chats are noisy, so questions get buried. In our pilot, thirty-one of forty students joined a group in their first week, and their quiz scores rose by about ten percent.",
+        },
+        {
+          label: "The ask",
+          text: "We'd love your help launching it campus-wide this fall. It's a small change with a substantial payoff, and I'm confident it'll stick.",
+        },
+      ],
+      [],
+      [],
+      "Point first, proof second, ask last.",
+    ),
+    make(
+      "sample-advisor",
+      "Research update for my advisor",
+      3 * 24 + 1,
+      40,
+      [
+        {
+          label: "Update",
+          text: "So, you know, the survey went out last week, and, um, we got, you know, more responses than I expected.",
+        },
+        {
+          label: "Results",
+          text: "And the main thing, well, actually, wait, let me start over. People mostly use the app at lunch, you know, and the slow menu is, you know, the biggest complaint. And then, sorry, I mean, the other thing is that, you know, nobody uses the favorites feature.",
+        },
+        { label: "Next", text: "So I think the plan is to, you know, fix speed first. Presenting it was a lot, honestly." },
+      ],
+      [
+        {
+          section: 1,
+          quote: "wait, let me start over",
+          priority: "fewer-crutch-words",
+          signal: "restart",
+          why: "You started on the main result, then stopped to rebuild the sentence.",
+          missing: "One clean sentence with the main finding.",
+          versions: [
+            "The main finding: people use the app at lunch, and the slow menu is the top complaint.",
+            "I was relieved by this one: lunch is when people use it, and speed is the complaint.",
+            "Lunch is rush hour for the app, and the menu is the traffic jam.",
+          ],
+        },
+        {
+          section: 1,
+          quote: "sorry, I mean",
+          priority: "fewer-crutch-words",
+          signal: "restart",
+          why: "A second restart in the same answer, right before your second finding.",
+          missing: "A pause, then the next point.",
+          versions: [
+            "Second: nobody uses the favorites feature.",
+            "The second thing surprised me: nobody uses favorites.",
+            "Favorites is a room nobody walks into.",
+          ],
+        },
+        {
+          section: 0,
+          quote: "you know",
+          priority: "fewer-crutch-words",
+          signal: "check-in",
+          why: "Your first words were a check-in, before there was anything to check.",
+          missing: "A confident opening.",
+          versions: [
+            "The survey went out last week, and we got more responses than I expected.",
+            "Good news: the survey got more responses than I expected.",
+            "The survey pulled in more people than I'd hoped.",
+          ],
+        },
+        {
+          section: 0,
+          quote: "the survey went out last week",
+          priority: "setup-first",
+          signal: "missing-setup",
+          why: "You started with the survey before saying which question it was meant to answer.",
+          missing: "What the survey was for.",
+          versions: [
+            "To find out when and why students use the dining app, we sent a survey last week.",
+            "I've been eager to share this: we surveyed students about the dining app.",
+            "We sent out a survey to take the app's temperature.",
+          ],
+        },
+        {
+          section: 2,
+          quote: "Presenting it was a lot",
+          priority: "name-the-feeling",
+          signal: "vague-feeling",
+          why: "“A lot” stands in for how presenting actually felt.",
+          missing: "Whether you were nervous, rushed or unsure.",
+          versions: [
+            "I was nervous presenting this, honestly.",
+            "Honestly, I was anxious the whole time I was presenting.",
+            "Presenting felt like talking with the floor tilting a little.",
+          ],
+        },
+      ],
+      [{ word: "a lot", suggestions: ["nerve-racking", "daunting", "unnerving"] }],
+      "Nerves showed up as “you know”.",
+    ),
+    make(
+      "sample-mom",
+      "Telling Mom about the internship",
+      34,
+      33,
+      [
+        { label: "The news", text: "Mom, I got the design internship at Northwind, the one I interviewed for in the fall." },
+        {
+          label: "What happened",
+          text: "They called this morning while I was walking to class. The recruiter said my portfolio review was the most compelling they'd seen this round, and that the case study on the dining app was pivotal.",
+        },
+        {
+          label: "How it feels",
+          text: "I'm so relieved, and a little apprehensive about moving to Seattle for the summer. But mostly I'm proud of myself.",
+        },
+      ],
+      [],
+      [],
+      "News first, then why it matters to you.",
+    ),
+    make(
+      "sample-final",
+      "Final pitch run-through",
+      3,
+      37,
+      [
+        { label: "The pitch", text: "StudyCircle puts every student in a study group for their exact class within a day of the semester starting." },
+        {
+          label: "Why now",
+          text: "Class group chats are chaotic, so the students who need help most stay quiet. In our pilot, thirty-one of forty students joined a group in their first week, and the quieter ones told us they finally felt comfortable asking questions.",
+        },
+        {
+          label: "The ask",
+          text: "We're asking for a meticulous launch this fall, starting with three large intro courses. I'm excited, and I'm confident it's a plausible first step.",
+        },
+      ],
+      [],
+      [],
+      "Your clearest pitch yet.",
     ),
   ];
 }

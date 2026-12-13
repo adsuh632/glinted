@@ -710,3 +710,101 @@ stay (unused), and everything after Step 18 (AI Gateway, the animated orb) is ke
 
 Removed "Only your priorities are tracked as progress. Everything else is just information." from
 the Insights header.
+
+## Step 30: Revision 4 (branch `revision-4`, local only, not deployed)
+
+Built on the `revision-4` branch and committed locally. Not pushed, not merged to `main`, not
+deployed. Review it on `npm run dev` with `NEXT_PUBLIC_SHOW_CHANGES=true` in `.env.local`.
+
+### Glint score
+
+This is worked out on the device in `src/lib/score.ts`. It gives the same result every time and
+uses only the priorities you picked. Each priority gets a 0–100 sub-score for each conversation.
+`clamp` rounds the result and keeps it between 0 and 100. `per100(n) = n / wordCount × 100`.
+
+Restarts, reset phrases and long blank pauses (gaps over 3s in the timing, where the line before
+doesn't end a sentence) lower the Flow priorities:
+`flowPenalty = min(25, 6 × (restarts + resetPhrases + blankPauses))`.
+
+| Priority | Part | Formula |
+|---|---|---|
+| Fewer crutch words | Flow | `100 − 9 × per100(crutchWords + checkIns) − flowPenalty` |
+| Get to the point | Flow | `100 − 2 × max(0, timeToPointSec − 8) − 15 × latePointFlags − flowPenalty` |
+| Pace (only if chosen) | Flow | `100 − 1.5 × (wpm outside 130–170) − flowPenalty` |
+| Name the feeling | Picture | `100 × (named + 0.5) / (named + vague + 1)` |
+| Wider vocabulary | Picture | `(uniqueRatio − 0.55) / 0.25 × 100 − 12 × vagueWords + min(30, 10 × vocabularyListWordsUsed)` |
+| Give the setup first | Picture | `100 − 30 × missingSetupFlags` |
+
+How the inputs are counted:
+
+- **named:** distinct feeling words from `FEELING_WORDS`.
+- **vague:** placeholders such as "crazy", "a lot", "a whole thing", "whatever" and "weird", plus
+  vague-feeling flags. A phrase counts once.
+- **vocabulary list words used:** words from `src/data/vocabulary.ts` that appear in the
+  conversation.
+
+How the sub-scores combine:
+
+- **Parts:** Picture is the average of your Picture priorities and Flow is the average of your Flow
+  priorities. A part appears only if you chose at least one priority in it.
+- **Score:** the rounded average of your chosen priorities' sub-scores.
+- **Average:** the mean score of up to the 10 conversations before this one. Insights uses your
+  latest 10.
+- **Personal best:** higher than every earlier score, once there are at least 3 earlier scores.
+- **What pulled it down:** for each part below its average, the sub-scores that dropped and their
+  evidence ("“you know” 6 times", "2 restarts").
+- **Tip:** one tip, aimed at the priority that dropped the most.
+- **Scope:** conversations whose analysis failed are left out. Changing your priorities
+  recalculates every past score.
+
+### Focus suggestions
+
+The rule lives in `src/lib/focus.ts`.
+
+- **When it suggests:** a part counts as strong in a conversation when it is ≥ 80, or ≥ 10 points
+  above that conversation's average. If one part is strong in 4 of your last 5 conversations, it
+  suggests a priority you haven't chosen.
+- **What it suggests:** priorities in the other part come first. Ties go to priorities your
+  onboarding answers pointed to.
+- **Try it:** adds the priority. If you already have 3, it asks which one to replace. It also logs
+  the change to `focusHistory`, and pauses suggestions for 7 days.
+- **Not now:** hides suggestions for 7 days.
+
+### Revision 4 changes (each wrapped in `<ChangeHighlight>`)
+
+| Page | What changed |
+|---|---|
+| Onboarding | **New:** progress dots (3 questions plus the result screen) |
+| Onboarding | **New:** question 1, "what impresses you most?" (pick any) |
+| Onboarding | **New:** question 2, "what would make you think that went well?" (pick any) |
+| Onboarding | **New:** question 3, how progress should feel (pick one) |
+| Onboarding | **New:** "Here's what Glinted will listen for": the top 1–3 picks pre-selected, a "Because you said…" line under each, the 3-pick limit message, then Continue |
+| Recap | **New:** Glint score card: the score, your average, a Personal best badge, the Picture/Flow breakdown, "What pulled it down" and a tip, and the "How your score works" popover. It follows your progress choice ("Better than your average" with no numbers, or hidden behind "Show score") |
+| Home | **New:** focus suggestion card with the orb, Try it and Not now |
+| Insights | **New:** focus suggestion card |
+| Insights | **New:** Glint score trend for your last 10 or 30 conversations, with a dashed average line, stars on personal bests, a hover tooltip and the "How your score works" popover |
+| Speaking profile | **New:** "Your focus over time" timeline ("Dec 13: moved on to Give the setup first") |
+| Settings | **Changed:** priority cards change color when picked, and explain the 3-pick limit (the color-change selection from revision 3) |
+| Settings | **New:** "Change my answers", which reruns the three questions starting from your saved answers |
+| Settings | **New:** "How your progress feels" (Personal bests / Just up or down / Hidden) |
+| Settings | **Changed:** samples description (12 samples, removed automatically after 3 real conversations) |
+
+### Samples
+
+- There are now 12 samples over the last three weeks: stories to friends, a study-app pitch
+  practiced three times, and explaining a dining-app research project in lab meetings and to an
+  advisor.
+- Scores rise over time, with one dip near the end ("Research update for my advisor"). So the demo
+  shows a score, personal bests, a below-average recap with reasons, and a focus card.
+- The samples carry `sampleVersion`, so an older set on a device is replaced by the current one.
+- `syncSamples()` removes the samples once 3 real conversations exist.
+
+### Before deploying
+
+When you say "deploy":
+
+1. Remove every `<ChangeHighlight>` wrapper and delete `src/components/ChangeHighlight.tsx`.
+2. Remove `NEXT_PUBLIC_SHOW_CHANGES` from `.env.local` and `.env.example`.
+3. Confirm a search for `ChangeHighlight` returns nothing.
+4. Run the production build and check each changed page with `npm start`.
+5. Merge to `main`, push and confirm the Vercel deployment.
