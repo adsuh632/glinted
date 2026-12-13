@@ -1,6 +1,7 @@
 "use client";
 
 import type { TimedSegment } from "./types";
+import { withVoiceSample } from "./voice";
 
 /**
  * Records the mic for server-side transcription. Every few minutes it starts a fresh
@@ -18,7 +19,7 @@ export function canRecordAudio() {
   return typeof window !== "undefined" && typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 }
 
-export function createAudioRecorder(stream: MediaStream) {
+export function createAudioRecorder(stream: MediaStream, segmentMs = SEGMENT_MS) {
   const mimeType = pickType();
   const segments: Blob[] = [];
   let rec: MediaRecorder | null = null;
@@ -49,7 +50,7 @@ export function createAudioRecorder(stream: MediaStream) {
     if (stopped) return;
     await endSegment();
     if (!stopped) startSegment();
-  }, SEGMENT_MS);
+  }, segmentMs);
 
   return {
     async stop(): Promise<Blob[]> {
@@ -110,6 +111,10 @@ export interface TranscribeResult {
   speakers: number;
   /** Your utterances with Deepgram's times, in seconds from the start of that piece. */
   segments?: TimedSegment[];
+  /** The language you mostly spoke, like "es". */
+  language?: string;
+  /** True when your voice sample picked out which voice is yours. */
+  matchedVoice?: boolean;
 }
 
 let enabledCache: Promise<boolean> | null = null;
@@ -123,15 +128,19 @@ export function serverTranscriptionEnabled(): Promise<boolean> {
 }
 
 /** Sends each recorded segment to /api/transcribe in order and joins the results. */
-export async function transcribeSegments(segments: Blob[]): Promise<TranscribeResult | null> {
+export async function transcribeSegments(segments: Blob[], useVoice = false): Promise<TranscribeResult | null> {
   const parts: TranscribeResult[] = [];
   for (const blob of segments) {
     if (blob.size < 1200) continue; // a fraction of a second of silence
     try {
+      // With a voice sample, send it ahead of the recording so your voice can be matched.
+      const voiced = useVoice ? await withVoiceSample(blob) : null;
       const res = await fetch("/api/transcribe", {
         method: "POST",
-        headers: { "Content-Type": blob.type || "audio/webm" },
-        body: blob,
+        headers: voiced
+          ? { "Content-Type": "audio/wav", "X-Glinted-Voice-Sample-Sec": voiced.sampleSec.toFixed(2) }
+          : { "Content-Type": blob.type || "audio/webm" },
+        body: voiced ? voiced.wav : blob,
       });
       if (!res.ok) return null;
       parts.push((await res.json()) as TranscribeResult);
@@ -153,5 +162,13 @@ export async function transcribeSegments(segments: Blob[]): Promise<TranscribeRe
     durationSec: parts.reduce((a, p) => a + p.durationSec, 0),
     speakingSec: parts.reduce((a, p) => a + p.speakingSec, 0),
     speakers: Math.max(...parts.map((p) => p.speakers)),
+    language: mostCommon(parts.map((p) => p.language).filter((l): l is string => !!l)),
+    matchedVoice: parts.some((p) => p.matchedVoice),
   };
+}
+
+function mostCommon(xs: string[]) {
+  const n = new Map<string, number>();
+  for (const x of xs) n.set(x, (n.get(x) ?? 0) + 1);
+  return [...n.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
 }

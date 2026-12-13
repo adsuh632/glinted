@@ -25,10 +25,11 @@ import {
 import { putAudio } from "@/lib/audio-store";
 import type { Stage } from "@/lib/progress";
 import { getSettings } from "@/lib/storage";
+import { ENROLLED_SEGMENT_MS } from "@/lib/voice";
 import type { AnalysisError, TimedSegment } from "@/lib/types";
 
 /** What a recording leaves behind besides the words: when each part was said, and the audio. */
-type Extras = { timeline?: TimedSegment[]; audio?: { blob: Blob; durationSec: number } | null };
+type Extras = { timeline?: TimedSegment[]; audio?: { blob: Blob; durationSec: number } | null; language?: string };
 
 /** Turns the browser recognizer's phrase arrival times into rough start/end seconds. */
 function browserTimeline(parts: { text: string; at: number }[], zero: number): TimedSegment[] {
@@ -161,6 +162,7 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
         speakers,
         timeline: extras.timeline?.length ? extras.timeline : undefined,
         hasAudio: !!extras.audio,
+        language: extras.language,
         onStage: (stage, moments) => go({ kind: "processing", stage, moments }),
       });
       if (!result.ok) {
@@ -202,16 +204,21 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
     // Times are measured from when the kept audio started, so jumps land in the right place.
     const zero = s.playback?.startedAt ?? s.startedAt;
     if (segments) {
-      const result = await transcribeSegments(segments);
+      const result = await transcribeSegments(segments, !!getSettings().voiceEnrolledAt);
       if (result) {
         await finish(result.transcript, result.speakingSec || durationSec, result.speakers, {
           timeline: result.segments,
           audio,
+          language: result.language,
         });
         return;
       }
     }
-    await finish(backup.text, durationSec, undefined, { timeline: browserTimeline(backup.parts, zero), audio });
+    await finish(backup.text, durationSec, undefined, {
+      timeline: browserTimeline(backup.parts, zero),
+      audio,
+      language: typeof navigator !== "undefined" ? navigator.language.split("-")[0] : undefined,
+    });
   }, [finish, go, teardown]);
 
   const start = useCallback(async () => {
@@ -229,7 +236,9 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
       const mic = await openMicLevel((l) => levelSubs.current.forEach((fn) => fn(l)));
       if (!session.current) return mic.close(); // cancelled while the permission prompt was up
       session.current.closeMic = mic.close;
-      if (useServer) session.current.audio = createAudioRecorder(mic.stream);
+      // With a voice sample, send shorter pieces so each fits with the sample in front.
+      if (useServer)
+        session.current.audio = createAudioRecorder(mic.stream, getSettings().voiceEnrolledAt ? ENROLLED_SEGMENT_MS : undefined);
       // Keep a copy to listen back to, whichever way the words are transcribed.
       if (canRecordAudio()) {
         try {

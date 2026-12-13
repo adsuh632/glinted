@@ -35,7 +35,8 @@ export function suggestFocus(history: Score[], settings: Settings, now = Date.no
   }
   if (!best) return null;
 
-  const free = PRIORITIES.filter((p) => !settings.priorities.includes(p));
+  // Pace is only ever your own pick, never suggested (pace has no right answer).
+  const free = PRIORITIES.filter((p) => p !== "pace" && !settings.priorities.includes(p));
   if (!free.length) return null;
   const other: Part = best.part === "flow" ? "picture" : "flow";
   // Prefer the other part, then what your onboarding answers pointed at.

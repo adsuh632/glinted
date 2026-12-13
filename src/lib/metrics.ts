@@ -14,13 +14,38 @@ function escapeRegex(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/** Words in any script ("café", "también", "привет"), lowercased. */
 export function words(text: string): string[] {
-  return text.toLowerCase().match(/[a-z']+/g) ?? [];
+  return text.toLowerCase().match(/[\p{L}\p{M}\p{N}']+/gu) ?? [];
 }
 
+/** Whole-phrase matches. Word edges work for any script, not just a–z. */
 export function countPhrase(text: string, phrase: string): number {
-  const re = new RegExp(`\\b${escapeRegex(phrase.toLowerCase())}\\b`, "g");
+  const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escapeRegex(phrase.toLowerCase())}(?![\\p{L}\\p{M}\\p{N}])`, "gu");
   return (text.toLowerCase().match(re) ?? []).length;
+}
+
+/**
+ * Common fillers and check-ins in other languages, counted on top of your own crutch-word
+ * list when a conversation is in that language.
+ */
+export const CRUTCH_BY_LANG: Record<string, string[]> = {
+  es: ["o sea", "este", "pues", "bueno", "como que", "¿sabes?", "¿no?", "digamos", "eh"],
+  fr: ["euh", "genre", "du coup", "en fait", "tu vois", "quoi", "bah", "voilà"],
+  de: ["äh", "ähm", "halt", "also", "sozusagen", "weißt du", "irgendwie", "quasi"],
+  pt: ["tipo", "né", "então", "sabe", "aí", "assim", "é"],
+  it: ["cioè", "tipo", "allora", "ehm", "praticamente", "sai", "insomma", "boh"],
+  nl: ["eh", "dus", "zeg maar", "weet je", "gewoon", "eigenlijk"],
+  ja: ["えーと", "えっと", "あの", "なんか", "まあ", "その"],
+  ko: ["음", "그", "약간", "뭐", "그니까", "이제"],
+  zh: ["那个", "然后", "就是", "嗯", "对吧"],
+  hi: ["matlab", "yaani", "na", "haan", "toh", "मतलब", "यानी"],
+};
+
+/** Your crutch words, plus that language's common fillers when it isn't English. */
+export function crutchListFor(crutchWords: string[], language?: string) {
+  const extra = language ? CRUTCH_BY_LANG[language.split("-")[0].toLowerCase()] : undefined;
+  return extra ? Array.from(new Set([...crutchWords, ...extra])) : crutchWords;
 }
 
 export function countCrutches(text: string, crutchWords: string[]) {
@@ -50,14 +75,20 @@ export function computeMetrics(
   sections: Section[],
   flags: Flag[],
   durationSec: number,
-  crutchWords: string[],
+  crutchWordsIn: string[],
+  language?: string,
+  /** Feelings the AI noticed you naming, for languages the local list doesn't cover. */
+  namedFeelings: string[] = [],
 ): ConversationMetrics {
+  const crutchWords = crutchListFor(crutchWordsIn, language);
   const all = sections.map((s) => s.text).join(" ");
   const w = words(all);
   const minutes = Math.max(durationSec, 1) / 60;
   const crutchBySection: ConversationMetrics["crutchBySection"] = {};
   for (const s of sections) crutchBySection[s.label] = countCrutches(s.text, crutchWords);
-  const feelingWords = Array.from(new Set(w.filter((x) => FEELING_WORDS.includes(x))));
+  const feelingWords = Array.from(
+    new Set([...w.filter((x) => FEELING_WORDS.includes(x)), ...namedFeelings.map((x) => x.toLowerCase())]),
+  );
   return {
     wordCount: w.length,
     wpm: Math.round(w.length / minutes),

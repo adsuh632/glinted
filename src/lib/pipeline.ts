@@ -62,7 +62,7 @@ async function readProgress(res: Response, onStage: OnStage): Promise<AnalyzeRes
   }
 }
 
-async function analyze(transcript: string, onStage: OnStage = () => {}): Promise<AnalyzeResult> {
+async function analyze(transcript: string, onStage: OnStage = () => {}, language?: string): Promise<AnalyzeResult> {
   const settings = getSettings();
   if (typeof navigator !== "undefined" && navigator.onLine === false) return { ok: false, error: "offline" };
   const ctrl = new AbortController();
@@ -78,6 +78,7 @@ async function analyze(transcript: string, onStage: OnStage = () => {}): Promise
         priorities: settings.priorities.length ? settings.priorities : ["get-to-the-point"],
         crutchWords: settings.crutchWords,
         recentPickedApproaches: recentPickedApproaches(),
+        ...(language ? { language } : {}),
       }),
     });
     if (res.ok && res.body && (res.headers.get("content-type") ?? "").includes("ndjson")) {
@@ -95,7 +96,7 @@ async function analyze(transcript: string, onStage: OnStage = () => {}): Promise
 }
 
 export function buildConversation(
-  c: Pick<Conversation, "id" | "createdAt" | "durationSec" | "transcript" | "isSample" | "speakers" | "fromExtension" | "timeline" | "hasAudio">,
+  c: Pick<Conversation, "id" | "createdAt" | "durationSec" | "transcript" | "isSample" | "speakers" | "fromExtension" | "timeline" | "hasAudio" | "language">,
   result: AnalyzeResult): Conversation {
   const { crutchWords } = getSettings();
   const base = {
@@ -108,6 +109,7 @@ export function buildConversation(
     fromExtension: c.fromExtension,
     timeline: c.timeline,
     hasAudio: c.hasAudio,
+    language: c.language,
   };
   if (result.ok) {
     const d = result.data;
@@ -118,7 +120,7 @@ export function buildConversation(
       flags: d.flags.map((f) => ({ ...f, id: `${base.id}-${f.id}` })),
       vagueWords: d.vagueWords,
       pattern: d.pattern,
-      metrics: computeMetrics(d.sections, d.flags, base.durationSec, crutchWords),
+      metrics: computeMetrics(d.sections, d.flags, base.durationSec, crutchWords, base.language, d.feelingWords),
       analysisError: undefined,
     };
   }
@@ -130,7 +132,7 @@ export function buildConversation(
     flags: [],
     vagueWords: [],
     pattern: "",
-    metrics: computeMetrics(sections, [], base.durationSec, crutchWords),
+    metrics: computeMetrics(sections, [], base.durationSec, crutchWords, base.language),
     analysisError: result.error,
   };
 }
@@ -147,9 +149,9 @@ export type ProcessResult =
 export async function processTranscript(
   transcript: string,
   durationSec: number,
-  opts: { onStage?: OnStage; speakers?: number; timeline?: TimedSegment[]; hasAudio?: boolean } = {},
+  opts: { onStage?: OnStage; speakers?: number; timeline?: TimedSegment[]; hasAudio?: boolean; language?: string } = {},
 ): Promise<ProcessResult> {
-  const result = await analyze(transcript, opts.onStage);
+  const result = await analyze(transcript, opts.onStage, opts.language);
   const conversation = buildConversation(
     {
       id: newId(),
@@ -159,6 +161,7 @@ export async function processTranscript(
       speakers: opts.speakers,
       timeline: opts.timeline,
       hasAudio: opts.hasAudio,
+      language: opts.language,
     },
     result,
   );
@@ -168,7 +171,7 @@ export async function processTranscript(
 
 /** Re-run analysis for a saved conversation whose analysis failed. */
 export async function reanalyze(c: Conversation, onStage?: OnStage): Promise<ProcessResult> {
-  const result = await analyze(c.transcript, onStage);
+  const result = await analyze(c.transcript, onStage, c.language);
   const conversation = buildConversation(c, result);
   if (!saveConversation(conversation)) return { ok: false, reason: "storage" };
   return { ok: true, conversation, analysisError: conversation.analysisError };

@@ -1,4 +1,4 @@
-import { countCrutches, countPhrase } from "./metrics";
+import { countCrutches, countPhrase, crutchListFor } from "./metrics";
 import { VOCABULARY } from "@/data/vocabulary";
 import { PRIORITY_INFO } from "./priorities";
 import type { Conversation, Priority } from "./types";
@@ -28,7 +28,7 @@ export function inRange(list: Conversation[], start: number, end: number) {
 
 /** Crutch counts recomputed with the CURRENT list, so Settings edits apply to past conversations. */
 export function crutchCounts(c: Conversation, crutchWords: string[]) {
-  return countCrutches(c.sections.map((s) => s.text).join(" "), crutchWords);
+  return countCrutches(c.sections.map((s) => s.text).join(" "), crutchListFor(crutchWords, c.language));
 }
 
 export function totalCrutches(list: Conversation[], crutchWords: string[]) {

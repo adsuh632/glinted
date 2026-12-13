@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "zip-extension": "mkdir -p public && rm -f public/glinted-extension.zip && cd extension && zip -qr ../public/glinted-extension.zip . -x README.md \".*\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

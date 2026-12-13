@@ -7,6 +7,8 @@ export const AnalyzeRequestSchema = z.object({
   priorities: z.array(z.enum(PRIORITIES)).min(1).max(3),
   crutchWords: z.array(z.string().trim().min(1).max(40)).max(40),
   recentPickedApproaches: z.array(z.enum(APPROACHES)).max(100).default([]),
+  /** The language Deepgram heard, as a BCP-47 tag like "es". Absent when unknown. */
+  language: z.string().trim().max(20).optional(),
 });
 export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>;
 
@@ -29,6 +31,7 @@ export const ModelOutputSchema = z.object({
     }),
   ),
   vagueWords: z.array(z.object({ word: z.string(), suggestions: z.array(z.string()) })),
+  feelingWords: z.array(z.string()),
   pattern: z.string(),
 });
 export type ModelOutput = z.infer<typeof ModelOutputSchema>;
@@ -54,6 +57,8 @@ export const AnalyzeResponseSchema = z.object({
     }),
   ),
   vagueWords: z.array(z.object({ word: z.string(), suggestions: z.array(z.string()) })),
+  /** Feelings the speaker actually named, in their own words (any language). */
+  feelingWords: z.array(z.string()).default([]),
   pattern: z.string(),
 });
 export type AnalyzeResponse = z.infer<typeof AnalyzeResponseSchema>;
@@ -63,7 +68,8 @@ export type AnalyzeResponse = z.infer<typeof AnalyzeResponseSchema>;
 /** Word tokens with their character positions in the original string. */
 function tokens(text: string) {
   const out: { word: string; start: number; end: number }[] = [];
-  const re = /[A-Za-z0-9']+/g;
+  // Letters and digits in any script, so non-English transcripts are checked word by word too.
+  const re = /[\p{L}\p{M}\p{N}']+/gu;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) out.push({ word: m[0].toLowerCase(), start: m.index, end: m.index + m[0].length });
   return out;
@@ -184,6 +190,7 @@ export function validateModelOutput(
       .filter((v) => v.word.trim())
       .slice(0, 8)
       .map((v) => ({ word: v.word.trim(), suggestions: v.suggestions.map((s) => s.trim()).filter(Boolean).slice(0, 4) })),
+    feelingWords: Array.from(new Set(raw.feelingWords.map((w) => w.trim().toLowerCase()).filter(Boolean))).slice(0, 12),
     pattern: raw.pattern.trim(),
   };
   const parsed = AnalyzeResponseSchema.safeParse(value);

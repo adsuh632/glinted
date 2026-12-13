@@ -1,7 +1,7 @@
 // Shared by the background worker, offscreen page and popup.
 
 export const DEFAULTS = {
-  baseUrl: "http://localhost:3000",
+  baseUrl: "https://glinted.vercel.app",
   priorities: ["get-to-the-point"],
   crutchWords: ["like", "um", "you know", "basically", "literally", "I guess"],
   hiddenSites: [],

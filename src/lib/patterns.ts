@@ -1,7 +1,7 @@
 import { pickCounts } from "./flags";
 import { APPROACH_LABEL, PRIORITY_INFO } from "./priorities";
 import { crutchCounts, inRange, periodBounds, priorityStat, sum } from "./stats";
-import { countCrutches } from "./metrics";
+import { countCrutches, crutchListFor } from "./metrics";
 import { APPROACHES, type Approach, type Conversation, type Priority, type Signal } from "./types";
 
 /**
@@ -202,7 +202,7 @@ export function buildPatternSummary(
     conversations: recent.map((c) => {
       const crutchByKind: Record<string, number> = {};
       for (const s of c.sections) {
-        const k = sum(countCrutches(s.text, crutchWords));
+        const k = sum(countCrutches(s.text, crutchListFor(crutchWords, c.language)));
         if (k) crutchByKind[sectionKind(s.label)] = (crutchByKind[sectionKind(s.label)] ?? 0) + k;
       }
       const signals: Record<string, number> = {};
@@ -218,6 +218,7 @@ export function buildPatternSummary(
         signals,
         feelingWordsUsed: c.metrics.feelingWords.length,
         vagueWords: c.vagueWords.map((v) => v.word).slice(0, 6),
+        language: c.language ?? "en",
       };
     }),
     thisWeekVsLastWeek: priorities.map((p) => ({

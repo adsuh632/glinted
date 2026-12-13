@@ -1,5 +1,6 @@
 "use client";
 
+import type { AdmiredSpeaker } from "./admire";
 import { useSyncExternalStore } from "react";
 import { clearAudio } from "./audio-store";
 import type { PatternsResponse } from "./patterns-schema";
@@ -14,6 +15,7 @@ const KEYS = {
   conversations: "glinted.conversations.v1",
   patterns: "glinted.patterns.v1",
   chat: "glinted.chat.v1",
+  admired: "glinted.admired.v1",
 } as const;
 
 type Listener = () => void;
@@ -158,6 +160,18 @@ export function getChat(): ChatMessage[] {
 }
 export function saveChat(messages: ChatMessage[]) {
   return write(KEYS.chat, messages);
+}
+
+// ---- Speakers you admire: pointers from a pasted transcript ----
+const NO_ADMIRED: AdmiredSpeaker[] = [];
+export function getAdmired(): AdmiredSpeaker[] {
+  return read<AdmiredSpeaker[]>(KEYS.admired, NO_ADMIRED);
+}
+export function saveAdmired(list: AdmiredSpeaker[]) {
+  return write(KEYS.admired, list);
+}
+export function useAdmired(): AdmiredSpeaker[] | null {
+  return useSyncExternalStore(subscribe, getAdmired, () => null);
 }
 
 // ---- React hooks ----

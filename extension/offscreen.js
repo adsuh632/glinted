@@ -93,11 +93,13 @@ async function transcribe(baseUrl, segments) {
     transcript: parts.map((p) => p.transcript).filter(Boolean).join(" "),
     speakingSec: parts.reduce((a, p) => a + (p.speakingSec || p.durationSec || 0), 0),
     speakers: parts.length ? Math.max(...parts.map((p) => p.speakers || 1)) : 1,
+    // Any language: Deepgram tells us what was spoken.
+    language: parts.map((p) => p.language).find(Boolean) ?? null,
   };
 }
 
 /** Reads /api/analyze's NDJSON progress stream. Returns the result or an error code. */
-async function analyze(baseUrl, transcript, config) {
+async function analyze(baseUrl, transcript, config, language) {
   const res = await fetch(`${baseUrl}/api/analyze`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" },
@@ -105,6 +107,7 @@ async function analyze(baseUrl, transcript, config) {
       transcript: transcript.slice(0, 30000),
       priorities: config.priorities?.length ? config.priorities : ["get-to-the-point"],
       crutchWords: config.crutchWords ?? [],
+      ...(language ? { language } : {}),
     }),
   });
   if (!res.ok || !res.body) {
@@ -158,7 +161,7 @@ async function stop(config) {
   send({ type: "stage", stage: "reading" });
   let result;
   try {
-    result = await analyze(baseUrl, words.transcript, config);
+    result = await analyze(baseUrl, words.transcript, config, words.language);
   } catch {
     result = { error: "failed" };
   }
@@ -168,6 +171,7 @@ async function stop(config) {
     durationSec: words.speakingSec || elapsed,
     transcript: words.transcript,
     speakers: words.speakers,
+    language: words.language,
     result: result.data ?? null,
     error: result.error ?? null,
   };

@@ -12,12 +12,14 @@ import {
   useSettings,
 } from "@/lib/storage";
 import { AUDIO_RETENTION, DEFAULT_CRUTCH_WORDS } from "@/lib/types";
-import { clearAudio, pruneAudio } from "@/lib/audio-store";
+import { pruneAudio } from "@/lib/audio-store";
 import { Avatar } from "@/components/Sidebar";
 import { PriorityPicker } from "@/components/PriorityPicker";
 import { Q3 } from "@/lib/onboarding";
 import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { CloseIcon } from "@/components/icons";
+import { VoiceSection } from "@/components/settings/VoiceSection";
+import { serverTranscriptionEnabled } from "@/lib/audio";
 
 function Section({
   title,
@@ -51,6 +53,10 @@ export default function SettingsPage() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+  const [serverStt, setServerStt] = useState<boolean | null>(null);
+  useEffect(() => {
+    serverTranscriptionEnabled().then(setServerStt);
+  }, []);
 
   function announce(ok: boolean, msg = "Saved") {
     setStatus(ok ? msg : "Couldn't save on this device.");
@@ -176,6 +182,40 @@ export default function SettingsPage() {
         </Section>
 
         <Section
+          id="voice"
+          title="Your voice"
+          description="Read one sentence so Glinted can tell your voice apart from the people you talk to. Only your side gets analyzed. The sample stays in this browser, and goes along with each recording only for transcription."
+        >
+          <VoiceSection enrolledAt={settings.voiceEnrolledAt} serverReady={serverStt} />
+        </Section>
+
+        <Section
+          id="extension"
+          title="Record on other sites"
+          description="The Glinted Chrome extension puts a small record pill on every website, like Google Meet, Zoom in the browser or a video you're presenting over. Press Alt+Shift+G to start and stop. Recordings show up here the next time you open Glinted."
+        >
+          <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[14px]">
+            <li>
+              <a href="/glinted-extension.zip" download className="font-medium text-accent underline-offset-4 hover:underline">
+                Download the extension
+              </a>{" "}
+              and unzip it.
+            </li>
+            <li>
+              In Chrome, open <span className="font-medium">chrome://extensions</span> and turn on{" "}
+              <span className="font-medium">Developer mode</span>.
+            </li>
+            <li>
+              Click <span className="font-medium">Load unpacked</span> and choose the unzipped folder.
+            </li>
+            <li>Come back to this page once, so the extension picks up your priorities.</li>
+          </ol>
+          <p className="mt-3 text-[13px] text-muted">
+            It records your microphone only and works in any language. Transcription needs Deepgram set up on the server.
+          </p>
+        </Section>
+
+        <Section
           title="Crutch words"
           description="The words and phrases we count. Counts are worked out on this device, never by the AI."
         >
@@ -286,7 +326,8 @@ export default function SettingsPage() {
                     autoFocus
                     className="bg-warning hover:bg-warning/90"
                     onClick={async () => {
-                      await clearAudio();
+                      // Every conversation's audio; your voice sample is kept (remove it under Your voice).
+                      await pruneAudio(new Set(), 0);
                       setConfirmAudio(false);
                       announce(true, "All audio deleted");
                     }}

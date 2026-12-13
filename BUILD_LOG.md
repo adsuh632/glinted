@@ -838,3 +838,52 @@ Deployed December 13, 2026 at 5:36 PM EST to https://glinted.vercel.app.
   had none.
 
 Deployed December 13, 2026 at 5:54 PM EST to https://glinted.vercel.app.
+
+## Step 33: Any language, voice enrollment, learn from a speaker you admire, pauses out of the score
+
+These changes come from comparing the live site with the PRD.
+
+- **Pauses out of the score (PRD: never flag pace, pauses or volume):**
+  - Long blank pauses no longer lower Flow. Only restarts and reset phrases do.
+  - Pace counts only if you pick it, and focus suggestions never propose it.
+  - The "How your score works" popover now says so.
+- **Speak in any language:**
+  - `/api/transcribe` uses Deepgram nova-3 with `language=multi` (55 languages, switching
+    mid-sentence). If Deepgram refuses that combination it falls back to `detect_language=true`,
+    then English.
+  - The detected language is saved on the conversation and sent to `/api/analyze`. The prompt
+    writes every line the speaker reads in their language, keeps quotes verbatim, and treats that
+    language's fillers ("o sea", "du coup", "äh", "tipo", "えーと"…) as crutch words.
+  - Word counting and phrase matching work in any script. `CRUTCH_BY_LANG` adds common fillers
+    for 10 languages on top of your own list.
+  - The AI also returns `feelingWords`, the feelings you named in your own words, so "Name the
+    feeling" works beyond the English word list.
+  - The recap subtitle names the language when it isn't English. The chat replies in the language
+    you write in, and pattern cards use your conversations' language.
+  - The browser fallback records in the browser's language.
+  - The app's own buttons and labels stay in English.
+- **Voice enrollment (Settings → Your voice):**
+  - You read one sentence (5–12 s). The sample stays in IndexedDB as `__voice_sample__`.
+    Auto-delete and "Delete all audio" leave it alone; "Remove my voice sample" deletes it.
+  - With a sample saved, recordings are sent to Deepgram in 110 s pieces. Each piece is
+    re-encoded in the browser as a 16 kHz mono WAV: sample, 1.5 s of silence, then the piece. That
+    stays under the 4.5 MB request limit.
+  - The `X-Glinted-Voice-Sample-Sec` header tells the server where the real recording starts. The
+    speaker in the sample is "you"; that stretch is cut and the timings are shifted back. Without a
+    sample, or if no speaker matches, it's still whoever talked most.
+  - Checked in Chrome with generated tones: the sample, the silent gap and the recording all land
+    in the right place.
+- **Learn from a speaker you admire (Speaking profile):**
+  - Paste their transcript and a name. `/api/admire` returns a one-line summary and 3–5
+    pointers, each with the move, a quote from them, and how it could sound "in your words". Your
+    own recent lines are sent too, so it sounds like you.
+  - Results are saved on the device (`glinted.admired.v1`, up to 10).
+- **Chrome extension:**
+  - It now passes the detected language through to analysis and defaults to
+    https://glinted.vercel.app.
+  - Settings has a "Record on other sites" section with a download (`/glinted-extension.zip`,
+    rebuilt with `npm run zip-extension`) and install steps.
+
+**Not verified end to end:** `language=multi` together with speaker labels, voice matching on a
+real two-person recording, and `/api/admire`. All three need `DEEPGRAM_API_KEY` and a working AI
+key in the environment.

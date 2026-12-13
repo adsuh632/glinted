@@ -38,6 +38,7 @@ export const PatternsRequestSchema = z.object({
         signals: z.record(z.string().max(40), z.number()),
         feelingWordsUsed: z.number(),
         vagueWords: z.array(z.string().max(40)).max(10),
+        language: z.string().max(20).optional(),
       }),
     )
     .max(10),

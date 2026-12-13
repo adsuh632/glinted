@@ -30,6 +30,15 @@ const ANALYSIS_COPY: Record<AnalysisError, string> = {
   failed: "We couldn't find your moments this time. Your words are saved.",
 };
 
+/** "es" → "Spanish", in the reader's own language. */
+function languageName(tag: string) {
+  try {
+    return new Intl.DisplayNames([navigator.language || "en"], { type: "language" }).of(tag) ?? tag;
+  } catch {
+    return tag;
+  }
+}
+
 function FilterChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
@@ -138,6 +147,7 @@ export default function RecapPage() {
             {formatDay(c.createdAt)} · {formatDuration(c.durationSec)} · your words, as you said them
             {c.speakers && c.speakers > 1 ? ` · ${c.speakers} voices heard, only yours analyzed` : ""}
             {c.fromExtension && " · recorded with the extension"}
+            {c.language && !c.language.toLowerCase().startsWith("en") && ` · ${languageName(c.language)}`}
             {c.isSample && (
               <span className="ml-2 rounded-full bg-black/[0.05] px-2 py-0.5 text-[12px]">Sample</span>
             )}

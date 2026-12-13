@@ -31,32 +31,17 @@ export const VAGUE_PLACEHOLDERS = ["crazy", "a lot", "a whole thing", "whatever"
 
 /** Comfortable conversational pace, words per minute. */
 export const PACE_RANGE = [130, 170] as const;
-/** A pause this long in the middle of a sentence counts as a blank. */
-export const PAUSE_SEC = 3;
 /** How many past conversations "your average" looks back over. */
 export const AVERAGE_OF = 10;
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 const sig = (c: Conversation, s: Signal) => c.flags.filter((f) => f.signal === s).length;
 
-/** Blank pauses over PAUSE_SEC in the middle of a sentence, from the timing (recordings only). */
-export function blankPauses(c: Conversation) {
-  const t = c.timeline;
-  if (!t || t.length < 2) return 0;
-  let n = 0;
-  for (let i = 1; i < t.length; i++) {
-    const gap = t[i].start - t[i - 1].end;
-    if (gap > PAUSE_SEC && !/[.!?]["”']?\s*$/.test(t[i - 1].text)) n++;
-  }
-  return n;
-}
-
 export interface Detail {
   crutch: { word: string; count: number }[];
   checkIns: number;
   restarts: number;
   resets: number;
-  pauses: number;
   latePoints: number;
   missingSetup: number;
   named: string[];
@@ -83,7 +68,6 @@ export function detailOf(c: Conversation, crutchWords: string[]): Detail {
     checkIns: sig(c, "check-in"),
     restarts: sig(c, "restart"),
     resets: sig(c, "reset-phrase"),
-    pauses: blankPauses(c),
     latePoints: sig(c, "late-point"),
     missingSetup: c.flags.filter((f) => f.signal === "missing-setup" || f.priority === "setup-first").length,
     named: c.metrics.feelingWords,
@@ -98,8 +82,9 @@ export function detailOf(c: Conversation, crutchWords: string[]): Detail {
 export function subScore(p: Priority, c: Conversation, d: Detail): number {
   const words = Math.max(c.metrics.wordCount, 1);
   const per100 = (n: number) => (n / words) * 100;
-  // Restarts, reset phrases and blank pauses pull down the Flow priorities.
-  const flowHits = d.restarts + d.resets + d.pauses;
+  // Restarts and reset phrases pull down the Flow priorities. Pauses never count: per the PRD,
+  // pace, pauses and volume have no right answer.
+  const flowHits = d.restarts + d.resets;
   const flowPenalty = Math.min(25, 6 * flowHits);
   const crutchTotal = d.crutch.reduce((a, x) => a + x.count, 0);
   switch (p) {
@@ -232,7 +217,6 @@ export function reasonsFor(v: ScoreView): Reason[] {
     if (part === "flow") {
       if (d.restarts) because.push(`${d.restarts} restart${d.restarts === 1 ? "" : "s"}`);
       if (d.resets) because.push(`${d.resets} reset phrase${d.resets === 1 ? "" : "s"}`);
-      if (d.pauses) because.push(`${d.pauses} long pause${d.pauses === 1 ? "" : "s"}`);
     }
     out.push({ part, delta, because: Array.from(new Set(because)) });
   }

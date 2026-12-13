@@ -11,6 +11,7 @@ import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { AiGlyph } from "@/components/AiGlyph";
 import { PRIORITY_STYLE, Shape, tintBg } from "@/components/Shape";
 import { usePatterns } from "@/lib/use-patterns";
+import { AdmireSection } from "@/components/profile/AdmireSection";
 
 const WEEK = 7 * 86_400_000;
 
@@ -144,6 +145,8 @@ export default function ProfilePage() {
               })}
             </Card>
           </section>
+
+          <AdmireSection />
         </div>
 
         <aside aria-labelledby="about">

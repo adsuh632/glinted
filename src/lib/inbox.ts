@@ -18,6 +18,7 @@ interface InboxItem {
   durationSec: number;
   transcript: string;
   speakers?: number;
+  language?: string | null;
   result: unknown;
   error: string | null;
 }
@@ -45,6 +46,7 @@ export function importInbox(): number {
           transcript: it.transcript.slice(0, 30000),
           speakers: it.speakers,
           fromExtension: true,
+          language: typeof it.language === "string" ? it.language.slice(0, 20) : undefined,
         },
         parsed.success ? { ok: true, data: parsed.data } : { ok: false, error },
       );

@@ -95,6 +95,8 @@ export interface Conversation {
   hasAudio?: boolean;
   /** Set when the AI analysis didn't come back. The words are still saved. */
   analysisError?: AnalysisError;
+  /** The language you mostly spoke, as a BCP-47 tag like "es". Missing means English. */
+  language?: string;
   /** Which set of samples this came from, so an older set can be swapped for the current one. */
   sampleVersion?: number;
 }
@@ -138,6 +140,8 @@ export interface Settings {
   /** "Not now" on a focus suggestion hides it until this time. */
   focusSnoozeUntil: number;
   focusHistory: FocusChange[];
+  /** When you recorded a voice sample, or 0 if you haven't. The sample itself is in IndexedDB. */
+  voiceEnrolledAt: number;
 }
 
 export const AUDIO_RETENTION = [7, 30, 0] as const;
@@ -164,4 +168,5 @@ export const DEFAULT_SETTINGS: Settings = {
   answers: null,
   focusSnoozeUntil: 0,
   focusHistory: [],
+  voiceEnrolledAt: 0,
 };

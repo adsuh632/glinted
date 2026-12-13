@@ -103,7 +103,8 @@ export async function pruneAudio(keepIds: Set<string>, maxAgeDays: number) {
         const cur = req.result;
         if (!cur) return;
         const rec = cur.value as AudioRecord;
-        if (!keepIds.has(rec.id) || (cutoff && rec.createdAt < cutoff)) {
+        // "__" ids are app data, like your voice sample, not conversation recordings.
+        if (!rec.id.startsWith("__") && (!keepIds.has(rec.id) || (cutoff && rec.createdAt < cutoff))) {
           cur.delete();
           removed++;
         }

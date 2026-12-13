@@ -56,14 +56,14 @@ export function HowScoreWorks({ align = "right" }: { align?: "left" | "right" })
           <ul className="mt-3 flex flex-col gap-1.5">
             <li><span className="font-medium">Fewer crutch words:</span> crutch words and check-ins per 100 words.</li>
             <li><span className="font-medium">Get to the point:</span> how long before your point, and points that came late.</li>
-            <li><span className="font-medium">Pace:</span> words a minute, best between {PACE_RANGE[0]} and {PACE_RANGE[1]}.</li>
+            <li><span className="font-medium">Pace</span> (only if you picked it): words a minute, comfortable between {PACE_RANGE[0]} and {PACE_RANGE[1]}.</li>
             <li><span className="font-medium">Name the feeling:</span> feelings you named vs. placeholders like “crazy”.</li>
             <li><span className="font-medium">Wider vocabulary:</span> how many different words, and vague words swapped out.</li>
             <li><span className="font-medium">Give the setup first:</span> times you jumped in before the setup.</li>
           </ul>
           <p className="mt-3 text-muted">
-            Restarts, reset phrases and long blank pauses also lower <span className="font-medium text-ink">Flow</span>. Your
-            score is the average of your priorities. <span className="font-medium text-ink">Picture</span> groups feelings, words
+            Restarts and reset phrases also lower <span className="font-medium text-ink">Flow</span>. Your
+            score is the average of your priorities. Pauses never count. <span className="font-medium text-ink">Picture</span> groups feelings, words
             and setup; <span className="font-medium text-ink">Flow</span> groups crutch words, getting to the point and pace.
           </p>
         </div>
