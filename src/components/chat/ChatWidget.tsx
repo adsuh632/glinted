@@ -6,7 +6,7 @@ import { saveChat, useChat, useConversations, useSettings, type ChatMessage } fr
 import { useDrawerOpen } from "@/lib/ui-store";
 import { useDismiss } from "@/lib/use-dismiss";
 import { AiGlyph } from "../AiGlyph";
-import { ArrowUpIcon, AskIcon, CloseIcon, PlusIcon } from "../icons";
+import { ArrowUpIcon, CloseIcon, PlusIcon } from "../icons";
 import { Markdown } from "./Markdown";
 
 /**
@@ -43,7 +43,7 @@ export function ChatWidget() {
             shown ? "max-md:hidden" : ""
           }`}
         >
-          {shown ? <CloseIcon width={20} height={20} /> : <AskIcon width={21} height={21} />}
+          {shown ? <CloseIcon width={20} height={20} /> : <AiGlyph kind="sphere" size={30} />}
         </button>
       )}
       {shown && (

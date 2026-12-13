@@ -2,7 +2,8 @@
 
 import { buildSamples } from "@/lib/sample-data";
 import { addConversations, useConversations } from "@/lib/storage";
-import { Button, Orb } from "@/components/ui";
+import { Button } from "@/components/ui";
+import { MicIcon } from "@/components/icons";
 import { useRecorder } from "@/components/recorder/RecorderProvider";
 
 export default function ConversationsIndex() {
@@ -12,7 +13,7 @@ export default function ConversationsIndex() {
   return (
     <div className="grid min-h-[80dvh] place-items-center px-10 text-center">
       <div className="max-w-sm">
-        <Orb size={72} />
+        <span aria-hidden className="mx-auto grid size-16 place-items-center rounded-[20px] bg-accent-tint text-accent"><MicIcon width={26} height={26} /></span>
         {empty ? (
           <>
             <h2 className="mt-6 font-display text-[22px] leading-tight">Record your first conversation</h2>

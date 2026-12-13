@@ -7,7 +7,8 @@ import { PRIORITY_INFO } from "@/lib/priorities";
 import { buildSamples } from "@/lib/sample-data";
 import { addConversations, useConversations, useSettings } from "@/lib/storage";
 import { describeChange, inRange, periodBounds, priorityStat, topWords, wordOfTheDay } from "@/lib/stats";
-import { Button, Card, Chip, Label, Orb, PageBody, PageHeader, Skeleton } from "@/components/ui";
+import { Button, Card, Chip, Label, PageBody, PageHeader, Skeleton } from "@/components/ui";
+import { MicIcon } from "@/components/icons";
 import { CountUp } from "@/components/CountUp";
 import { PendingRow } from "@/components/PendingRow";
 import { useNow } from "@/lib/use-now";
@@ -51,7 +52,7 @@ export default function HomePage() {
       <PageBody>
         <PageHeader title={greeting()} subtitle="Nothing recorded yet." />
         <Card className="mt-8 flex flex-col items-center px-8 py-16 text-center">
-          <Orb size={88} />
+          <span aria-hidden className="mx-auto grid size-16 place-items-center rounded-[20px] bg-accent-tint text-accent"><MicIcon width={26} height={26} /></span>
           <h2 className="mt-7 font-display text-[24px] leading-tight">Record your first conversation</h2>
           <p className="mt-2 max-w-sm text-muted">
             Click the pill at the bottom of the screen, or hold Space, and talk like you normally
@@ -97,7 +98,6 @@ export default function HomePage() {
     <PageBody>
       <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex items-center gap-4">
-          <Orb size={48} />
           <div>
             <h1 className="font-display text-[28px] leading-[1.1] md:text-[34px]">
               {greeting()}

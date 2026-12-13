@@ -65,10 +65,11 @@ export function AiGlyph({
     >
       <defs>
         <radialGradient id={`a${id}`} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="var(--color-iris-3)" />
-          <stop offset="0.25" stopColor="#ffe08a" />
-          <stop offset="0.7" stopColor="var(--color-iris-2)" />
-          <stop offset="1" stopColor="var(--color-iris-1)" />
+          {/* Pastel blue, lilac and warm yellow, the same in every palette: it marks the AI. */}
+          <stop offset="0" stopColor="#fff1c2" />
+          <stop offset="0.3" stopColor="#ffd98a" />
+          <stop offset="0.65" stopColor="#c9b8ff" />
+          <stop offset="1" stopColor="#9ec5ff" />
         </radialGradient>
         <filter id={`b${id}`} x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation={size > 40 ? 3 : 1.6} />
