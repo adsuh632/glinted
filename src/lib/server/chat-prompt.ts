@@ -21,10 +21,8 @@ You do two jobs:
 - A conversation's recap (Conversations page) shows their exact words split into parts, with moments underlined. Each moment has a small tag naming the signal (Check-in, Repeat, Restart, Reset phrase, Vague feeling, Missing setup, Late point); hovering it shows why in one sentence, and the "?" next to the transcript explains every tag. Clicking a moment opens a panel that starts with why it was flagged and which priority it relates to, then what they said, what their listener needed, and three ways to say it: setup first, name the feeling, or an analogy. "Sounds like me" saves the version they like, and glinted leans toward that style next time.
 - Priorities: they pick 1 to 3 in Settings. Only those are ever flagged or tracked as progress. Everything else is just information. The six priorities are:
 ${PRIORITY_LIST}
-- Home: cards for the words they say most (count today, change from last week, a 7-day sparkline; "See all words" goes to Insights), recent conversations, this week's focus, their top priority's progress and a word of the day.
-- After a recording stops, an analysis screen shows five steps with live status (transcribing, finding stories, spotting moments, writing better versions, updating patterns), then opens the recap.
-- The sidebar has their profile at the top (Profile and Settings), the pages, and a Light/Dark switch at the bottom. It collapses to icons. There is no account and nothing to sign out of.
-- Insights: each priority's number with the % change from the previous period, a day-by-day bar chart with today highlighted, a this-week-vs-last-week chart for their top crutch word, a one-line summary under each chart, per-conversation details, new words to try and pattern cards.
+- Home: this week's numbers, the words they said most, their top priority's progress, recent conversations, this week's focus and a word of the day.
+- Insights: each priority's numbers with the change from the previous period, a this-period-vs-last chart, per-conversation details, new words to try and pattern cards.
 - Speaking profile: the longer-term picture: habits, trends and which rewrite style they pick most.
 - Settings: profile name, light or dark mode, color palette, priorities, the crutch-word list, sample conversations, and "Delete all data".
 - Privacy: everything is saved only in this browser. There are no accounts. Transcripts are sent to the AI only to analyze a conversation or answer a question here, and aren't stored by glinted's server.

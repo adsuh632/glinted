@@ -7,7 +7,6 @@ import { applyTheme } from "@/lib/theme";
 import { importInbox } from "@/lib/inbox";
 import { pruneAudio } from "@/lib/audio-store";
 import { getConversations } from "@/lib/storage";
-import { MainArea } from "./analysis/MainArea";
 import { ChatWidget } from "./chat/ChatWidget";
 import { UndoToast } from "./conversation/UndoToast";
 import { Sidebar } from "./Sidebar";
@@ -71,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </a>
         <Sidebar />
         <main id="main" className="min-w-0 flex-1 pb-40 md:pb-24">
-          <MainArea>{children}</MainArea>
+          {children}
         </main>
         <MobileTabBar />
         <RecordingPill />

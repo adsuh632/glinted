@@ -6,7 +6,7 @@ import { saveChat, useChat, useConversations, useSettings, type ChatMessage } fr
 import { useDrawerOpen } from "@/lib/ui-store";
 import { useDismiss } from "@/lib/use-dismiss";
 import { AiGlyph } from "../AiGlyph";
-import { ArrowUpIcon, CloseIcon, PlusIcon } from "../icons";
+import { ArrowUpIcon, AskIcon, CloseIcon, PlusIcon } from "../icons";
 import { Markdown } from "./Markdown";
 
 /**
@@ -43,7 +43,7 @@ export function ChatWidget() {
             shown ? "max-md:hidden" : ""
           }`}
         >
-          {shown ? <CloseIcon width={20} height={20} /> : <AiGlyph kind="sphere" size={30} />}
+          {shown ? <CloseIcon width={20} height={20} /> : <AskIcon width={21} height={21} />}
         </button>
       )}
       {shown && (
@@ -159,20 +159,19 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
 
       <ol ref={list} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4" aria-live="polite" aria-busy={busy}>
         {messages.length === 0 && !busy && (
-          <li className="flex flex-1 flex-col items-center justify-center px-2 text-center">
-            <AiGlyph kind="sphere" size={64} />
-            <p className="mt-4 text-[14px] text-muted">Hi{firstName ? `, ${firstName}` : ""}.</p>
+          <li>
+            <p className="text-[14px] text-muted">Hi{firstName ? `, ${firstName}` : ""}.</p>
             <p className="mt-0.5 text-[17px] font-semibold leading-snug">What do you want to know about how you talk?</p>
             <p className="mt-1.5 text-[13px] text-muted">
               Ask for a reflection on a conversation, a pattern across them, or how anything here works.
             </p>
-            <ul className="mt-5 flex flex-wrap justify-center gap-2">
+            <ul className="mt-4 flex flex-col items-start gap-2">
               {SUGGESTIONS.map((s) => (
                 <li key={s}>
                   <button
                     type="button"
                     onClick={() => send(s)}
-                    className="rounded-full border border-border bg-white/80 px-3.5 py-1.5 text-[13px] font-medium transition-colors hover:border-accent hover:bg-accent-tint"
+                    className="rounded-[16px] rounded-bl-[6px] border border-border bg-white/80 px-3 py-2 text-left text-[13.5px] transition-colors hover:bg-white"
                   >
                     {s}
                   </button>

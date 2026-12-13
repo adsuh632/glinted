@@ -10,7 +10,6 @@ import { SignalTag } from "@/components/recap/SignalTag";
 import { sentenceAround } from "@/components/recap/MomentDrawer";
 import { Shape, tintBg } from "@/components/Shape";
 import { CheckIcon } from "@/components/icons";
-import { AiGlyph } from "@/components/AiGlyph";
 
 /**
  * The real recap, on the sample story, without saving anything. Click a highlight and the
@@ -109,10 +108,7 @@ export function Demo() {
             <h4 className="mt-5 text-[15px] font-semibold">What your listener needed</h4>
             <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{flag.missing}</p>
 
-            <h4 className="mt-5 flex items-center gap-2 text-[15px] font-semibold">
-              <AiGlyph kind="sphere" size={20} />
-              Ways to say it, in your words
-            </h4>
+            <h4 className="mt-5 text-[15px] font-semibold">Ways to say it, in your words</h4>
             <ul className="mt-3 flex flex-col gap-2.5">
               {flag.versions.map((v) => {
                 const on = picked[flag.id] === v.approach;

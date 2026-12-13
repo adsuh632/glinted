@@ -15,18 +15,7 @@ export interface Bar {
  * top, square at the baseline, recessive axis, per-bar hover/focus tooltip and a table
  * view for screen readers.
  */
-export function BarChart({
-  bars,
-  unit,
-  height = 168,
-  highlight,
-}: {
-  bars: Bar[];
-  unit: string;
-  height?: number;
-  /** A bar to pick out in the accent (e.g. today); the rest are a soft tint. */
-  highlight?: string;
-}) {
+export function BarChart({ bars, unit, height = 168 }: { bars: Bar[]; unit: string; height?: number }) {
   const [hover, setHover] = useState<string | null>(null);
   const max = Math.max(1, ...bars.map((b) => b.value));
   // Round the top of the scale to a clean number.
@@ -64,14 +53,12 @@ export function BarChart({
                 >
                   <span
                     className={`bar-grow block w-full max-w-[24px] rounded-t-[4px] transition-colors duration-150 ${
-                      hover
-                        ? hover === b.key ? "bg-accent" : "bg-accent/25"
-                        : !highlight || highlight === b.key ? "bg-accent" : "bg-accent/30"
+                      hover && hover !== b.key ? "bg-accent/35" : "bg-accent"
                     }`}
                     style={{ height: h, animationDelay: `${i * 25}ms` }}
                   />
-                  <span className={`mt-2 h-4 text-[12px] leading-4 ${hover === b.key || highlight === b.key ? "font-medium text-ink" : "text-muted"}`}>
-                    {showLabel ? (highlight === b.key && !many ? "Today" : b.label) : ""}
+                  <span className={`mt-2 h-4 text-[12px] leading-4 ${hover === b.key ? "text-ink" : "text-muted"}`}>
+                    {showLabel ? b.label : ""}
                   </span>
                 </button>
               );

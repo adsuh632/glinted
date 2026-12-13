@@ -50,7 +50,7 @@ export type RecState =
   | { kind: "idle" }
   | { kind: "starting" }
   | { kind: "listening" }
-  | { kind: "processing"; stage: Stage; moments?: number; stories?: number }
+  | { kind: "processing"; stage: Stage; moments?: number }
   | { kind: "saved"; id: string; moments: number; analysisError?: AnalysisError }
   | { kind: "empty" }
   | { kind: "error"; error: RecError };
@@ -161,18 +161,12 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
         speakers,
         timeline: extras.timeline?.length ? extras.timeline : undefined,
         hasAudio: !!extras.audio,
-        onStage: (stage, moments, stories) => {
-          const prev = stateRef.current.kind === "processing" ? stateRef.current : null;
-          // Keep the last known story count once the stream moves past the sections.
-          go({ kind: "processing", stage, moments, stories: stories ?? prev?.stories });
-        },
+        onStage: (stage, moments) => go({ kind: "processing", stage, moments }),
       });
       if (!result.ok) {
         go({ kind: "error", error: result.reason });
         return false;
       }
-      const done = stateRef.current.kind === "processing" ? stateRef.current : null;
-      go({ kind: "processing", stage: "patterns", moments: done?.moments, stories: done?.stories });
       if (extras.audio) {
         await putAudio({
           id: result.conversation.id,
@@ -197,7 +191,6 @@ export function RecorderProvider({ children }: { children: ReactNode }) {
     }
     if (stateRef.current.kind !== "listening" || (!s.transcriber && !s.audio)) return;
     const durationSec = Math.max(1, Math.round((Date.now() - s.startedAt) / 1000));
-    // With Deepgram the words are transcribed now; the browser recognizer already did it live.
     go({ kind: "processing", stage: s.audio ? "transcribing" : "reading" });
     // The browser's own transcript, if it ran: the whole result without Deepgram, a backup with it.
     const [backup, segments, audio] = await Promise.all([

@@ -522,3 +522,11 @@ Revision 3 came from the moodboard comments. (Revision 2 never reached me; only 
 in `extension/` already puts a small pill on every site (see its README). A version that floats over
 any app, not just Chrome, would need a desktop app (for example Electron or Tauri with a global
 shortcut and an always-on-top window).
+
+## Step 16: Revision 3 rolled back
+
+The user asked to go back to before revision 3. The three revision 3 commits (6ca1e36, e94febc,
+05afa81) are undone with one revert commit. The app is back to the welcome-page version (05cbbd8):
+the icon rail sidebar, Home's word list, the pill-only progress, the numbered priority picker and
+the earlier Insights. Step 15 above stays as a record of what was tried. To bring any of it back,
+cherry-pick or revert this commit.

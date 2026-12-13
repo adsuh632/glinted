@@ -5,7 +5,6 @@ import { PRIORITY_INFO } from "@/lib/priorities";
 import { MIN_CONVERSATIONS } from "@/lib/patterns";
 import { usePatterns } from "@/lib/use-patterns";
 import { Card, Label, Skeleton } from "../ui";
-import { AiGlyph } from "../AiGlyph";
 import { Shape, tintBg } from "../Shape";
 
 /**
@@ -56,10 +55,7 @@ export function PatternCards({ compact = false }: { compact?: boolean }) {
         shown.map((p, i) => (
           <Card key={p.title} className="p-5">
             <div className="flex items-center justify-between gap-2">
-              <Label className="flex items-center gap-1.5">
-                <AiGlyph kind="flower" size={18} />
-                {i === 0 ? "Pattern this week" : "Also noticed"}
-              </Label>
+              <Label>{i === 0 ? "Pattern this week" : "Also noticed"}</Label>
               {p.priority && (
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium text-ink"

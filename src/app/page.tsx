@@ -6,10 +6,8 @@ import { formatDay, formatDuration } from "@/lib/metrics";
 import { PRIORITY_INFO } from "@/lib/priorities";
 import { buildSamples } from "@/lib/sample-data";
 import { addConversations, useConversations, useSettings } from "@/lib/storage";
-import { describeChange, inRange, periodBounds, priorityStat, wordCards, wordOfTheDay } from "@/lib/stats";
-import { WordCards } from "@/components/WordCards";
-import { Button, Card, Chip, Label, PageBody, PageHeader, Skeleton } from "@/components/ui";
-import { MicIcon } from "@/components/icons";
+import { describeChange, inRange, periodBounds, priorityStat, topWords, wordOfTheDay } from "@/lib/stats";
+import { Button, Card, Chip, Label, Orb, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { CountUp } from "@/components/CountUp";
 import { PendingRow } from "@/components/PendingRow";
 import { useNow } from "@/lib/use-now";
@@ -53,7 +51,7 @@ export default function HomePage() {
       <PageBody>
         <PageHeader title={greeting()} subtitle="Nothing recorded yet." />
         <Card className="mt-8 flex flex-col items-center px-8 py-16 text-center">
-          <span aria-hidden className="mx-auto grid size-16 place-items-center rounded-[20px] bg-accent-tint text-accent"><MicIcon width={26} height={26} /></span>
+          <Orb size={88} />
           <h2 className="mt-7 font-display text-[24px] leading-tight">Record your first conversation</h2>
           <p className="mt-2 max-w-sm text-muted">
             Click the pill at the bottom of the screen, or hold Space, and talk like you normally
@@ -89,13 +87,17 @@ export default function HomePage() {
   const topChange = top && topStat ? describeChange(topStat, priorityStat(top, lastWeek, crutchWords), "last week") : null;
   const word = wordOfTheDay(conversations, now);
   const n = thisWeek.length;
-  const cards = wordCards(conversations, crutchWords, 4, now);
+  // Fall back to everything recorded when this week is empty, so the card isn't blank.
+  const wordsSource = thisWeek.length ? thisWeek : conversations;
+  const most = topWords(wordsSource, thisWeek.length ? lastWeek : [], crutchWords, 6);
+  const maxCount = Math.max(1, ...most.map((w) => w.count));
   const firstName = settings.name.trim().split(/\s+/)[0];
 
   return (
     <PageBody>
       <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex items-center gap-4">
+          <Orb size={48} />
           <div>
             <h1 className="font-display text-[28px] leading-[1.1] md:text-[34px]">
               {greeting()}
@@ -111,23 +113,91 @@ export default function HomePage() {
         </Button>
       </header>
 
-      <section aria-labelledby="words-title" className="mt-8">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 id="words-title" className="text-[16px] font-semibold">Words you say most</h2>
-          <Link href="/insights#words" className="text-[13px] text-muted hover:text-ink">
-            See all words
-          </Link>
-        </div>
-        <div className="mt-3">
-          {cards.length ? (
-            <WordCards cards={cards} now={now} />
+      <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card className="p-5 lg:col-span-2">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-[16px] font-semibold">Words you said most</h2>
+            <p className="text-[13px] text-muted">{thisWeek.length ? "This week vs last week" : "Everything you’ve recorded"}</p>
+          </div>
+          {most.length === 0 ? (
+            <p className="mt-4 text-[14px] text-muted">Record a little more and your most-used words show up here.</p>
           ) : (
-            <Card className="p-5 text-[14px] text-muted">
-              Record a little more and the words you say most show up here.
-            </Card>
+            <ul className="mt-4 flex flex-col gap-2.5">
+              {most.map((w, i) => {
+                const delta = thisWeek.length && w.prev ? Math.round(((w.count - w.prev) / w.prev) * 100) : null;
+                return (
+                  <li key={w.word} className="grid grid-cols-[22px_1fr_auto] items-center gap-3 sm:grid-cols-[22px_minmax(90px,150px)_1fr_auto]">
+                    <span className="text-[12px] tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-[15px] font-medium">“{w.word}”</span>
+                      {w.crutch && (
+                        <span className="hidden rounded-full bg-black/[0.05] px-1.5 py-px text-[10.5px] font-medium uppercase tracking-wide text-muted sm:inline">crutch</span>
+                      )}
+                    </span>
+                    <span className="hidden h-2.5 overflow-hidden rounded-full bg-black/[0.05] sm:block" aria-hidden>
+                      <span
+                        className="bar-grow-x block h-full rounded-full"
+                        style={{
+                          width: `${(w.count / maxCount) * 100}%`,
+                          background: w.crutch
+                            ? "linear-gradient(90deg, var(--color-iris-1), var(--color-iris-3))"
+                            : "linear-gradient(90deg, var(--color-iris-4), var(--color-iris-2))",
+                          animationDelay: `${i * 60}ms`,
+                        }}
+                      />
+                    </span>
+                    <span className="flex min-w-[92px] items-baseline justify-end gap-2 text-right">
+                      <span className="text-[15px] font-semibold tabular-nums">{w.count}×</span>
+                      {delta != null && delta !== 0 && (
+                        <span className={`text-[12px] tabular-nums ${w.crutch ? (delta < 0 ? "text-accent" : "text-muted") : "text-muted"}`}>
+                          {delta > 0 ? "↑" : "↓"} {Math.abs(delta)}%
+                        </span>
+                      )}
+                      {thisWeek.length > 0 && !w.prev && <span className="text-[12px] text-muted">new</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           )}
-        </div>
-      </section>
+        </Card>
+
+        {top && topStat && (
+          <Card className="relative flex flex-col overflow-hidden p-5">
+            <Shape priority={top} size={110} className="pointer-events-none absolute -right-8 -top-8 rotate-12 opacity-[0.18]" />
+            <p className="flex items-center gap-2 text-[13px] font-medium">
+              <Shape priority={top} size={16} />
+              {PRIORITY_INFO[top].label}
+            </p>
+            <div className="mt-3 flex flex-1 items-center gap-5">
+              {topStat.hits != null ? (
+                <Ring value={topStat.value} from={PRIORITY_STYLE[top].from} to={PRIORITY_STYLE[top].to}>
+                  <span>
+                    <span className="block text-[26px] font-semibold leading-none tabular-nums">
+                      {topStat.value == null ? "—" : `${Math.round(topStat.value * 100)}%`}
+                    </span>
+                    <span className="mt-1 block text-[11.5px] text-muted">this week</span>
+                  </span>
+                </Ring>
+              ) : (
+                <p className="text-[40px] font-semibold leading-none tabular-nums"><CountUp value={topStat.display} /></p>
+              )}
+              <div className="min-w-0">
+                <p className="text-[14px] leading-snug">
+                  {topStat.hits != null ? (
+                    <><span className="font-semibold">{topStat.display}</span> stories {topStat.label}</>
+                  ) : (
+                    topStat.label
+                  )}
+                </p>
+                <p className={`mt-1.5 text-[13px] ${topChange?.tone === "good" ? "font-medium text-accent" : "text-muted"}`}>
+                  {topChange?.text ?? "Nothing to compare from last week"}
+                </p>
+              </div>
+            </div>
+          </Card>
+        )}
+      </div>
 
       <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
@@ -184,41 +254,6 @@ export default function HomePage() {
               <p className="mt-2 text-[14px] leading-relaxed text-muted">
                 {ai?.weeklyFocus.tip ?? PRIORITY_INFO[top].tip}
               </p>
-            </Card>
-          )}
-          {top && topStat && (
-            <Card className="relative flex flex-col overflow-hidden p-5">
-              <Shape priority={top} size={110} className="pointer-events-none absolute -right-8 -top-8 rotate-12 opacity-[0.18]" />
-              <p className="flex items-center gap-2 text-[13px] font-medium">
-                <Shape priority={top} size={16} />
-                {PRIORITY_INFO[top].label}
-              </p>
-              <div className="mt-3 flex flex-1 items-center gap-5">
-                {topStat.hits != null ? (
-                  <Ring value={topStat.value} from={PRIORITY_STYLE[top].from} to={PRIORITY_STYLE[top].to}>
-                    <span>
-                      <span className="block text-[26px] font-semibold leading-none tabular-nums">
-                        {topStat.value == null ? "—" : `${Math.round(topStat.value * 100)}%`}
-                      </span>
-                      <span className="mt-1 block text-[11.5px] text-muted">this week</span>
-                    </span>
-                  </Ring>
-                ) : (
-                  <p className="text-[40px] font-semibold leading-none tabular-nums"><CountUp value={topStat.display} /></p>
-                )}
-                <div className="min-w-0">
-                  <p className="text-[14px] leading-snug">
-                    {topStat.hits != null ? (
-                      <><span className="font-semibold">{topStat.display}</span> stories {topStat.label}</>
-                    ) : (
-                      topStat.label
-                    )}
-                  </p>
-                  <p className={`mt-1.5 text-[13px] ${topChange?.tone === "good" ? "font-medium text-accent" : "text-muted"}`}>
-                    {topChange?.text ?? "Nothing to compare from last week"}
-                  </p>
-                </div>
-              </div>
             </Card>
           )}
           <Card className="p-5">

@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
-import { PRIORITY_INFO } from "@/lib/priorities";
-import { useDismiss } from "@/lib/use-dismiss";
+import { useEffect, useRef, useState } from "react";
+import { APP_NAME } from "@/lib/brand";
 import { saveSettings, useSettings } from "@/lib/storage";
 import { resolveTheme } from "@/lib/theme";
 import {
@@ -36,28 +35,22 @@ export function initials(name: string) {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
-/** Your initials on a soft tint of the theme's accent. Not the orb: that one means the AI. */
+/** Your initials on the iridescent orb. Falls back to a person icon with no name set. */
 export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
   const ini = initials(name);
   return (
     <span
       aria-hidden
-      className="grid shrink-0 place-items-center rounded-full border border-white/80 font-semibold text-ink"
-      style={{
-        width: size,
-        height: size,
-        fontSize: size * 0.36,
-        background: "linear-gradient(145deg, var(--color-accent-tint), color-mix(in oklab, var(--color-accent) 22%, var(--color-white)))",
-      }}
+      className="orb grid shrink-0 place-items-center font-semibold text-[#2a2440]"
+      style={{ width: size, height: size, fontSize: size * 0.36 }}
     >
       {ini || <ProfileIcon width={size * 0.5} height={size * 0.5} />}
     </span>
   );
 }
 
-/** In the icon-only rail, a label slides out to the right on hover or keyboard focus. */
-function Tip({ children, show }: { children: string; show: boolean }) {
-  if (!show) return null;
+/** A label that slides out to the right of a rail icon on hover or keyboard focus. */
+function Tip({ children }: { children: string }) {
   return (
     <span
       aria-hidden
@@ -68,102 +61,81 @@ function Tip({ children, show }: { children: string; show: boolean }) {
   );
 }
 
-/** Light / Dark. Follows the device until you pick one, then remembers it. */
-function ThemeSwitch({ rail }: { rail: boolean }) {
+function ThemeToggle() {
   const settings = useSettings();
-  if (!settings) return <span className="h-9" />;
+  if (!settings) return <span className="size-10" />;
   const dark = resolveTheme(settings.theme) === "dark";
-  if (rail) {
-    return (
-      <button
-        type="button"
-        onClick={() => saveSettings({ theme: dark ? "light" : "dark" })}
-        aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-        className="group relative grid size-10 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-black/[0.05] hover:text-ink"
-      >
-        {dark ? <SunIcon width={18} height={18} /> : <MoonIcon width={18} height={18} />}
-        <Tip show>{dark ? "Light mode" : "Dark mode"}</Tip>
-      </button>
-    );
-  }
-  const opt = (value: "light" | "dark", label: string, Icon: typeof SunIcon) => {
-    const on = (value === "dark") === dark;
-    return (
-      <button
-        type="button"
-        role="radio"
-        aria-checked={on}
-        onClick={() => saveSettings({ theme: value })}
-        className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-[12.5px] font-medium transition-colors duration-150 ${
-          on ? "bg-card text-ink shadow-[var(--shadow-card)]" : "text-muted hover:text-ink"
-        }`}
-      >
-        <Icon width={14} height={14} />
-        {label}
-      </button>
-    );
-  };
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
   return (
-    <div role="radiogroup" aria-label="Appearance" className="flex w-full gap-1 rounded-full bg-black/[0.05] p-1">
-      {opt("light", "Light", SunIcon)}
-      {opt("dark", "Dark", MoonIcon)}
-    </div>
+    <button
+      type="button"
+      onClick={() => saveSettings({ theme: dark ? "light" : "dark" })}
+      aria-label={label}
+      className="group relative grid size-10 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-white/70 hover:text-ink"
+    >
+      {dark ? <SunIcon /> : <MoonIcon />}
+      <Tip>{dark ? "Light mode" : "Dark mode"}</Tip>
+    </button>
   );
 }
 
-const menuItem =
-  "flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-[14px] text-ink transition-colors duration-150 hover:bg-black/[0.05]";
-
-/** Your profile at the top of the sidebar: who you are, what you're working on, and a menu. */
-function ProfileButton({ rail }: { rail: boolean }) {
+function ProfileMenu() {
   const settings = useSettings();
   const [open, setOpen] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setOpen(false), []);
-  useDismiss(open, close, [wrap]);
+  const ref = useRef<HTMLDivElement>(null);
 
-  const name = settings?.name.trim() ?? "";
-  const top = settings?.priorities[0];
-  const sub = top ? PRIORITY_INFO[top].label : "Pick what to work on";
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const name = settings?.name ?? "";
   return (
-    <div ref={wrap} className="relative">
+    <div ref={ref} className="relative">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label={rail ? (name ? `Your profile, ${name}` : "Your profile") : undefined}
-        className={`group relative flex w-full items-center gap-2.5 rounded-[14px] text-left transition-colors duration-150 hover:bg-black/[0.04] ${
-          rail ? "justify-center p-1" : "p-1.5 pr-2"
-        } ${open ? "bg-black/[0.04]" : ""}`}
+        aria-haspopup="dialog"
+        aria-label={name ? `Your profile, ${name}` : "Your profile"}
+        className="group relative rounded-full transition-transform duration-150 hover:scale-105"
       >
-        <Avatar name={name} size={rail ? 36 : 34} />
-        {!rail && (
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px] font-semibold leading-tight">{name || "Add your name"}</span>
-            <span className="block truncate text-[12px] leading-tight text-muted">{sub}</span>
-          </span>
-        )}
-        {!rail && <ChevronIcon />}
-        <Tip show={rail && !open}>{name || "Your profile"}</Tip>
+        <Avatar name={name} size={38} />
+        {!open && <Tip>{name || "Your profile"}</Tip>}
       </button>
       {open && (
         <div
-          role="menu"
+          role="dialog"
           aria-label="Profile"
-          className={`fade-in absolute z-50 w-[240px] rounded-[16px] border border-border bg-card p-1.5 shadow-[var(--shadow-drawer)] ${
-            rail ? "left-full top-0 ml-3" : "left-0 top-full mt-1.5"
-          }`}
+          className="glass fade-in absolute bottom-0 left-full z-50 ml-3 w-[260px] rounded-[18px] border border-white/80 p-4 shadow-[var(--shadow-drawer)]"
         >
-          <Link role="menuitem" href="/profile" onClick={close} className={menuItem}>
-            <ProfileIcon width={16} height={16} className="text-muted" /> Profile
+          <div className="flex items-center gap-3">
+            <Avatar name={name} size={44} />
+            <div className="min-w-0">
+              <p className="truncate text-[15px] font-semibold">{name || "Add your name"}</p>
+              <p className="text-[12.5px] text-muted">{settings?.priorities.length ?? 0} priorities picked</p>
+            </div>
+          </div>
+          <Link
+            href="/settings#profile"
+            onClick={() => setOpen(false)}
+            className="mt-3 flex w-full items-center justify-center rounded-full border border-border bg-white/80 px-3 py-1.5 text-[13.5px] font-medium hover:bg-white"
+          >
+            Edit profile
           </Link>
-          <Link role="menuitem" href="/settings" onClick={close} className={menuItem}>
-            <SettingsIcon width={16} height={16} className="text-muted" /> Settings
-          </Link>
-          <p className="mt-1 flex items-start gap-2 border-t border-border px-2.5 pb-1.5 pt-2.5 text-[11.5px] leading-snug text-muted">
-            <LockIcon width={13} height={13} className="mt-px shrink-0" />
-            No account: you&apos;re only ever on this device, so there&apos;s nothing to sign out of.
+          <p className="mt-3 flex items-start gap-2 border-t border-border pt-3 text-[12px] leading-snug text-muted">
+            <LockIcon width={14} height={14} className="mt-px shrink-0" />
+            Your conversations and their audio are saved only on this device. Transcripts are
+            sent to AI for analysis and aren&apos;t stored there.
           </p>
         </div>
       )}
@@ -171,91 +143,39 @@ function ProfileButton({ rail }: { rail: boolean }) {
   );
 }
 
-function ChevronIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className="shrink-0 text-muted">
-      <path d="m7 10 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-const WIDE = "(min-width: 1024px)";
-const subscribeWide = (fn: () => void) => {
-  const mq = window.matchMedia(WIDE);
-  mq.addEventListener("change", fn);
-  return () => mq.removeEventListener("change", fn);
-};
-
-const COLLAPSE_KEY = "glinted.sidebar.collapsed";
-const subscribeCollapse = (fn: () => void) => {
-  window.addEventListener("glinted-sidebar", fn);
-  return () => window.removeEventListener("glinted-sidebar", fn);
-};
-
-/**
- * A compact sidebar: icon plus label on wide screens. Below 1024px, or when collapsed, it's an
- * icon-only rail with labels on hover. Phones use the bottom tab bar instead.
- */
+/** A slim icon rail, per the moodboard: labels appear on hover so the page gets the room. */
 export function Sidebar() {
   const pathname = usePathname();
-  const collapsed = useSyncExternalStore(
-    subscribeCollapse,
-    () => localStorage.getItem(COLLAPSE_KEY) === "1",
-    () => false,
-  );
-  const wide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => true);
-  const rail = collapsed || !wide;
-  const toggle = () => {
-    localStorage.setItem(COLLAPSE_KEY, collapsed ? "0" : "1");
-    window.dispatchEvent(new Event("glinted-sidebar"));
-  };
-
   return (
-    <aside
-      className={`glass sticky top-0 z-30 hidden h-dvh shrink-0 flex-col border-r border-white/70 py-4 transition-[width] duration-200 ease-[var(--ease-calm)] md:flex ${
-        rail ? "w-[72px] items-center px-2" : "w-[232px] px-3"
-      }`}
-    >
-      <ProfileButton rail={rail} />
-      <nav aria-label="Main" className={`mt-4 flex flex-col gap-0.5 border-t border-border pt-4 ${rail ? "items-center" : ""}`}>
+    <aside className="glass sticky top-0 z-30 hidden h-dvh w-[76px] shrink-0 flex-col items-center border-r border-white/70 py-5 md:flex">
+      <Link href="/" aria-label={`${APP_NAME} home`} className="group relative grid size-10 place-items-center">
+        <span aria-hidden className="orb orb-drift inline-block size-7" />
+        <Tip>{APP_NAME}</Tip>
+      </Link>
+      <nav aria-label="Main" className="mt-6 flex flex-col items-center gap-1.5 border-t border-border pt-6">
         {NAV.map(({ href, label, Icon }) => {
           const active = isActive(pathname, href);
           return (
             <Link
               key={href}
               href={href}
-              aria-label={rail ? label : undefined}
+              aria-label={label}
               aria-current={active ? "page" : undefined}
-              className={`group relative flex items-center rounded-[12px] text-[14px] transition-colors duration-150 ${
-                rail ? "size-10 justify-center" : "h-9 gap-2.5 px-2.5"
-              } ${active ? "bg-ink font-medium text-on-ink" : "text-muted hover:bg-black/[0.05] hover:text-ink"}`}
+              className={`group relative grid size-11 place-items-center rounded-full transition-colors duration-150 ${
+                active
+                  ? "bg-ink text-on-ink shadow-[0_6px_16px_-6px_rgb(20_20_40/0.45)]"
+                  : "text-muted hover:bg-white/70 hover:text-ink"
+              }`}
             >
-              <Icon width={18} height={18} className="shrink-0" />
-              {!rail && <span className="truncate">{label}</span>}
-              <Tip show={rail}>{label}</Tip>
+              <Icon width={19} height={19} />
+              <Tip>{label}</Tip>
             </Link>
           );
         })}
       </nav>
-      <div className={`mt-auto flex flex-col gap-2 ${rail ? "items-center" : ""}`}>
-        <ThemeSwitch rail={rail} />
-        {wide && (
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className={`group relative flex items-center gap-2.5 rounded-[12px] text-[13px] text-muted transition-colors duration-150 hover:bg-black/[0.05] hover:text-ink ${
-              rail ? "size-10 justify-center" : "h-9 px-2.5"
-            }`}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden className={`shrink-0 transition-transform duration-200 ${collapsed ? "rotate-180" : ""}`}>
-              <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
-              <path d="M9 4.5v15M15.5 10 13 12l2.5 2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            {!rail && "Collapse"}
-            <Tip show={rail}>{collapsed ? "Expand" : "Collapse"}</Tip>
-          </button>
-        )}
+      <div className="mt-auto flex flex-col items-center gap-3">
+        <ThemeToggle />
+        <ProfileMenu />
       </div>
     </aside>
   );

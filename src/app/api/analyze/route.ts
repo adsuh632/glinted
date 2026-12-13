@@ -15,7 +15,7 @@ import { ANALYZE_SYSTEM, analyzeUserMessage } from "@/lib/server/prompts";
 export const maxDuration = 120;
 
 type Outcome = { ok: true; value: AnalyzeResponse } | { ok: false; error: string; status: number };
-type OnStage = (stage: Stage, moments?: number, stories?: number) => void;
+type OnStage = (stage: Stage, moments?: number) => void;
 
 /**
  * Works out how far along the answer is from the JSON streaming in. The model writes the
@@ -26,7 +26,6 @@ function tracker(onStage: OnStage) {
   let text = "";
   let last: Stage = "reading";
   let moments = 0;
-  let stories = 0;
   return (delta: string) => {
     text += delta;
     let next: Stage = last;
@@ -35,13 +34,10 @@ function tracker(onStage: OnStage) {
     else if (text.includes('"flags"')) next = "moments";
     else if (text.includes('"sections"')) next = "sections";
     const count = (text.match(/"quote"\s*:/g) ?? []).length;
-    // Each section ("story") has a label; count them as they stream in.
-    const s = next === "sections" ? (text.match(/"label"\s*:/g) ?? []).length : stories;
-    if (next !== last || (next === "moments" || next === "versions") && count !== moments || s !== stories) {
+    if (next !== last || (next === "moments" || next === "versions") && count !== moments) {
       last = next;
       moments = count;
-      stories = s;
-      onStage(next, count || undefined, s || undefined);
+      onStage(next, count || undefined);
     }
   };
 }
@@ -139,7 +135,7 @@ export async function POST(request: Request) {
     async start(controller) {
       const send = (e: ProgressEvent) => controller.enqueue(enc.encode(`${JSON.stringify(e)}\n`));
       try {
-        const out = await runAnalysis(input, (stage, moments, stories) => send({ type: "stage", stage, moments, stories }));
+        const out = await runAnalysis(input, (stage, moments) => send({ type: "stage", stage, moments }));
         send(out.ok ? { type: "result", data: out.value } : { type: "error", error: out.error });
       } catch {
         send({ type: "error", error: "analysis_failed" });
