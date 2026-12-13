@@ -39,7 +39,7 @@ export function ChatWidget() {
           aria-expanded={shown}
           aria-controls="ask-glinted"
           onClick={() => setOpen((o) => !o)}
-          className={`fixed right-4 z-40 grid size-12 place-items-center rounded-full bg-pill text-[#fff] shadow-[0_10px_28px_-10px_color-mix(in_oklab,var(--color-pill)_70%,transparent)] transition-transform duration-150 hover:scale-105 bottom-[calc(140px+env(safe-area-inset-bottom))] md:bottom-6 md:right-6 ${
+          className={`fixed right-4 z-40 grid size-12 place-items-center rounded-full bg-pill text-[#fff] shadow-[0_10px_28px_-10px_color-mix(in_oklab,var(--color-pill)_70%,transparent)] ring-2 ring-[color-mix(in_oklab,var(--color-pill)_45%,transparent)] ring-offset-2 ring-offset-[var(--color-bg)] transition-transform duration-150 hover:scale-105 bottom-[calc(140px+env(safe-area-inset-bottom))] md:bottom-6 md:right-6 ${
             shown ? "max-md:hidden" : ""
           }`}
         >

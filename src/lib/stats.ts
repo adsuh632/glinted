@@ -1,4 +1,4 @@
-import { countCrutches } from "./metrics";
+import { countCrutches, countPhrase } from "./metrics";
 import { VOCABULARY } from "@/data/vocabulary";
 import { PRIORITY_INFO } from "./priorities";
 import type { Conversation, Priority } from "./types";
@@ -170,18 +170,46 @@ export function crutchesPerDay(list: Conversation[], crutchWords: string[], days
  * actually used, then the AI's suggestions from your conversations, then the rest of the list.
  */
 export function wordsToTry(list: Conversation[], n = 5) {
-  const out: { word: string; insteadOf: string; meaning: string | null }[] = [];
-  const seen = new Set<string>();
-  const add = (word: string, insteadOf: string, meaning: string | null) => {
-    const k = word.toLowerCase();
-    if (seen.has(k) || out.length >= n) return;
-    seen.add(k);
-    out.push({ word, insteadOf, meaning });
-  };
+  type Pick = { word: string; insteadOf: string; meaning: string | null };
+  const candidates: Pick[] = [];
   const used = new Set(list.flatMap((c) => c.vagueWords.map((v) => v.word.toLowerCase())));
-  for (const v of VOCABULARY) if (used.has(v.insteadOf.toLowerCase())) add(v.word, v.insteadOf, v.meaning);
-  for (const c of list) for (const v of c.vagueWords) if (v.suggestions[0]) add(v.suggestions[0], v.word, null);
-  for (const c of list) for (const v of c.vagueWords) for (const sg of v.suggestions) add(sg, v.word, null);
+  const text = list.map((c) => c.sections.map((s) => s.text).join(" ")).join(" ");
+  // Your vocabulary list first, for vague words the AI noticed, then for phrases you said,
+  // then the AI's own suggestions, then the rest of the list to fill any gaps.
+  for (const v of VOCABULARY) if (used.has(v.insteadOf.toLowerCase())) candidates.push({ ...v });
+  for (const v of VOCABULARY) if (countPhrase(text, v.insteadOf) > 0) candidates.push({ ...v });
+  for (const c of list) for (const v of c.vagueWords) for (const sg of v.suggestions) candidates.push({ word: sg, insteadOf: v.word, meaning: null });
+  for (const v of VOCABULARY) candidates.push({ ...v });
+  return spreadByPhrase(candidates, n);
+}
+
+/** "it was a lot" and "a lot" are the same phrase: key each one by the shortest known phrase inside it. */
+function phraseKey(phrase: string) {
+  const p = phrase.toLowerCase().trim();
+  const inside = VOCABULARY.map((v) => v.insteadOf.toLowerCase())
+    .concat(["a lot", "crazy", "a whole thing", "weird", "awkward", "stuff", "fine"])
+    .filter((k) => k !== p && countPhrase(p, k) > 0)
+    .sort((a, b) => a.length - b.length);
+  return inside[0] ?? p;
+}
+
+/**
+ * Picks up to n words, each replacing a different phrase, so the list isn't five ways to
+ * say "a lot". Candidates are taken in order.
+ */
+export function spreadByPhrase<T extends { word: string; insteadOf: string }>(candidates: T[], n = 5): T[] {
+  const out: T[] = [];
+  const words = new Set<string>();
+  const phrases = new Set<string>();
+  for (const c of candidates) {
+    if (out.length >= n) break;
+    const w = c.word.toLowerCase();
+    const ph = phraseKey(c.insteadOf);
+    if (words.has(w) || phrases.has(ph)) continue;
+    words.add(w);
+    phrases.add(ph);
+    out.push(c);
+  }
   return out;
 }
 

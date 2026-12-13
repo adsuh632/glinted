@@ -8,6 +8,7 @@ import {
   inRange,
   periodBounds,
   priorityStat,
+  spreadByPhrase,
   wordsToTry,
   type DailyMetric,
   type Range,
@@ -130,8 +131,10 @@ export default function InsightsPage() {
   const curName = chartDays === 7 ? "This week" : "Last 30 days";
   const prevName = chartDays === 7 ? "Last week" : "The 30 days before";
   const rows = (cur.length ? cur : conversations).slice(0, 8);
-  // AI suggestions (from vague words only) when available; otherwise the local list.
-  const newWords = ai?.newWords ?? wordsToTry(cur.length ? cur : conversations).map((w) => ({ ...w, meaning: w.meaning ?? "" }));
+    // The AI's suggestions come first, topped up from the local list, with one word per phrase
+  // before any phrase repeats.
+  const local = wordsToTry(cur.length ? cur : conversations, 8).map((w) => ({ ...w, meaning: w.meaning ?? "" }));
+  const newWords = spreadByPhrase([...(ai?.newWords ?? []), ...local], 5);
 
   return (
     <PageBody>

@@ -254,9 +254,12 @@ function HabitList() {
         </li>
       ))}
       {info.map((p) => (
-        <li key={p.id} className="px-4 py-3.5 pl-12">
-          <p className="text-[14px] font-medium text-ink/80">{p.title}</p>
-          <p className="mt-0.5 text-[13px] text-muted">{p.evidence}</p>
+        <li key={p.id} className="flex items-start gap-3 px-4 py-3.5">
+          <AiGlyph kind="cube" size={20} className="mt-0.5 opacity-70" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-medium text-ink/80">{p.title}</p>
+            <p className="mt-0.5 text-[13px] text-muted">{p.evidence}</p>
+          </div>
         </li>
       ))}
     </ul>

@@ -822,3 +822,17 @@ Deployed December 13, 2026 at 5:36 PM EST to https://glinted.vercel.app.
 - Merged `revision-4` into `main` and pushed.
 - A push doesn't deploy because GitHub isn't connected to the Vercel project, so I deployed with
   `vercel --prod`. The deployment is Ready and aliased to glinted.vercel.app.
+
+## Step 32: Dark-mode contrast, varied words to try, chat outline, habit icons
+
+- **Home, dark mode:**
+  - The "Words you said most" bubbles are near-solid in dark mode, with dark text.
+  - Word of the day: the "Try it instead of…" pill used `bg-white`, which turns near-black in
+    dark mode. It's now real white with darker text in both themes.
+- **Insights, new words to try:**
+  - The words were mostly ways to say "a lot". Now each word replaces a different phrase, and
+    variants count as one phrase ("it was a lot" counts as "a lot").
+  - Gaps are filled from the vocabulary list. The AI prompt now asks for 5 different phrases too.
+- **Ask Glinted button:** a soft outline ring around the circle.
+- **Speaking profile:** every habit row has an icon. The secondary, "for your information" rows
+  had none.

@@ -154,15 +154,17 @@ export default function HomePage() {
                     <li
                       key={w.word}
                       title={`Said ${w.count} time${w.count === 1 ? "" : "s"}${before}`}
-                      className="fade-in rounded-full font-medium leading-none"
-                      style={{
-                        fontSize: size,
-                        padding: `${0.45 * size}px ${0.85 * size}px`,
-                        background: w.crutch
-                          ? `color-mix(in oklab, var(--color-iris-3) ${35 + t * 45}%, transparent)`
-                          : `color-mix(in oklab, var(--color-iris-4) ${30 + t * 40}%, transparent)`,
-                        animationDelay: `${i * 60}ms`,
-                      }}
+                      className="word-bubble fade-in rounded-full font-medium leading-none"
+                      style={
+                        {
+                          fontSize: size,
+                          padding: `${0.45 * size}px ${0.85 * size}px`,
+                          "--bubble": w.crutch ? "var(--color-iris-3)" : "var(--color-iris-4)",
+                          "--mix-light": `${w.crutch ? 35 + t * 45 : 30 + t * 40}%`,
+                          "--mix-dark": `${78 + t * 22}%`,
+                          animationDelay: `${i * 60}ms`,
+                        } as React.CSSProperties
+                      }
                     >
                       “{w.word}”
                       <span className="sr-only">
@@ -276,10 +278,10 @@ export default function HomePage() {
               Word of the day
             </p>
             <p className="mt-2 font-display text-[34px] leading-[1.05] text-[#141a0c]">{word.word}</p>
-            <p className="mt-3 inline-flex self-start rounded-full bg-white/60 px-3 py-1 text-[13px] text-[#2a3316]">
+            <p className="mt-3 inline-flex self-start rounded-full bg-[rgb(255_255_255/0.72)] px-3 py-1 text-[13px] font-medium text-[#1d2610]">
               Try it instead of “{word.insteadOf}”
             </p>
-            {word.meaning && <p className="mt-2 text-[13.5px] leading-relaxed text-[#2a3316]/80">Use it when you mean {word.meaning}.</p>}
+            {word.meaning && <p className="mt-2 text-[13.5px] leading-relaxed text-[#1d2610]/85">Use it when you mean {word.meaning}.</p>}
           </section>
       </div>
     </PageBody>

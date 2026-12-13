@@ -305,3 +305,12 @@ body {
 
 /* Undo toast: a thin bar that runs out with the undo window. */
 @keyframes undo-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* "Words you said most" bubbles. Dark mode uses near-solid bubbles with dark text for contrast. */
+.word-bubble {
+  background: color-mix(in oklab, var(--bubble) var(--mix-light), transparent);
+}
+:root[data-theme="dark"] .word-bubble {
+  background: color-mix(in oklab, var(--bubble) var(--mix-dark), var(--color-card));
+  color: #141a0c;
+}
