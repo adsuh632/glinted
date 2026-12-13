@@ -898,3 +898,5 @@ key in the environment.
 - Re-scored with several priority mixes. Each one still shows personal bests, the below-average
   "Research update for my advisor" recap with reasons and a tip, and a focus card.
 - `SAMPLE_VERSION` is 3, so devices with the older 12 swap them automatically.
+
+Deployed December 13, 2026 at 6:34 PM EST to https://glinted.vercel.app.
