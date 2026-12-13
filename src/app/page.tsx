@@ -13,7 +13,6 @@ import { PendingRow } from "@/components/PendingRow";
 import { useNow } from "@/lib/use-now";
 import { usePatterns } from "@/lib/use-patterns";
 import { useRecorder } from "@/components/recorder/RecorderProvider";
-import { PRIORITY_STYLE, Shape, tintBg } from "@/components/Shape";
 import { Ring } from "@/components/Ring";
 import { AiGlyph } from "@/components/AiGlyph";
 import { ConversationMenu } from "@/components/conversation/ConversationMenu";
@@ -185,12 +184,12 @@ export default function HomePage() {
         {top && topStat && (
           <Card className="relative flex flex-col overflow-hidden p-5">
             <p className="flex items-center gap-2 text-[13px] font-medium">
-              <Shape priority={top} size={16} />
+              <span aria-hidden className="size-2.5 rounded-full bg-accent" />
               {PRIORITY_INFO[top].label}
             </p>
             <div className="mt-3 flex flex-1 items-center gap-5">
               {topStat.hits != null ? (
-                <Ring value={topStat.value} from={PRIORITY_STYLE[top].from} to={PRIORITY_STYLE[top].to}>
+                <Ring value={topStat.value} from="var(--color-iris-1)" to="var(--color-accent)">
                   <span>
                     <span className="block text-[26px] font-semibold leading-none tabular-nums">
                       {topStat.value == null ? "—" : `${Math.round(topStat.value * 100)}%`}
@@ -260,7 +259,7 @@ export default function HomePage() {
           {top && (
             <Card
               className="relative overflow-hidden p-5"
-              style={{ background: `linear-gradient(150deg, color-mix(in oklab, var(--color-white) 85%, transparent) 45%, ${tintBg(top, 24)})` }}
+              style={{ background: "linear-gradient(150deg, color-mix(in oklab, var(--color-white) 85%, transparent) 45%, color-mix(in oklab, var(--color-iris-1) 30%, transparent))" }}
             >
               <Label className="flex items-center gap-1.5">
                 {ai && <AiGlyph kind="flower" size={16} />}
@@ -274,13 +273,23 @@ export default function HomePage() {
               </p>
             </Card>
           )}
-          <Card className="p-5">
-            <Label>Word of the day</Label>
-            <p className="mt-1.5 text-[20px] font-semibold leading-snug">{word.word}</p>
-            <p className="mt-2 text-[14px] leading-relaxed text-muted">
-              Instead of “{word.insteadOf}”{word.meaning ? `, when you mean ${word.meaning}.` : "."}
+          <section
+            aria-labelledby="wotd"
+            className="relative overflow-hidden rounded-card p-6 shadow-[var(--shadow-card)]"
+            style={{
+              background:
+                "radial-gradient(circle at 85% 15%, color-mix(in oklab, var(--color-iris-3) 80%, transparent), transparent 55%), linear-gradient(140deg, var(--color-iris-1), var(--color-iris-2) 60%, var(--color-iris-4))",
+            }}
+          >
+            <p id="wotd" className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#1d2a10]/70">
+              Word of the day
             </p>
-          </Card>
+            <p className="mt-2 font-display text-[34px] leading-[1.05] text-[#141a0c]">{word.word}</p>
+            <p className="mt-3 inline-flex rounded-full bg-white/60 px-3 py-1 text-[13px] text-[#2a3316]">
+              Try it instead of “{word.insteadOf}”
+            </p>
+            {word.meaning && <p className="mt-2 text-[13.5px] leading-relaxed text-[#2a3316]/80">Use it when you mean {word.meaning}.</p>}
+          </section>
         </div>
       </div>
     </PageBody>

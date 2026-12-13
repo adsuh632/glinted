@@ -100,7 +100,7 @@ export interface Conversation {
 export type AnalysisError = "not_configured" | "failed" | "offline" | "busy";
 
 export type ThemePref = "system" | "light" | "dark";
-export const PALETTES = ["iris", "lime"] as const;
+export const PALETTES = ["lime"] as const;
 export type Palette = (typeof PALETTES)[number];
 
 export interface Settings {
@@ -133,6 +133,6 @@ export const DEFAULT_SETTINGS: Settings = {
   crutchWords: DEFAULT_CRUTCH_WORDS,
   name: "",
   theme: "system",
-  palette: "iris",
+  palette: "lime",
   audioRetentionDays: 0,
 };

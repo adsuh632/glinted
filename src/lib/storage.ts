@@ -58,7 +58,7 @@ function subscribe(l: Listener) {
 const EMPTY: Conversation[] = [];
 
 // ---- Settings ----
-/** Stored settings over the defaults. A palette that no longer exists (Sorbet) falls back to Iris. */
+/** Stored settings over the defaults. Lime is the only palette now, so any older choice (Iris, Sorbet) becomes Lime. */
 function withDefaults(src: Partial<Settings>): Settings {
   const s = { ...DEFAULT_SETTINGS, ...src };
   if (!PALETTES.includes(s.palette)) s.palette = DEFAULT_SETTINGS.palette;

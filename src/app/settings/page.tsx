@@ -10,9 +10,8 @@ import {
   useConversations,
   useSettings,
 } from "@/lib/storage";
-import { AUDIO_RETENTION, DEFAULT_CRUTCH_WORDS, PALETTES, type ThemePref } from "@/lib/types";
+import { AUDIO_RETENTION, DEFAULT_CRUTCH_WORDS } from "@/lib/types";
 import { clearAudio, pruneAudio } from "@/lib/audio-store";
-import { PALETTE_INFO } from "@/lib/theme";
 import { Avatar } from "@/components/Sidebar";
 import { PriorityPicker } from "@/components/PriorityPicker";
 import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
@@ -122,51 +121,6 @@ export default function SettingsPage() {
               Save
             </Button>
           </form>
-        </Section>
-
-        <Section title="Appearance" description="Light or dark, and a color palette to experiment with.">
-          <div role="radiogroup" aria-label="Theme" className="inline-flex rounded-full border border-border bg-white/70 p-1">
-            {(["system", "light", "dark"] as ThemePref[]).map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="radio"
-                aria-checked={settings.theme === t}
-                onClick={() => announce(saveSettings({ theme: t }))}
-                className={`rounded-full px-4 py-1.5 text-[13.5px] capitalize transition-colors duration-150 ${
-                  settings.theme === t ? "bg-ink text-on-ink" : "text-muted hover:text-ink"
-                }`}
-              >
-                {t === "system" ? "Match device" : t}
-              </button>
-            ))}
-          </div>
-          <div role="radiogroup" aria-label="Color palette" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {PALETTES.map((p) => {
-              const on = settings.palette === p;
-              return (
-                <button
-                  key={p}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => announce(saveSettings({ palette: p }))}
-                  className={`flex items-center gap-3 rounded-[16px] border p-3 text-left transition-colors duration-150 ${
-                    on ? "border-accent bg-accent-tint" : "border-border bg-white/70 hover:bg-white"
-                  }`}
-                >
-                  <span
-                    aria-hidden
-                    className="size-10 shrink-0 rounded-full"
-                    style={{
-                      background: `radial-gradient(circle at 30% 28%, rgb(255 255 255 / 0.9), transparent 34%), radial-gradient(circle at 72% 72%, ${PALETTE_INFO[p].swatch[2]}, transparent 60%), radial-gradient(circle at 24% 80%, ${PALETTE_INFO[p].swatch[3]}, transparent 60%), linear-gradient(135deg, ${PALETTE_INFO[p].swatch[0]}, ${PALETTE_INFO[p].swatch[1]})`,
-                    }}
-                  />
-                  <span className="text-[14px] font-medium">{PALETTE_INFO[p].label}</span>
-                </button>
-              );
-            })}
-          </div>
         </Section>
 
         <Section
@@ -310,7 +264,7 @@ export default function SettingsPage() {
 
         <Section
           title="Sample conversations"
-          description="Three example conversations so you can look around without recording."
+          description="Three made-up conversations, already analyzed, so you can see how recaps, moments and Insights work before you record your own. They're marked “Sample”, they count in your stats while they're here, and removing them doesn't touch anything you recorded."
         >
           {hasSamples ? (
             <Button variant="secondary" onClick={() => announce(removeSamples(), "Samples removed")}>

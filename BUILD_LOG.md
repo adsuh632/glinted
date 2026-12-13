@@ -627,3 +627,21 @@ stay (unused), and everything after Step 18 (AI Gateway, the animated orb) is ke
   list (`openTo="left"`), so Delete no longer spills over the next section. Also fixed:
   `ConversationMenu` always added `relative`, which beat the list's `absolute` and put the button in
   the flow.
+
+## Step 23: Lime only, theme-colored priority card, louder word of the day
+
+- **Lime is the only palette.**
+  - `PALETTES = ["lime"]`, and it's the default.
+  - The boot script always sets `data-palette="lime"`, and stored Iris or Sorbet choices fall back
+    to Lime.
+  - The Iris CSS stays as the base tokens that Lime overrides.
+- **Settings:** the Appearance section is removed. Light/Dark is still the sun/moon button at the
+  bottom of the sidebar.
+- **Home priority card:** the ring now runs from `--color-iris-1` to `--color-accent`, and the label
+  icon is an accent dot instead of the priority's own shape and color. "This week's focus" is tinted
+  with the palette, not the priority color.
+- **Word of the day:** now a lime gradient card with a large display-font word and a pill reading
+  "Try it instead of …".
+- **Sample conversations (Settings):** the description now says what they are (three made-up,
+  already-analyzed conversations to explore before recording), that they're marked "Sample", that
+  they count in stats while present, and that removing them doesn't touch your own recordings.

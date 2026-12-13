@@ -4,7 +4,7 @@ import type { Palette, ThemePref } from "./types";
  * Runs before the page paints (inlined in <head>) so there's no flash of the wrong theme.
  * Reads the same localStorage key as the settings store.
  */
-export const THEME_BOOT_SCRIPT = `(function(){try{var s=JSON.parse(localStorage.getItem("glinted.settings.v1")||"{}");var t=s.theme||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.dataset.theme=d?"dark":"light";r.dataset.palette=s.palette==="lime"?"lime":"iris";}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var s=JSON.parse(localStorage.getItem("glinted.settings.v1")||"{}");var t=s.theme||"system";var d=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.dataset.theme=d?"dark":"light";r.dataset.palette="lime";}catch(e){}})();`;
 
 export function resolveTheme(pref: ThemePref): "light" | "dark" {
   if (pref !== "system") return pref;
@@ -18,6 +18,5 @@ export function applyTheme(pref: ThemePref, palette: Palette) {
 }
 
 export const PALETTE_INFO: Record<Palette, { label: string; swatch: string[] }> = {
-  iris: { label: "Iris", swatch: ["#a9b8ff", "#d6bcff", "#ffc8e4", "#bfe6ff"] },
   lime: { label: "Lime", swatch: ["#d9f26b", "#b6f0a0", "#f3ffb0", "#a8dcff"] },
 };
