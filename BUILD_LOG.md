@@ -705,3 +705,8 @@ stay (unused), and everything after Step 18 (AI Gateway, the animated orb) is ke
 - **Insights:** removed the row of priority columns at the top. The page now goes from the period
   line straight to the chart, words to try and pattern. Priority progress still shows on Home
   ("This week's focus") and the Speaking profile.
+
+## Step 29: Insights subtitle removed
+
+Removed "Only your priorities are tracked as progress. Everything else is just information." from
+the Insights header.

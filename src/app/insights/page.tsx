@@ -44,7 +44,6 @@ export default function InsightsPage() {
   const header = (
     <PageHeader
       title="Insights"
-      subtitle="Only your priorities are tracked as progress. Everything else is just information."
       right={
         <div role="radiogroup" aria-label="Time range" className="flex rounded-[12px] border border-border bg-card p-1">
           {RANGES.map((r) => (
