@@ -21,7 +21,6 @@ import { ConversationTable } from "@/components/insights/ConversationTable";
 import { PatternCards } from "@/components/insights/PatternCards";
 import { ScoreTrend } from "@/components/insights/ScoreTrend";
 import { FocusCard } from "@/components/FocusCard";
-import { ChangeHighlight } from "@/components/ChangeHighlight";
 import { useScoreHistory } from "@/lib/use-score";
 import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 
@@ -142,9 +141,9 @@ export default function InsightsPage() {
         <FocusCard history={history} settings={settings} />
       </div>
 
-      <ChangeHighlight label="New: Glint score trend with your average and personal bests" className="mt-6">
+      <div className="mt-6">
         <ScoreTrend history={history} style={settings.progressStyle} />
-      </ChangeHighlight>
+      </div>
 
       <p className="mt-6 text-[13px] text-muted" aria-live="polite">
         {cur.length} conversation{cur.length === 1 ? "" : "s"}{" "}

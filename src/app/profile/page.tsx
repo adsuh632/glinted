@@ -11,7 +11,6 @@ import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { AiGlyph } from "@/components/AiGlyph";
 import { PRIORITY_STYLE, Shape, tintBg } from "@/components/Shape";
 import { usePatterns } from "@/lib/use-patterns";
-import { ChangeHighlight } from "@/components/ChangeHighlight";
 
 const WEEK = 7 * 86_400_000;
 
@@ -184,7 +183,7 @@ export default function ProfilePage() {
             </dl>
           </Card>
 
-          <ChangeHighlight label="New: your focus over time" className="mt-6">
+          <div className="mt-6">
             <section aria-labelledby="focus-timeline">
               <h2 id="focus-timeline" className="text-[16px] font-semibold">Your focus over time</h2>
               <p className="mt-1 text-[13px] text-muted">Each time you took a focus suggestion.</p>
@@ -212,7 +211,7 @@ export default function ProfilePage() {
                 )}
               </Card>
             </section>
-          </ChangeHighlight>
+          </div>
         </aside>
       </div>
     </PageBody>

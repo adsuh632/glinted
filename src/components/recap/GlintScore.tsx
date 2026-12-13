@@ -19,7 +19,6 @@ import {
 import type { Priority, ProgressStyle } from "@/lib/types";
 import { useDismiss } from "@/lib/use-dismiss";
 import { Card } from "@/components/ui";
-import { ChangeHighlight } from "@/components/ChangeHighlight";
 
 /** "How your score works", in plain words. The exact formulas are in BUILD_LOG.md. */
 export function HowScoreWorks({ align = "right" }: { align?: "left" | "right" }) {
@@ -119,14 +118,14 @@ export function GlintScore({ history, id, style }: { history: Score[]; id: strin
 
   if (style === "hidden" && !revealed) {
     return (
-      <ChangeHighlight label="New: Glint score (hidden until you ask)" className="mt-6">
+      <div className="mt-6">
         <p className="text-[13.5px] text-muted">
           Your score is hidden.{" "}
           <button type="button" onClick={() => setRevealed(true)} className="font-medium text-accent underline-offset-4 hover:underline">
             Show score
           </button>
         </p>
-      </ChangeHighlight>
+      </div>
     );
   }
 
@@ -137,7 +136,7 @@ export function GlintScore({ history, id, style }: { history: Score[]; id: strin
   const parts = Object.keys(score.parts) as Part[];
 
   return (
-    <ChangeHighlight label="New: Glint score with your average and a breakdown" className="mt-6">
+    <div className="mt-6">
       <Card className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <div>
@@ -202,6 +201,6 @@ export function GlintScore({ history, id, style }: { history: Score[]; id: strin
           </div>
         )}
       </Card>
-    </ChangeHighlight>
+    </div>
   );
 }

@@ -10,7 +10,6 @@ import type { OnboardingAnswers, Priority, ProgressStyle } from "@/lib/types";
 import { MAX_PRIORITIES, PriorityPicker } from "@/components/PriorityPicker";
 import { Button, Orb } from "@/components/ui";
 import { LockIcon } from "@/components/icons";
-import { ChangeHighlight } from "@/components/ChangeHighlight";
 
 const STEPS = 4; // three questions, then "Here's what Glinted will listen for"
 
@@ -86,87 +85,79 @@ function Onboarding() {
           <span aria-hidden className="orb inline-block size-6" />
           <span className="font-display text-[19px] leading-none">{APP_NAME}</span>
         </Link>
-        <ChangeHighlight label="New: progress dots for the onboarding questions" inline>
-          <ol className="flex items-center gap-1.5" aria-label={`Step ${step + 1} of ${STEPS}`}>
-            {Array.from({ length: STEPS }, (_, i) => (
-              <li
-                key={i}
-                aria-current={i === step ? "step" : undefined}
-                className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ${
-                  i === step ? "w-6 bg-accent" : i < step ? "w-1.5 bg-accent/60" : "w-1.5 bg-black/[0.12]"
-                }`}
-              />
-            ))}
-          </ol>
-        </ChangeHighlight>
+        <ol className="flex items-center gap-1.5" aria-label={`Step ${step + 1} of ${STEPS}`}>
+          {Array.from({ length: STEPS }, (_, i) => (
+            <li
+              key={i}
+              aria-current={i === step ? "step" : undefined}
+              className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ${
+                i === step ? "w-6 bg-accent" : i < step ? "w-1.5 bg-accent/60" : "w-1.5 bg-black/[0.12]"
+              }`}
+            />
+          ))}
+        </ol>
       </div>
 
       <div className="my-auto py-12">
         {question && (
-          <ChangeHighlight label={`New: onboarding question ${step + 1} of 3`}>
-            <section key={question.id} className="fade-in">
-              <p className="text-[13px] font-medium text-accent">Question {step + 1} of 3</p>
-              <h1 className="mt-2 max-w-[720px] font-display text-[30px] leading-[1.12] sm:text-[38px]">{question.title}</h1>
-              <p className="mt-3 text-[15px] text-muted">{question.hint}</p>
-              <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {(question.options as Option[]).map((o) => (
-                  <AnswerCard
-                    key={o.id}
-                    on={answers[question.id].includes(o.id)}
-                    onClick={() => toggle(question.id, o.id)}
-                    title={o.label}
-                  />
-                ))}
-              </div>
-            </section>
-          </ChangeHighlight>
+          <section key={question.id} className="fade-in">
+            <p className="text-[13px] font-medium text-accent">Question {step + 1} of 3</p>
+            <h1 className="mt-2 max-w-[720px] font-display text-[30px] leading-[1.12] sm:text-[38px]">{question.title}</h1>
+            <p className="mt-3 text-[15px] text-muted">{question.hint}</p>
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {(question.options as Option[]).map((o) => (
+                <AnswerCard
+                  key={o.id}
+                  on={answers[question.id].includes(o.id)}
+                  onClick={() => toggle(question.id, o.id)}
+                  title={o.label}
+                />
+              ))}
+            </div>
+          </section>
         )}
 
         {step === 2 && (
-          <ChangeHighlight label="New: onboarding question 3, how progress should feel">
-            <section className="fade-in">
-              <p className="text-[13px] font-medium text-accent">Question 3 of 3</p>
-              <h1 className="mt-2 font-display text-[30px] leading-[1.12] sm:text-[38px]">{Q3.title}</h1>
-              <p className="mt-3 text-[15px] text-muted">{Q3.hint}</p>
-              <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label={Q3.title}>
-                {Q3.options.map((o) => (
-                  <AnswerCard key={o.id} on={progress === o.id} onClick={() => setProgress(o.id)} title={o.label} body={o.body} />
-                ))}
-              </div>
-            </section>
-          </ChangeHighlight>
+          <section className="fade-in">
+            <p className="text-[13px] font-medium text-accent">Question 3 of 3</p>
+            <h1 className="mt-2 font-display text-[30px] leading-[1.12] sm:text-[38px]">{Q3.title}</h1>
+            <p className="mt-3 text-[15px] text-muted">{Q3.hint}</p>
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label={Q3.title}>
+              {Q3.options.map((o) => (
+                <AnswerCard key={o.id} on={progress === o.id} onClick={() => setProgress(o.id)} title={o.label} body={o.body} />
+              ))}
+            </div>
+          </section>
         )}
 
         {step === 3 && (
-          <ChangeHighlight label="New: “Here's what Glinted will listen for” result screen">
-            <section className="fade-in">
-              <Orb size={64} />
-              <p className="mt-6 text-[13px] font-medium text-accent">Based on your answers</p>
-              <h1 className="mt-2 font-display text-[30px] leading-[1.12] sm:text-[38px]">Here&apos;s what {APP_NAME} will listen for.</h1>
-              <p className="mt-3 max-w-[600px] text-[15px] text-muted">
-                {picked.length
-                  ? "We picked these from what you said. Change them if they don't feel right. Your first pick sets your weekly focus."
-                  : "Pick 1–3 things you care about. Your first pick sets your weekly focus."}
-              </p>
-              <div className="mt-8">
-                <PriorityPicker value={picked} onChange={setPicked} reasons={reasonsFrom(answers)} />
-              </div>
-              <div className="mt-8 max-w-[320px]">
-                <label htmlFor="onb-name" className="text-[13px] font-medium">
-                  What should we call you? <span className="font-normal text-muted">(optional)</span>
-                </label>
-                <input
-                  id="onb-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your first name"
-                  maxLength={40}
-                  autoComplete="given-name"
-                  className="mt-1.5 w-full rounded-[12px] border border-border bg-card px-3 py-2 text-[14px] placeholder:text-muted"
-                />
-              </div>
-            </section>
-          </ChangeHighlight>
+          <section className="fade-in">
+            <Orb size={64} />
+            <p className="mt-6 text-[13px] font-medium text-accent">Based on your answers</p>
+            <h1 className="mt-2 font-display text-[30px] leading-[1.12] sm:text-[38px]">Here&apos;s what {APP_NAME} will listen for.</h1>
+            <p className="mt-3 max-w-[600px] text-[15px] text-muted">
+              {picked.length
+                ? "We picked these from what you said. Change them if they don't feel right. Your first pick sets your weekly focus."
+                : "Pick 1–3 things you care about. Your first pick sets your weekly focus."}
+            </p>
+            <div className="mt-8">
+              <PriorityPicker value={picked} onChange={setPicked} reasons={reasonsFrom(answers)} />
+            </div>
+            <div className="mt-8 max-w-[320px]">
+              <label htmlFor="onb-name" className="text-[13px] font-medium">
+                What should we call you? <span className="font-normal text-muted">(optional)</span>
+              </label>
+              <input
+                id="onb-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your first name"
+                maxLength={40}
+                autoComplete="given-name"
+                className="mt-1.5 w-full rounded-[12px] border border-border bg-card px-3 py-2 text-[14px] placeholder:text-muted"
+              />
+            </div>
+          </section>
         )}
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
