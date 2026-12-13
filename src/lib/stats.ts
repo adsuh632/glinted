@@ -292,3 +292,43 @@ export function dailyCompare(
     return { start, cur: value(start), prev: value(start - days * DAY) };
   });
 }
+
+export interface WordCard {
+  word: string;
+  today: number;
+  /** Last 7 days, and the 7 before that. */
+  week: number;
+  prev: number;
+  /** Percent change, last 7 days vs the 7 before. Null when there's nothing to compare. */
+  change: number | null;
+  /** Count per day for the last 7 days, oldest first. */
+  spark: number[];
+}
+
+/**
+ * The crutch words you say most over the last 7 days, for Home's word cards. With nothing
+ * in the last week, falls back to everything recorded so the cards aren't empty.
+ */
+export function wordCards(list: Conversation[], crutchWords: string[], n = 4, now = Date.now()): WordCard[] {
+  const { start, end, prevStart, prevEnd } = periodBounds("week", now);
+  const recent = inRange(list, start, end);
+  const source = recent.length ? recent : list;
+  const totals = totalCrutches(source, crutchWords);
+  const prev = totalCrutches(inRange(list, prevStart, prevEnd), crutchWords);
+  const today = totalCrutches(inRange(list, startOfDay(now), end), crutchWords);
+  const days = Array.from({ length: 7 }, (_, i) => totalCrutches(inRange(list, start + i * DAY, start + (i + 1) * DAY), crutchWords));
+  return Object.entries(totals)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([word, week]) => {
+      const p = prev[word] ?? 0;
+      return {
+        word,
+        today: today[word] ?? 0,
+        week,
+        prev: p,
+        change: recent.length && p ? Math.round(((week - p) / p) * 100) : null,
+        spark: days.map((d) => d[word] ?? 0),
+      };
+    });
+}

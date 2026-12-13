@@ -10,6 +10,9 @@
   --color-accent: #295ceb;
   --color-accent-tint: #edf0ff;
   --color-warning: #e5483f;
+  /* Trends where going down is good (fewer crutch words): green down, soft red up. */
+  --color-good: #1f9256;
+  --color-bad: #d9534a;
   --color-iris-1: #a9b8ff; /* periwinkle */
   --color-iris-2: #d6bcff; /* lavender */
   --color-iris-3: #ffc8e4; /* blush */
@@ -89,6 +92,8 @@
   --color-accent: #8ea6ff;
   --color-accent-tint: rgb(142 166 255 / 0.14);
   --color-warning: #ff7a6e;
+  --color-good: #5fd38d;
+  --color-bad: #ff8a80;
   --color-pill: #22222c;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
   --shadow-drawer: 0 24px 64px -16px rgb(0 0 0 / 0.7);
@@ -270,3 +275,4 @@ body {
 
 /* Undo toast: a thin bar that runs out with the undo window. */
 @keyframes undo-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { saveSettings } from "@/lib/storage";
 import type { Priority } from "@/lib/types";
-import { MAX_PRIORITIES, PriorityPicker } from "@/components/PriorityPicker";
+import { PriorityPicker } from "@/components/PriorityPicker";
 import { Button, Orb } from "@/components/ui";
 import { LockIcon } from "@/components/icons";
 
@@ -61,13 +61,9 @@ export default function OnboardingPage() {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-[13px] text-muted" aria-live="polite">
-            {picked.length === 0
-              ? `Pick up to ${MAX_PRIORITIES}.`
-              : `${picked.length} of ${MAX_PRIORITIES} picked. You can change these anytime in Settings.`}
-          </p>
+          <p className="text-[13px] text-muted">You can change these anytime in Settings.</p>
           <Button onClick={save} disabled={picked.length === 0} className="px-6 py-2.5">
-            Save and continue
+            Continue
           </Button>
         </div>
         {error && (
