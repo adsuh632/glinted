@@ -1,15 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { PRIORITY_INFO } from "@/lib/priorities";
 import { buildSamples } from "@/lib/sample-data";
 import { addConversations, useConversations, useSettings } from "@/lib/storage";
 import {
   dailyCompare,
-  describeChange,
   inRange,
   periodBounds,
-  prevLabel,
   priorityStat,
   wordsToTry,
   type DailyMetric,
@@ -21,9 +18,7 @@ import { usePatterns } from "@/lib/use-patterns";
 import { CompareChart } from "@/components/CompareChart";
 import { AiGlyph } from "@/components/AiGlyph";
 import { ConversationTable } from "@/components/insights/ConversationTable";
-import { CountUp } from "@/components/CountUp";
 import { PatternCards } from "@/components/insights/PatternCards";
-import { Shape } from "@/components/Shape";
 import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 
 const METRICS: { id: DailyMetric; label: string; long: string }[] = [
@@ -104,8 +99,6 @@ export default function InsightsPage() {
   const { priorities, crutchWords } = settings;
   const b = periodBounds(range, now);
   const cur = inRange(conversations, b.start, b.end);
-  const prev = inRange(conversations, b.prevStart, b.prevEnd);
-  const pl = prevLabel(range);
   const others = PRIORITIES.filter((p) => !priorities.includes(p));
 
   const chartDays = range === "month" ? 30 : 7;
@@ -146,36 +139,7 @@ export default function InsightsPage() {
         {range === "today" ? "today" : range === "week" ? "in the last 7 days" : "in the last 30 days"}
       </p>
 
-      <section
-        aria-label="Your priorities"
-        className={`glass mt-3 grid grid-cols-1 overflow-hidden rounded-card border border-white/80 shadow-[var(--shadow-card)] max-md:divide-y md:divide-x divide-border ${priorities.length >= 3 ? "md:grid-cols-3" : priorities.length === 2 ? "md:grid-cols-2" : ""}`}
-      >
-        {priorities.map((p) => {
-          const st = priorityStat(p, cur, crutchWords);
-          const change = describeChange(st, priorityStat(p, prev, crutchWords), pl);
-          return (
-            <div key={`${p}-${range}`} className="relative overflow-hidden p-5 md:p-6">
-              <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
-                <Shape priority={p} size={14} />
-                {PRIORITY_INFO[p].label}
-              </p>
-              <p className="mt-2 text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
-                <CountUp value={st.display} />
-              </p>
-              <p className="mt-2 text-[13px] text-muted">{st.hits != null ? `stories ${st.label}` : st.label}</p>
-              <p
-                className={`mt-2 text-[13px] font-medium ${
-                  change?.tone === "good" ? "text-accent" : change?.tone === "bad" ? "text-ink" : "text-muted"
-                }`}
-              >
-                {change ? change.text : cur.length ? `Nothing to compare from ${pl}` : "Nothing recorded yet"}
-              </p>
-            </div>
-          );
-        })}
-      </section>
-
-      <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_360px]">
+      <div className="mt-3 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_360px]">
         <Card className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>

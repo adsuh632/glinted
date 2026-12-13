@@ -697,3 +697,11 @@ stay (unused), and everything after Step 18 (AI Gateway, the animated orb) is ke
   - The hover tooltip moved up so it clears the tag.
   - The welcome demo uses the same transcript, so it changed too.
 - **Insights:** removed the "See your speaking profile →" link under "Pattern this week".
+
+## Step 28: Tags back inline; priority columns removed from Insights
+
+- **Recap transcript:** undid Step 27's tags-above-words. `Transcript.tsx` is restored from before
+  c915b99: tags sit inline before the words again, with the earlier line height.
+- **Insights:** removed the row of priority columns at the top. The page now goes from the period
+  line straight to the chart, words to try and pattern. Priority progress still shows on Home
+  ("This week's focus") and the Speaking profile.
