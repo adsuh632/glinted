@@ -55,7 +55,10 @@ export function suggestFocus(history: Score[], settings: Settings, now = Date.no
     nextPart,
     next,
     message: `Your ${PART_LABEL[best.part]} has been ${how} of your last ${WINDOW} conversations. Want to work on ${
-      nextPart === best.part ? PRIORITY_INFO[next].label : PART_LABEL[nextPart]
+      // Name the part when it's new to you; otherwise name the priority itself.
+      nextPart === best.part || settings.priorities.some((p) => PART_OF[p] === nextPart)
+        ? PRIORITY_INFO[next].label
+        : PART_LABEL[nextPart]
     } next?`,
   };
 }

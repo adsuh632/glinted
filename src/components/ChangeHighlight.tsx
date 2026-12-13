@@ -30,7 +30,7 @@ export function ChangeHighlight({
     >
       {children}
       <span
-        className="pointer-events-auto absolute -right-2 -top-3 z-30 flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-on-ink shadow-[var(--shadow-card)]"
+        className="pointer-events-auto absolute -right-2 -top-3 z-30 flex items-center rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-on-ink shadow-[var(--shadow-card)]"
         title={label}
       >
         {kind}
