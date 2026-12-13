@@ -58,7 +58,7 @@ export function buildChatContext() {
 export type ChatError = "not_configured" | "busy" | "offline" | "failed" | "refusal";
 
 export const CHAT_ERROR_COPY: Record<ChatError, string> = {
-  not_configured: "The AI isn't set up yet. Add ANTHROPIC_API_KEY to .env.local and restart the app.",
+  not_configured: "The AI isn't available on this site right now. Everything else still works.",
   busy: "The AI is busy right now. Try again in a moment.",
   offline: "You're offline. Reconnect and try again.",
   failed: "Something went wrong getting an answer. Try again.",

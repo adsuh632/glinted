@@ -571,3 +571,20 @@ its kind of data, borrowing from the moodboard's dashboard shots:
 - `inWords()` and `meets()` were added to `stats.ts`. The Home priority ring is unchanged.
 - Checked all six priority types in the browser by temporarily switching priorities, then restored
   the user's.
+
+## Step 19: Claude through Vercel AI Gateway
+
+The user has no Anthropic API credits (Claude Pro doesn't include them), so Claude calls can now go
+through Vercel AI Gateway.
+- `getClaude()` in `src/lib/server/anthropic.ts` replaces `getClient()`.
+  - With `ANTHROPIC_API_KEY` set, it calls the Anthropic API directly (`claude-opus-5-5`), as before.
+  - Otherwise it uses AI Gateway (`anthropic/claude-opus-5.5`, base URL
+    `https://ai-gateway.vercel.sh`), authenticated by `AI_GATEWAY_API_KEY` or, on Vercel, by the
+    project's OIDC token from `@vercel/oidc`. The token is fetched per request because Vercel rotates
+    it. Locally, the token comes from `.env.local` (written by `vercel link` or `vercel env pull`,
+    valid for 12h).
+- **Errors:** a gateway 402 (no credit or budget used up) is reported to the app as "not set up". The
+  chat's not-set-up message no longer tells site visitors to edit `.env.local`.
+- **Tested** with a direct gateway call: authentication worked and returned
+  `403 customer_verification_required`. Vercel needs a card on file before free gateway credit can
+  be used, and the user is adding it.

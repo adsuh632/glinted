@@ -1,6 +1,6 @@
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { PatternsModelSchema, PatternsRequestSchema, PatternsResponseSchema } from "@/lib/patterns-schema";
-import { describeError, getClient, MODEL } from "@/lib/server/anthropic";
+import { describeError, getClaude } from "@/lib/server/anthropic";
 import { PATTERNS_SYSTEM } from "@/lib/server/prompts";
 
 export const maxDuration = 60;
@@ -22,8 +22,8 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json({ error: "bad_request" }, { status: 400 });
   const summary = parsed.data;
 
-  const client = getClient();
-  if (!client) return Response.json({ error: "not_configured" }, { status: 503 });
+  const claude = await getClaude();
+  if (!claude) return Response.json({ error: "not_configured" }, { status: 503 });
 
   const messages: { role: "user" | "assistant"; content: string }[] = [
     { role: "user", content: `<summary>\n${JSON.stringify(summary, null, 2)}\n</summary>` },
@@ -31,8 +31,8 @@ export async function POST(request: Request) {
 
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await client.beta.messages.parse({
-        model: MODEL,
+      const res = await claude.client.beta.messages.parse({
+        model: claude.model,
         max_tokens: 8000,
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",

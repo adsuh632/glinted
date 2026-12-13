@@ -8,7 +8,7 @@ import {
   type ModelOutput,
 } from "@/lib/analysis";
 import type { ProgressEvent, Stage } from "@/lib/progress";
-import { describeError, getClient, MODEL } from "@/lib/server/anthropic";
+import { describeError, getClaude } from "@/lib/server/anthropic";
 import { corsHeaders, json, preflight } from "@/lib/server/cors";
 import { ANALYZE_SYSTEM, analyzeUserMessage } from "@/lib/server/prompts";
 
@@ -43,8 +43,8 @@ function tracker(onStage: OnStage) {
 }
 
 async function runAnalysis(input: AnalyzeRequest, onStage: OnStage): Promise<Outcome> {
-  const client = getClient();
-  if (!client) return { ok: false, error: "not_configured", status: 503 };
+  const claude = await getClaude();
+  if (!claude) return { ok: false, error: "not_configured", status: 503 };
 
   const messages: { role: "user" | "assistant"; content: string }[] = [
     { role: "user", content: analyzeUserMessage(input) },
@@ -55,8 +55,8 @@ async function runAnalysis(input: AnalyzeRequest, onStage: OnStage): Promise<Out
     onStage("reading");
     let output: ModelOutput | null = null;
     try {
-      const stream = client.beta.messages.stream({
-        model: MODEL,
+      const stream = claude.client.beta.messages.stream({
+        model: claude.model,
         max_tokens: 16000,
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
@@ -74,6 +74,7 @@ async function runAnalysis(input: AnalyzeRequest, onStage: OnStage): Promise<Out
       console.error(`[analyze] attempt ${attempt + 1} failed: ${kind}`); // never log the transcript
       if (kind === "auth") return { ok: false, error: "not_configured", status: 503 };
       if (kind === "rate_limit") return { ok: false, error: "busy", status: 503 };
+      if (kind === "no_credits") return { ok: false, error: "not_configured", status: 503 };
       continue;
     }
 
@@ -123,7 +124,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return json(request, { error: "bad_request" }, 400);
   const input = parsed.data;
 
-  if (!getClient()) return json(request, { error: "not_configured" }, 503);
+  if (!(await getClaude())) return json(request, { error: "not_configured" }, 503);
 
   if (!(request.headers.get("accept") ?? "").includes("application/x-ndjson")) {
     const out = await runAnalysis(input, () => {});

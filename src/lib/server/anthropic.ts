@@ -1,15 +1,41 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
+import { getVercelOidcToken } from "@vercel/oidc";
 
-export const MODEL = "claude-opus-5-5";
+/**
+ * Two ways to reach Claude, picked by what's configured:
+ * - ANTHROPIC_API_KEY: straight to the Anthropic API.
+ * - Otherwise Vercel AI Gateway, authenticated by AI_GATEWAY_API_KEY or, on Vercel, by the
+ *   project's own OIDC token (no key to manage). Locally, `vercel env pull` provides one.
+ * The two use different model IDs for the same model.
+ */
+const DIRECT_MODEL = "claude-opus-5-5";
+const GATEWAY_MODEL = "anthropic/claude-opus-5.5";
+const GATEWAY_URL = "https://ai-gateway.vercel.sh";
 
-let client: Anthropic | null = null;
+export interface Claude {
+  client: Anthropic;
+  model: string;
+}
 
-/** Null when ANTHROPIC_API_KEY isn't set, so routes can answer with a clear "not configured". */
-export function getClient(): Anthropic | null {
-  if (!process.env.ANTHROPIC_API_KEY) return null;
-  client ??= new Anthropic({ timeout: 90_000, maxRetries: 1 });
-  return client;
+let direct: Anthropic | null = null;
+
+/** Null when nothing is configured, so routes can answer with a clear "not configured". */
+export async function getClaude(): Promise<Claude | null> {
+  if (process.env.ANTHROPIC_API_KEY) {
+    direct ??= new Anthropic({ timeout: 90_000, maxRetries: 1 });
+    return { client: direct, model: DIRECT_MODEL };
+  }
+  let key = process.env.AI_GATEWAY_API_KEY;
+  if (!key && (process.env.VERCEL || process.env.VERCEL_OIDC_TOKEN)) {
+    // Fetched per request: Vercel rotates the token, and the SDK won't refresh it.
+    key = await getVercelOidcToken().catch(() => undefined);
+  }
+  if (!key) return null;
+  return {
+    client: new Anthropic({ apiKey: key, baseURL: GATEWAY_URL, timeout: 90_000, maxRetries: 1 }),
+    model: GATEWAY_MODEL,
+  };
 }
 
 export function describeError(err: unknown): string {
@@ -17,6 +43,7 @@ export function describeError(err: unknown): string {
   if (err instanceof Anthropic.RateLimitError) return "rate_limit";
   if (err instanceof Anthropic.BadRequestError) return "bad_request";
   if (err instanceof Anthropic.APIConnectionError) return "connection";
+  if (err instanceof Anthropic.APIError && err.status === 402) return "no_credits";
   if (err instanceof Anthropic.APIError) return `api_${err.status ?? "unknown"}`;
   return "unknown";
 }

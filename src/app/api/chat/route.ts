@@ -1,5 +1,5 @@
 import { ChatRequestSchema, STREAM_ERROR } from "@/lib/chat-schema";
-import { describeError, getClient, MODEL } from "@/lib/server/anthropic";
+import { describeError, getClaude } from "@/lib/server/anthropic";
 import { CHAT_SYSTEM, chatLibrary } from "@/lib/server/chat-prompt";
 
 export const maxDuration = 120;
@@ -23,8 +23,8 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json({ error: "bad_request" }, { status: 400 });
   const { messages, context } = parsed.data;
 
-  const client = getClient();
-  if (!client) return Response.json({ error: "not_configured" }, { status: 503 });
+  const claude = await getClaude();
+  if (!claude) return Response.json({ error: "not_configured" }, { status: 503 });
 
   // The library goes first, in its own cached block, so follow-up questions in the same
   // chat reuse it instead of paying for every transcript again.
@@ -40,8 +40,8 @@ export async function POST(request: Request) {
     ...rest.map((m) => ({ role: m.role, content: m.content })),
   ];
 
-  const stream = client.messages.stream({
-    model: MODEL,
+  const stream = claude.client.messages.stream({
+    model: claude.model,
     max_tokens: 8000,
     thinking: { type: "adaptive" },
     output_config: { effort: "medium" },
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
         const kind = describeError(err);
         console.error(`[chat] failed: ${kind}`); // never log the question or transcripts
         controller.enqueue(
-          encoder.encode(`${STREAM_ERROR}${kind === "auth" ? "not_configured" : kind === "rate_limit" ? "busy" : "failed"}`),
+          encoder.encode(`${STREAM_ERROR}${kind === "auth" || kind === "no_credits" ? "not_configured" : kind === "rate_limit" ? "busy" : "failed"}`),
         );
       } finally {
         controller.close();
