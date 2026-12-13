@@ -25,6 +25,10 @@ export const ChartIcon = (p: P) => (
 export const ProfileIcon = (p: P) => (
   <svg {...base} {...p}><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5" /></svg>
 );
+/** A voice waveform, for the speaking profile. */
+export const VoiceIcon = (p: P) => (
+  <svg {...base} {...p}><path d="M4 10.5v3M8 7.5v9M12 4.5v15M16 8v8M20 10.5v3" /></svg>
+);
 export const SettingsIcon = (p: P) => (
   <svg {...base} {...p}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
 );

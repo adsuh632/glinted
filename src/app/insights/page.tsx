@@ -135,7 +135,7 @@ export default function InsightsPage() {
   const prevName = chartDays === 7 ? "Last week" : "The 30 days before";
   const rows = (cur.length ? cur : conversations).slice(0, 8);
   // AI suggestions (from vague words only) when available; otherwise the local list.
-  const newWords = ai?.newWords ?? wordsToTry(cur.length ? cur : conversations).map((w) => ({ ...w, meaning: "" }));
+  const newWords = ai?.newWords ?? wordsToTry(cur.length ? cur : conversations).map((w) => ({ ...w, meaning: w.meaning ?? "" }));
 
   return (
     <PageBody>

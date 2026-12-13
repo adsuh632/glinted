@@ -5,22 +5,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { saveSettings, useSettings } from "@/lib/storage";
 import { resolveTheme } from "@/lib/theme";
-import {
-  ChartIcon,
-  ChatIcon,
-  HomeIcon,
-  LockIcon,
-  MoonIcon,
-  ProfileIcon,
-  SettingsIcon,
-  SunIcon,
-} from "./icons";
+import { ChartIcon, ChatIcon, HomeIcon, LockIcon, MoonIcon, ProfileIcon, SettingsIcon, SunIcon, VoiceIcon } from "./icons";
 
 export const NAV = [
   { href: "/", label: "Home", Icon: HomeIcon },
   { href: "/conversations", label: "Conversations", Icon: ChatIcon },
   { href: "/insights", label: "Insights", Icon: ChartIcon },
-  { href: "/profile", label: "Speaking profile", Icon: ProfileIcon },
+  { href: "/profile", label: "Speaking profile", Icon: VoiceIcon },
   { href: "/settings", label: "Settings", Icon: SettingsIcon },
 ];
 

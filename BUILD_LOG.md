@@ -671,3 +671,20 @@ stay (unused), and everything after Step 18 (AI Gateway, the animated orb) is ke
   - the wandering highlight is fainter and slower (8s)
   - the pulse is softer (4s, smaller ring)
   - the drift is back to 9s
+
+## Step 26: Voice icon, your vocabulary list, combined focus card (local, awaiting approval)
+
+- **Speaking profile icon:** a voice waveform (`VoiceIcon`) instead of the person outline.
+- **Vocabulary list:** `src/data/vocabulary.ts` holds `VOCABULARY_TEXT`, one word per line as
+  `word | vague word it replaces | meaning`.
+  - It's seeded with about 30 precise words (apprehensive, disconcerting, pivotal…).
+  - The list is added to both AI system prompts (analysis and patterns). The prompts now ask for
+    more precise, more advanced words that still sound natural out loud, preferring the list.
+  - On the device, `wordsToTry` puts list words that replace a vague word you actually used first,
+    then the AI's suggestions. Word of the day draws from the list.
+- **Home layout:**
+  - "Give the setup first" (ring) and "This week's focus" are one card: the focus title and tip
+    above, and this week's progress (smaller ring and text) below a divider.
+  - Row 2 now stretches, so Word of the day matches Recent conversations' height (checked at
+    1440px: both 403–703).
+- Shown to the user before deploying.

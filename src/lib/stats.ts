@@ -1,4 +1,5 @@
 import { countCrutches } from "./metrics";
+import { VOCABULARY } from "@/data/vocabulary";
 import { PRIORITY_INFO } from "./priorities";
 import type { Conversation, Priority } from "./types";
 
@@ -164,47 +165,32 @@ export function crutchesPerDay(list: Conversation[], crutchWords: string[], days
 }
 
 /** Five words to try, from vague words actually used (most recent first). */
+/**
+ * Words to try, most useful first: entries from your vocabulary list that replace a vague word you
+ * actually used, then the AI's suggestions from your conversations, then the rest of the list.
+ */
 export function wordsToTry(list: Conversation[], n = 5) {
-  const out: { word: string; insteadOf: string }[] = [];
+  const out: { word: string; insteadOf: string; meaning: string | null }[] = [];
   const seen = new Set<string>();
-  for (const c of list) {
-    for (const v of c.vagueWords) {
-      for (const s of v.suggestions) {
-        const k = s.toLowerCase();
-        if (seen.has(k)) continue;
-        seen.add(k);
-        out.push({ word: s, insteadOf: v.word });
-        break; // one per vague word first, for variety
-      }
-    }
-  }
-  // Second pass fills up with remaining suggestions.
-  for (const c of list) for (const v of c.vagueWords) for (const s of v.suggestions) {
-    if (out.length >= n) break;
-    if (!seen.has(s.toLowerCase())) {
-      seen.add(s.toLowerCase());
-      out.push({ word: s, insteadOf: v.word });
-    }
-  }
-  return out.slice(0, n);
+  const add = (word: string, insteadOf: string, meaning: string | null) => {
+    const k = word.toLowerCase();
+    if (seen.has(k) || out.length >= n) return;
+    seen.add(k);
+    out.push({ word, insteadOf, meaning });
+  };
+  const used = new Set(list.flatMap((c) => c.vagueWords.map((v) => v.word.toLowerCase())));
+  for (const v of VOCABULARY) if (used.has(v.insteadOf.toLowerCase())) add(v.word, v.insteadOf, v.meaning);
+  for (const c of list) for (const v of c.vagueWords) if (v.suggestions[0]) add(v.suggestions[0], v.word, null);
+  for (const c of list) for (const v of c.vagueWords) for (const sg of v.suggestions) add(sg, v.word, null);
+  return out;
 }
 
-// A small fallback list so "word of the day" works before any vague words are recorded.
-const STARTER_WORDS = [
-  { word: "overwhelmed", insteadOf: "it was a lot", meaning: "too much at once" },
-  { word: "relieved", insteadOf: "it was fine", meaning: "the worry lifted" },
-  { word: "frustrated", insteadOf: "annoying", meaning: "blocked from what you wanted" },
-  { word: "sheepish", insteadOf: "awkward", meaning: "a little embarrassed" },
-  { word: "rattled", insteadOf: "crazy", meaning: "shaken up" },
-  { word: "thrilled", insteadOf: "so good", meaning: "very happy" },
-  { word: "hectic", insteadOf: "crazy busy", meaning: "fast and chaotic" },
-];
-
+/** One word a day, from your list (and what you've said), the same all day. */
 export function wordOfTheDay(list: Conversation[], now = Date.now()) {
-  const pool = wordsToTry(list, 7);
   const dayIndex = Math.floor(startOfDay(now) / DAY);
-  if (pool.length) return { ...pool[dayIndex % pool.length], meaning: null as string | null };
-  return STARTER_WORDS[dayIndex % STARTER_WORDS.length];
+  const yours = wordsToTry(list, 7).filter((w) => VOCABULARY.some((v) => v.word === w.word));
+  const pool = yours.length >= 3 ? yours : VOCABULARY;
+  return pool[dayIndex % pool.length];
 }
 
 export function focusFor(top: Priority | undefined) {

@@ -182,33 +182,35 @@ export default function HomePage() {
         </Card>
 
         {top && topStat && (
-          <Card className="relative flex flex-col overflow-hidden p-5">
-            <p className="flex items-center gap-2 text-[13px] font-medium">
-              <span aria-hidden className="size-2.5 rounded-full bg-accent" />
-              {PRIORITY_INFO[top].label}
-            </p>
-            <div className="mt-3 flex flex-1 items-center gap-5">
+          <Card
+            className="relative flex flex-col overflow-hidden p-5"
+            style={{ background: "linear-gradient(160deg, var(--color-white) 55%, color-mix(in oklab, var(--color-iris-1) 28%, var(--color-white)))" }}
+          >
+            <Label className="flex items-center gap-1.5">
+              {ai && <AiGlyph kind="flower" size={16} />}
+              This week&apos;s focus
+            </Label>
+            <p className="mt-1.5 text-[20px] font-semibold leading-snug">{ai?.weeklyFocus.title ?? PRIORITY_INFO[top].label}</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{ai?.weeklyFocus.tip ?? PRIORITY_INFO[top].tip}</p>
+            <div className="mt-auto flex items-center gap-4 border-t border-border pt-4">
               {topStat.hits != null ? (
-                <Ring value={topStat.value} from="var(--color-iris-1)" to="var(--color-accent)">
-                  <span>
-                    <span className="block text-[26px] font-semibold leading-none tabular-nums">
-                      {topStat.value == null ? "—" : `${Math.round(topStat.value * 100)}%`}
-                    </span>
-                    <span className="mt-1 block text-[11.5px] text-muted">this week</span>
+                <Ring value={topStat.value} size={76} stroke={8} from="var(--color-iris-1)" to="var(--color-accent)">
+                  <span className="text-[17px] font-semibold tabular-nums">
+                    {topStat.value == null ? "—" : `${Math.round(topStat.value * 100)}%`}
                   </span>
                 </Ring>
               ) : (
-                <p className="text-[40px] font-semibold leading-none tabular-nums"><CountUp value={topStat.display} /></p>
+                <p className="text-[30px] font-semibold leading-none tabular-nums"><CountUp value={topStat.display} /></p>
               )}
               <div className="min-w-0">
-                <p className="text-[14px] leading-snug">
+                <p className="text-[13.5px] leading-snug">
                   {topStat.hits != null ? (
-                    <><span className="font-semibold">{topStat.display}</span> stories {topStat.label}</>
+                    <><span className="font-semibold">{topStat.display}</span> stories {topStat.label} this week</>
                   ) : (
                     topStat.label
                   )}
                 </p>
-                <p className={`mt-1.5 text-[13px] ${topChange?.tone === "good" ? "font-medium text-accent" : "text-muted"}`}>
+                <p className={`mt-1 text-[12.5px] ${topChange?.tone === "good" ? "font-medium text-accent" : "text-muted"}`}>
                   {topChange?.text ?? "Nothing to compare from last week"}
                 </p>
               </div>
@@ -217,7 +219,7 @@ export default function HomePage() {
         )}
       </div>
 
-      <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
             <h2 className="text-[16px] font-semibold">Recent conversations</h2>
@@ -255,27 +257,9 @@ export default function HomePage() {
           </ul>
         </Card>
 
-        <div className="flex flex-col gap-4">
-          {top && (
-            <Card
-              className="relative overflow-hidden p-5"
-              style={{ background: "linear-gradient(150deg, color-mix(in oklab, var(--color-white) 85%, transparent) 45%, color-mix(in oklab, var(--color-iris-1) 30%, transparent))" }}
-            >
-              <Label className="flex items-center gap-1.5">
-                {ai && <AiGlyph kind="flower" size={16} />}
-                This week&apos;s focus
-              </Label>
-              <p className="mt-1.5 text-[20px] font-semibold leading-snug">
-                {ai?.weeklyFocus.title ?? PRIORITY_INFO[top].label}
-              </p>
-              <p className="mt-2 text-[14px] leading-relaxed text-muted">
-                {ai?.weeklyFocus.tip ?? PRIORITY_INFO[top].tip}
-              </p>
-            </Card>
-          )}
           <section
             aria-labelledby="wotd"
-            className="relative overflow-hidden rounded-card p-6 shadow-[var(--shadow-card)]"
+            className="relative flex flex-col justify-center overflow-hidden rounded-card p-6 shadow-[var(--shadow-card)]"
             style={{
               background:
                 "radial-gradient(circle at 85% 15%, color-mix(in oklab, var(--color-iris-3) 80%, transparent), transparent 55%), linear-gradient(140deg, var(--color-iris-1), var(--color-iris-2) 60%, var(--color-iris-4))",
@@ -285,12 +269,11 @@ export default function HomePage() {
               Word of the day
             </p>
             <p className="mt-2 font-display text-[34px] leading-[1.05] text-[#141a0c]">{word.word}</p>
-            <p className="mt-3 inline-flex rounded-full bg-white/60 px-3 py-1 text-[13px] text-[#2a3316]">
+            <p className="mt-3 inline-flex self-start rounded-full bg-white/60 px-3 py-1 text-[13px] text-[#2a3316]">
               Try it instead of “{word.insteadOf}”
             </p>
             {word.meaning && <p className="mt-2 text-[13.5px] leading-relaxed text-[#2a3316]/80">Use it when you mean {word.meaning}.</p>}
           </section>
-        </div>
       </div>
     </PageBody>
   );
