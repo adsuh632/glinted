@@ -688,3 +688,12 @@ stay (unused), and everything after Step 18 (AI Gateway, the animated orb) is ke
   - Row 2 now stretches, so Word of the day matches Recent conversations' height (checked at
     1440px: both 403–703).
 - Shown to the user before deploying.
+
+## Step 27: Signal tags above the words; Insights link removed
+
+- **Recap transcript:** each moment's signal tag (Check-in, Vague feeling…) now floats just above
+  the start of its underlined words, instead of sitting inline before them.
+  - Line height is up from 1.9 to 2.45 to make room, with more space under each section title.
+  - The hover tooltip moved up so it clears the tag.
+  - The welcome demo uses the same transcript, so it changed too.
+- **Insights:** removed the "See your speaking profile →" link under "Pattern this week".

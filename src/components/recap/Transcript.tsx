@@ -82,7 +82,7 @@ export function Transcript({
                 active ? "bg-accent-tint" : ""
               } ${isPlaying && !active ? PLAYING : ""}`}
             >
-              <SignalTag signal={f.signal} className="relative -top-[2px] mr-1 align-middle" />
+              <SignalTag signal={f.signal} className="pointer-events-none absolute bottom-full left-0 translate-y-[7px] select-none" />
               <span
                 className={`underline decoration-2 underline-offset-[5px] transition-colors duration-150 group-hover:decoration-accent ${
                   active ? "decoration-accent" : "decoration-accent/50"
@@ -93,7 +93,7 @@ export function Transcript({
               <span
                 role="tooltip"
                 id={tip}
-                className="pointer-events-none invisible absolute bottom-full left-0 z-20 mb-2 w-max max-w-[min(300px,80vw)] translate-y-1 rounded-[10px] bg-ink px-3 py-2 text-[13px] font-normal leading-snug text-on-ink opacity-0 shadow-[0_8px_24px_-8px_rgb(24_24_27/0.4)] transition-[opacity,transform] duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:visible group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+                className="pointer-events-none invisible absolute bottom-full left-0 z-20 mb-6 w-max max-w-[min(300px,80vw)] translate-y-1 rounded-[10px] bg-ink px-3 py-2 text-[13px] font-normal leading-snug text-on-ink opacity-0 shadow-[0_8px_24px_-8px_rgb(24_24_27/0.4)] transition-[opacity,transform] duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:visible group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
               >
                 {f.why}
               </span>
@@ -107,7 +107,7 @@ export function Transcript({
             <h2 id={`sec-${si}`} className="text-[13px] font-medium text-muted">
               {s.label}
             </h2>
-            <p className="mt-2 text-[17px] leading-[1.9] text-ink transition-colors duration-200">{parts}</p>
+            <p className="mt-5 text-[17px] leading-[2.45] text-ink transition-colors duration-200">{parts}</p>
           </section>
         );
       })}

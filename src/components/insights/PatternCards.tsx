@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { PRIORITY_INFO } from "@/lib/priorities";
 import { MIN_CONVERSATIONS } from "@/lib/patterns";
 import { usePatterns } from "@/lib/use-patterns";
@@ -85,11 +84,6 @@ export function PatternCards({ compact = false }: { compact?: boolean }) {
             <p className="mt-1 text-[13px] text-muted">{p.evidence}</p>
           </div>
         ))}
-      {compact && (
-        <Link href="/profile" className="-mt-1 self-end text-[13px] text-muted hover:text-ink">
-          See your speaking profile →
-        </Link>
-      )}
     </div>
   );
 }
