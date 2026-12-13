@@ -603,3 +603,10 @@ through Vercel AI Gateway.
   Claude isn't configured (never the token).
 - **Live check:** the deployed function gets its OIDC token and reaches the gateway, which answers
   `customer_verification_required` until a card is added in Vercel.
+
+## Step 21: Insights design rolled back
+
+At the user's request, the Insights page goes back to its design before Step 18: the priority
+numbers and the this-week-vs-last-week line chart. `insights/page.tsx` and `stats.ts` are restored
+from before 5ec7784, and `insights/viz.tsx` is removed. The `--color-good` and `--color-bad` tokens
+stay (unused), and everything after Step 18 (AI Gateway, the animated orb) is kept.
