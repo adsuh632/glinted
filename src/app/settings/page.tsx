@@ -345,7 +345,7 @@ export default function SettingsPage() {
 
         <Section
           title="Sample conversations"
-          description="Twelve made-up conversations from the last three weeks (stories, pitches and research meetings), already analyzed, so you can see recaps, your Glint score and Insights before you record your own. They're marked “Sample” and count in your stats while they're here. They're removed automatically once you've recorded 3 real conversations, and removing them never touches anything you recorded."
+          description="Ten made-up conversations from the last three weeks (stories, pitches and research meetings), already analyzed, so you can see recaps, your Glint score and Insights before you record your own. They're marked “Sample” and count in your stats while they're here. They're removed automatically once you've recorded 3 real conversations, and removing them never touches anything you recorded."
         >
           {hasSamples ? (
             <Button variant="secondary" onClick={() => announce(removeSamples(), "Samples removed")}>

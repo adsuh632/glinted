@@ -3,12 +3,12 @@ import type { Approach, Conversation, Flag, Priority, Section, Signal } from "./
 import { DEFAULT_CRUTCH_WORDS } from "./types";
 
 /**
- * Twelve sample conversations over the last three weeks (stories to friends, pitches, research
+ * Ten sample conversations over the last three weeks (stories to friends, pitches, research
  * meetings), so the demo can show a score trend, a personal best, a dip and a focus suggestion
  * without recording. Flags cover every priority; the UI only shows the ones matching your picks.
  * Bump SAMPLE_VERSION when they change, so older copies on a device get swapped out.
  */
-export const SAMPLE_VERSION = 2;
+export const SAMPLE_VERSION = 3;
 
 type FlagInput = {
   section: number;
@@ -439,7 +439,7 @@ export function buildSamples(): Conversation[] {
     make(
       "sample-pitch1",
       "Pitching the study-group app",
-      10 * 24 + 2,
+      13 * 24 + 2,
       31,
       [
         { label: "The pitch", text: "Um, yeah, so basically our app helps students find study groups for the same class." },
@@ -481,23 +481,6 @@ export function buildSamples(): Conversation[] {
       "Strong numbers, soft delivery.",
     ),
     make(
-      "sample-lab2",
-      "Lab meeting: survey results",
-      8 * 24 + 5,
-      35,
-      [
-        { label: "The point", text: "Short version: students skip the dining app because the menu loads too slowly." },
-        {
-          label: "What we found",
-          text: "We timed it on twelve phones. The menu took eight seconds on average, and most people gave up after five. I was surprised, because we'd assumed the layout was the problem, but basically it was speed all along.",
-        },
-        { label: "Next step", text: "So I'd like us to fix the loading before we touch the design." },
-      ],
-      [],
-      [],
-      "You lead with the point now.",
-    ),
-    make(
       "sample-sam",
       "Catching up with Sam",
       6 * 24 + 3,
@@ -513,26 +496,6 @@ export function buildSamples(): Conversation[] {
       [],
       [],
       "Setup, story, feeling, in that order.",
-    ),
-    make(
-      "sample-pitch2",
-      "Two-minute pitch practice",
-      4 * 24 + 5,
-      32,
-      [
-        { label: "The pitch", text: "StudyCircle matches you with a study group for your exact class in under a minute." },
-        {
-          label: "Why it works",
-          text: "Group chats are noisy, so questions get buried. In our pilot, thirty-one of forty students joined a group in their first week, and their quiz scores rose by about ten percent.",
-        },
-        {
-          label: "The ask",
-          text: "We'd love your help launching it campus-wide this fall. It's a small change with a substantial payoff, and I'm confident it'll stick.",
-        },
-      ],
-      [],
-      [],
-      "Point first, proof second, ask last.",
     ),
     make(
       "sample-advisor",

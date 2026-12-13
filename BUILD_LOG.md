@@ -887,3 +887,14 @@ These changes come from comparing the live site with the PRD.
 **Not verified end to end:** `language=multi` together with speaker labels, voice matching on a
 real two-person recording, and `/api/admire`. All three need `DEEPGRAM_API_KEY` and a working AI
 key in the environment.
+
+## Step 34: Fewer, less repetitive samples
+
+- Removed two samples that repeated a scenario: "Two-minute pitch practice" (a third take on the
+  same study-app pitch) and "Lab meeting: survey results" (a second lab meeting on the same
+  project). There are now 10 samples.
+- Moved "Pitching the study-group app" a few days earlier, so the last five samples still trigger
+  the focus suggestion.
+- Re-scored with several priority mixes. Each one still shows personal bests, the below-average
+  "Research update for my advisor" recap with reasons and a tip, and a focus card.
+- `SAMPLE_VERSION` is 3, so devices with the older 12 swap them automatically.
