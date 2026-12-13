@@ -7,7 +7,7 @@ import type { AnalysisError } from "./types";
 
 /**
  * Recordings made with the Chrome extension on other sites. The extension's content
- * script drops them in localStorage under this key when glinted is open, then fires a
+ * script drops them in localStorage under this key when Glinted is open, then fires a
  * "glinted-inbox" event. Here they're turned into saved conversations.
  */
 const INBOX = "glinted.inbox.v1";

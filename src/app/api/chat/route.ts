@@ -6,7 +6,7 @@ export const maxDuration = 120;
 
 /**
  * POST /api/chat
- * Answers questions about glinted and about the user's own conversations. The browser
+ * Answers questions about Glinted and about the user's own conversations. The browser
  * sends the conversations it has saved with each question (there is no database), and
  * the answer streams back as plain text. Nothing is logged or stored here.
  */

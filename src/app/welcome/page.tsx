@@ -24,11 +24,11 @@ const STEPS = [
   {
     icon: <SparkIcon width={18} height={18} />,
     title: "Find a better way to say it",
-    body: "Three rewrites for each moment, in your own voice. Pick the one that sounds like you and glinted learns your style.",
+    body: "Three rewrites for each moment, in your own voice. Pick the one that sounds like you and Glinted learns your style.",
   },
 ];
 
-/** The front door: what glinted is, a demo you can click, and a way in. No account needed. */
+/** The front door: what Glinted is, a demo you can click, and a way in. No account needed. */
 export default function WelcomePage() {
   const settings = useSettings();
   const returning = !!settings?.onboarded;

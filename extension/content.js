@@ -1,7 +1,7 @@
 /**
  * Runs on every website.
- * - On glinted itself: hands finished recordings over to the app, and picks up your
- *   priorities and glinted's address. No pill here; glinted has its own.
+ * - On Glinted itself: hands finished recordings over to the app, and picks up your
+ *   priorities and Glinted's address. No pill here; Glinted has its own.
  * - Everywhere else: a small pill at the bottom of the page, like Wispr Flow's.
  *   Hover to expand, click (or Alt+Shift+G) to record, click again to stop.
  */
@@ -23,7 +23,7 @@
 
   const isGlinted = !!document.querySelector('meta[name="glinted-app"]');
 
-  // ---------------------------------------------------------------- glinted handoff
+  // ---------------------------------------------------------------- Glinted handoff
   if (isGlinted) {
     const syncSettings = () => {
       try {
@@ -121,7 +121,7 @@
   .check { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #6f7cff, #ff8ec4); flex: none; }
   .msg { white-space: normal; line-height: 1.35; font-size: 13px; max-width: 320px; padding: 8px 0; }
 </style>
-<div class="pill idle" part="pill" role="button" tabindex="0" aria-label="glinted: start recording"></div>
+<div class="pill idle" part="pill" role="button" tabindex="0" aria-label="Glinted: start recording"></div>
 <p role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>`;
   const pill = root.querySelector(".pill");
   const live = root.querySelector("[role=status]");
@@ -138,7 +138,7 @@
   const ERRORS = {
     mic: "Allow the microphone in the tab that just opened, then try again.",
     "no-mic": "No microphone found. Plug one in and try again.",
-    deepgram: "Recording here needs transcription: add DEEPGRAM_API_KEY to glinted's .env.local.",
+    deepgram: "Recording here needs transcription: add DEEPGRAM_API_KEY to Glinted's .env.local.",
     unreachable: "Can't reach glinted. Open it once (or set its address in the extension) and try again.",
     transcribe: "Transcription didn't come back. Try again in a moment.",
     failed: "Something went wrong. Try again.",
@@ -168,7 +168,7 @@
     if (k === "idle") {
       pill.classList.add("idle");
       if (hovering) pill.classList.add("open");
-      pill.setAttribute("aria-label", "glinted: start recording (Alt+Shift+G)");
+      pill.setAttribute("aria-label", "Glinted: start recording (Alt+Shift+G)");
       pill.innerHTML = `<span class="orb"></span><span>Record</span><kbd>⌥⇧G</kbd><span class="grow"></span>
         <button class="btn" data-act="hide" aria-label="Hide on this site" title="Hide on this site">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
@@ -213,8 +213,8 @@
         : `${state.moments} moment${state.moments === 1 ? "" : "s"}`;
       pill.innerHTML = `<span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
         <span class="grow">Saved · ${what}</span>
-        <a class="open-link" href="#" data-act="open">Open in glinted</a>`;
-      live.textContent = "Saved to glinted";
+        <a class="open-link" href="#" data-act="open">Open in Glinted</a>`;
+      live.textContent = "Saved to Glinted";
       if (!hovering) autoHide = setTimeout(() => send({ type: "dismiss" }), 7000);
     } else if (k === "empty") {
       pill.style.width = "200px";

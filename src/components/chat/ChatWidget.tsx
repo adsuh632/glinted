@@ -227,7 +227,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
                 submit();
               }
             }}
-            placeholder={count ? `Ask about your ${count} conversation${count === 1 ? "" : "s"}…` : "Ask how glinted works…"}
+            placeholder={count ? `Ask about your ${count} conversation${count === 1 ? "" : "s"}…` : "Ask how Glinted works…"}
             className="block max-h-[120px] min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[14px] leading-relaxed outline-none focus-visible:outline-none placeholder:text-muted"
           />
           {busy ? (

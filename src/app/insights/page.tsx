@@ -155,7 +155,6 @@ export default function InsightsPage() {
           const change = describeChange(st, priorityStat(p, prev, crutchWords), pl);
           return (
             <div key={`${p}-${range}`} className="relative overflow-hidden p-5 md:p-6">
-              <Shape priority={p} size={132} className="pointer-events-none absolute -right-8 -top-8 rotate-12 opacity-[0.14]" />
               <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
                 <Shape priority={p} size={14} />
                 {PRIORITY_INFO[p].label}

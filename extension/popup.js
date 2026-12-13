@@ -40,7 +40,7 @@ $("shortcuts").addEventListener("click", (e) => {
 const n = config.pending.length;
 if (n) {
   $("pending-card").hidden = false;
-  $("pending").textContent = `${n} recording${n === 1 ? "" : "s"} waiting. Open glinted to add ${n === 1 ? "it" : "them"}.`;
+  $("pending").textContent = `${n} recording${n === 1 ? "" : "s"} waiting. Open Glinted to add ${n === 1 ? "it" : "them"}.`;
 }
 $("open").addEventListener("click", () => chrome.runtime.sendMessage({ type: "openGlinted", path: "/" }));
 

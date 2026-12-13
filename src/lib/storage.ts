@@ -145,7 +145,7 @@ export function savePatternsCache(c: PatternsCache) {
   return write(KEYS.patterns, c);
 }
 
-// ---- Ask glinted: the current chat ----
+// ---- Ask Glinted: the current chat ----
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 /**
  * A deliberately small markdown renderer for chat answers: paragraphs, bullet and
- * numbered lists, quotes, **bold**, *italic* and links. Only links inside glinted
+ * numbered lists, quotes, **bold**, *italic* and links. Only links inside Glinted
  * (starting with "/") become links; anything else stays plain text.
  */
 function inline(text: string, key: string): ReactNode[] {

@@ -16,7 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} antialiased`} suppressHydrationWarning>
       <head>
-        {/* The extension looks for this to know it's on a glinted page. */}
+        {/* The extension looks for this to know it's on a Glinted page. */}
         <meta name="glinted-app" content="1" />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>

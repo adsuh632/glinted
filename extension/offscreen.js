@@ -1,7 +1,7 @@
 /**
  * The microphone, off screen. Records audio in segments (each upload stays under the
  * 4.5 MB request limit), reports a live level for the waveform, then sends the audio to
- * glinted's /api/transcribe (Deepgram) and the words to /api/analyze, passing each
+ * Glinted's /api/transcribe (Deepgram) and the words to /api/analyze, passing each
  * progress step back to the background worker.
  */
 const SEGMENT_MS = 8 * 60_000;

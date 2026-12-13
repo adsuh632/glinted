@@ -610,3 +610,20 @@ At the user's request, the Insights page goes back to its design before Step 18:
 numbers and the this-week-vs-last-week line chart. `insights/page.tsx` and `stats.ts` are restored
 from before 5ec7784, and `insights/viz.tsx` is removed. The `--color-good` and `--color-bad` tokens
 stay (unused), and everything after Step 18 (AI Gateway, the animated orb) is kept.
+
+## Step 22: "Glinted", word bubbles, fewer shapes, list menu fix
+
+- **Name:** "Glinted" with a capital G everywhere it's shown (`APP_NAME`, page text, chat prompt,
+  extension name and labels). Storage keys (`glinted.*`, `glinted-*`) are unchanged so nobody loses
+  data.
+- **Home, "Words you said most":** the numbered rows with "11×" and "↑ 83%" are replaced by word
+  bubbles.
+  - Size shows how often you said a word; crutch words are blush, others sky.
+  - One plain sentence about the top word follows ("came up most this week, more than last week").
+  - Exact counts are in the hover title and screen-reader text.
+- **Shapes removed:** the big faded shapes inside the priority card and "This week's focus" on Home,
+  and in the three priority columns on Insights. The small label icons stay.
+- **Conversation list:** each row's `…` menu sits in the top-right and opens to the left, inside the
+  list (`openTo="left"`), so Delete no longer spills over the next section. Also fixed:
+  `ConversationMenu` always added `relative`, which beat the list's `absolute` and put the button in
+  the flow.

@@ -94,6 +94,19 @@ export default function HomePage() {
   const wordsSource = thisWeek.length ? thisWeek : conversations;
   const most = topWords(wordsSource, thisWeek.length ? lastWeek : [], crutchWords, 6);
   const maxCount = Math.max(1, ...most.map((w) => w.count));
+  // One plain sentence about the top word instead of counts and percentages.
+  const lead = most[0];
+  const wordsSentence = !lead
+    ? ""
+    : !thisWeek.length
+      ? `“${lead.word}” comes up most in what you've recorded.`
+      : !lead.prev
+        ? `“${lead.word}” came up most this week. You didn't use it last week.`
+        : lead.count > lead.prev
+          ? `“${lead.word}” came up most this week, more than last week.`
+          : lead.count < lead.prev
+            ? `“${lead.word}” came up most this week, but less than last week.`
+            : `“${lead.word}” came up most this week, about the same as last week.`;
   const firstName = settings.name.trim().split(/\s+/)[0];
 
   return (
@@ -125,49 +138,52 @@ export default function HomePage() {
           {most.length === 0 ? (
             <p className="mt-4 text-[14px] text-muted">Record a little more and your most-used words show up here.</p>
           ) : (
-            <ul className="mt-4 flex flex-col gap-2.5">
-              {most.map((w, i) => {
-                const delta = thisWeek.length && w.prev ? Math.round(((w.count - w.prev) / w.prev) * 100) : null;
-                return (
-                  <li key={w.word} className="grid grid-cols-[22px_1fr_auto] items-center gap-3 sm:grid-cols-[22px_minmax(90px,150px)_1fr_auto]">
-                    <span className="text-[12px] tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className="truncate text-[15px] font-medium">“{w.word}”</span>
-                      {w.crutch && (
-                        <span className="hidden rounded-full bg-black/[0.05] px-1.5 py-px text-[10.5px] font-medium uppercase tracking-wide text-muted sm:inline">crutch</span>
-                      )}
-                    </span>
-                    <span className="hidden h-2.5 overflow-hidden rounded-full bg-black/[0.05] sm:block" aria-hidden>
-                      <span
-                        className="bar-grow-x block h-full rounded-full"
-                        style={{
-                          width: `${(w.count / maxCount) * 100}%`,
-                          background: w.crutch
-                            ? "linear-gradient(90deg, var(--color-iris-1), var(--color-iris-3))"
-                            : "linear-gradient(90deg, var(--color-iris-4), var(--color-iris-2))",
-                          animationDelay: `${i * 60}ms`,
-                        }}
-                      />
-                    </span>
-                    <span className="flex min-w-[92px] items-baseline justify-end gap-2 text-right">
-                      <span className="text-[15px] font-semibold tabular-nums">{w.count}×</span>
-                      {delta != null && delta !== 0 && (
-                        <span className={`text-[12px] tabular-nums ${w.crutch ? (delta < 0 ? "text-accent" : "text-muted") : "text-muted"}`}>
-                          {delta > 0 ? "↑" : "↓"} {Math.abs(delta)}%
-                        </span>
-                      )}
-                      {thisWeek.length > 0 && !w.prev && <span className="text-[12px] text-muted">new</span>}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              <ul className="mt-5 flex flex-wrap items-center gap-2.5" aria-label="Your most-used words, biggest first">
+                {most.map((w, i) => {
+                  const t = w.count / maxCount; // 0..1
+                  const size = 14 + Math.round(t * 14); // 14px to 28px
+                  const before = !thisWeek.length ? "" : w.prev ? `, ${w.prev} last week` : ", new this week";
+                  return (
+                    <li
+                      key={w.word}
+                      title={`Said ${w.count} time${w.count === 1 ? "" : "s"}${before}`}
+                      className="fade-in rounded-full font-medium leading-none"
+                      style={{
+                        fontSize: size,
+                        padding: `${0.45 * size}px ${0.85 * size}px`,
+                        background: w.crutch
+                          ? `color-mix(in oklab, var(--color-iris-3) ${35 + t * 45}%, transparent)`
+                          : `color-mix(in oklab, var(--color-iris-4) ${30 + t * 40}%, transparent)`,
+                        animationDelay: `${i * 60}ms`,
+                      }}
+                    >
+                      “{w.word}”
+                      <span className="sr-only">
+                        : said {w.count} time{w.count === 1 ? "" : "s"}
+                        {before}
+                        {w.crutch ? ", a crutch word" : ""}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-5 text-[13.5px] text-muted">{wordsSentence}</p>
+              <p className="mt-2 flex items-center gap-4 text-[12px] text-muted">
+                <span className="flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-full" style={{ background: "var(--color-iris-3)" }} /> Crutch words
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="size-2.5 rounded-full" style={{ background: "var(--color-iris-4)" }} /> Other words
+                </span>
+                <span>Bigger means more often</span>
+              </p>
+            </>
           )}
         </Card>
 
         {top && topStat && (
           <Card className="relative flex flex-col overflow-hidden p-5">
-            <Shape priority={top} size={110} className="pointer-events-none absolute -right-8 -top-8 rotate-12 opacity-[0.18]" />
             <p className="flex items-center gap-2 text-[13px] font-medium">
               <Shape priority={top} size={16} />
               {PRIORITY_INFO[top].label}
@@ -246,7 +262,6 @@ export default function HomePage() {
               className="relative overflow-hidden p-5"
               style={{ background: `linear-gradient(150deg, color-mix(in oklab, var(--color-white) 85%, transparent) 45%, ${tintBg(top, 24)})` }}
             >
-              <Shape priority={top} size={96} className="pointer-events-none absolute -right-5 -top-5 rotate-12 opacity-70" />
               <Label className="flex items-center gap-1.5">
                 {ai && <AiGlyph kind="flower" size={16} />}
                 This week&apos;s focus

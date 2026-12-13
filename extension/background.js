@@ -131,7 +131,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       closeOffscreen();
       break;
     case "done": {
-      // Queue it for glinted; the content script hands it over next time glinted is open.
+      // Queue it for Glinted; the content script hands it over next time Glinted is open.
       getConfig().then(async (c) => {
         const pending = [...c.pending, msg.item].slice(-50);
         await chrome.storage.local.set({ pending });

@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * The glinted Chrome extension calls /api/transcribe and /api/analyze from its own
+ * The Glinted Chrome extension calls /api/transcribe and /api/analyze from its own
  * chrome-extension:// origin. Allow exactly that kind of origin; web pages on other
  * sites still can't read the responses.
  */

@@ -98,7 +98,7 @@ export default function SettingsPage() {
       />
 
       <div className="mt-8 flex flex-col gap-4">
-        <Section id="profile" title="Profile" description="What glinted calls you. It stays on this device.">
+        <Section id="profile" title="Profile" description="What Glinted calls you. It stays on this device.">
           <form
             className="flex flex-wrap items-center gap-3"
             onSubmit={(e) => {

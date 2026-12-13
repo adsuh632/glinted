@@ -16,11 +16,14 @@ export function ConversationMenu({
   conversation,
   viewing,
   className = "",
+  openTo = "below",
 }: {
   conversation: Conversation;
   /** You're on this conversation's page, so deleting it should move you along. */
   viewing: boolean;
   className?: string;
+  /** "left" keeps the menu inside a narrow list instead of spilling over the next row. */
+  openTo?: "below" | "left";
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -43,7 +46,7 @@ export function ConversationMenu({
   }
 
   return (
-    <div ref={wrap} className={`relative ${className}`}>
+    <div ref={wrap} className={`${/\babsolute\b/.test(className) ? "" : "relative "}${className}`}>
       <button
         ref={trigger}
         type="button"
@@ -63,7 +66,7 @@ export function ConversationMenu({
         <div
           role="menu"
           aria-label="Conversation actions"
-          className="fade-in absolute right-0 top-full z-40 mt-1 min-w-[160px] rounded-[14px] border border-border bg-card p-1 shadow-drawer"
+          className={`fade-in absolute z-40 min-w-[160px] ${openTo === "left" ? "right-full top-0 mr-1" : "right-0 top-full mt-1"} rounded-[14px] border border-border bg-card p-1 shadow-drawer`}
           onKeyDown={(e) => {
             if (e.key === "Escape") trigger.current?.focus();
             if (e.key === "Tab") close();

@@ -66,7 +66,8 @@ export default function ConversationsLayout({ children }: { children: ReactNode 
                     <ConversationMenu
                       conversation={c}
                       viewing={active}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 transition-opacity duration-150 md:opacity-0 md:focus-within:opacity-100 md:group-hover/row:opacity-100 md:has-[[aria-expanded=true]]:opacity-100"
+                      openTo="left"
+                      className="absolute right-1.5 top-1.5 transition-opacity duration-150 md:opacity-0 md:focus-within:opacity-100 md:group-hover/row:opacity-100 md:has-[[aria-expanded=true]]:opacity-100"
                     />
                   </li>
                 );

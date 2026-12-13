@@ -137,7 +137,7 @@ function ProfileMenu() {
             onClick={() => setOpen(false)}
             className="mt-2 flex w-full items-center justify-center rounded-full px-3 py-1.5 text-[13.5px] text-muted hover:bg-black/[0.04] hover:text-ink"
           >
-            See the demo and how glinted works
+            See the demo and how Glinted works
           </Link>
           <p className="mt-3 flex items-start gap-2 border-t border-border pt-3 text-[12px] leading-snug text-muted">
             <LockIcon width={14} height={14} className="mt-px shrink-0" />

@@ -62,7 +62,7 @@ export const CHAT_ERROR_COPY: Record<ChatError, string> = {
   busy: "The AI is busy right now. Try again in a moment.",
   offline: "You're offline. Reconnect and try again.",
   failed: "Something went wrong getting an answer. Try again.",
-  refusal: "I can't help with that one. Try asking about your conversations or how glinted works.",
+  refusal: "I can't help with that one. Try asking about your conversations or how Glinted works.",
 };
 
 /**
@@ -123,5 +123,5 @@ export const SUGGESTIONS = [
   "Which word do I lean on most, and when?",
   "Compare this week to last week",
   "Which story should I practice again?",
-  "How does glinted work?",
+  "How does Glinted work?",
 ];

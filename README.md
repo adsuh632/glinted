@@ -1,4 +1,4 @@
-# glinted
+# Glinted
 
 See your own words after a conversation, find where you probably lost the listener, and get
 better ways to say it in your own voice.
@@ -9,7 +9,7 @@ stays neutral.
 
 ## How it works
 
-- **Welcome page** (`/welcome`): what glinted does, a clickable demo on the sample story (nothing is
+- **Welcome page** (`/welcome`): what Glinted does, a clickable demo on the sample story (nothing is
   saved), the signal tags, and the privacy note. First-time visitors land here; "Get started" goes to
   onboarding. There's no account or sign-up: everything stays on the device.
 
@@ -18,7 +18,7 @@ stays neutral.
   talks most) is analyzed. Without it, the browser's Web Speech API is used (Chrome, Edge, Safari).
   If neither works, paste a transcript.
 - **Chrome extension** (`extension/`): a Wispr Flow–style pill on every website, plus Alt+Shift+G.
-  Recordings are analyzed right away and added to glinted the next time it's opened. See
+  Recordings are analyzed right away and added to Glinted the next time it's opened. See
   `extension/README.md`.
 - **Analysis**: `POST /api/analyze` sends the transcript to Claude on the server and streams real
   progress (splitting it into parts, finding moments, writing better versions) to the pill. Claude splits it into
@@ -29,7 +29,7 @@ stays neutral.
 - **Ask Glinted**: the round chat button in the bottom-right corner of every screen opens a small chat
   (a bottom sheet on phones). `POST /api/chat` streams answers from Claude. Each question sends your saved
   conversations (full words for the newest, up to a budget) so it can quote and reflect on them, and
-  it knows how glinted works. The conversations are prompt-cached so follow-up questions are cheap.
+  it knows how Glinted works. The conversations are prompt-cached so follow-up questions are cheap.
 - **Listening back**: while you record, `MediaRecorder` also keeps a copy of the audio. It's saved in
   this browser's IndexedDB with the conversation, along with a rough timestamp for each part of the
   transcript. The recap has a player; clicking a flagged moment jumps there. Settings → Audio can
@@ -85,7 +85,7 @@ vercel --prod
 
 The API routes set `maxDuration` (120s for analysis, chat and transcription, 60s for patterns), which
 fits Vercel's default function limits. Recordings are uploaded in segments under Vercel's 4.5 MB
-request limit. After deploying, open the deployed glinted once with the extension installed so it
+request limit. After deploying, open the deployed Glinted once with the extension installed so it
 switches to that address.
 
 Note: the API routes are public, so anyone who finds the URL could use your keys. For a demo

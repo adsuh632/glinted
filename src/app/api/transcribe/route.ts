@@ -36,7 +36,7 @@ export function GET(request: Request) {
  * POST /api/transcribe
  * Body: the recorded audio (webm/ogg/mp4 etc). Sends it to Deepgram with speaker labels and
  * filler words kept, then returns only the main speaker's words: the person wearing the mic
- * talks the most, and glinted only ever analyzes your side of a conversation.
+ * talks the most, and Glinted only ever analyzes your side of a conversation.
  * The audio isn't stored or logged here.
  */
 export async function POST(request: Request) {
