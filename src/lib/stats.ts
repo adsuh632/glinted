@@ -61,6 +61,33 @@ function hasPriorityFlag(c: Conversation, p: Priority) {
   return c.flags.some((f) => f.priority === p);
 }
 
+/** For the yes/no priorities: did this one conversation do it? Null for the measured ones. */
+export function meets(p: Priority, c: Conversation): boolean | null {
+  switch (p) {
+    case "get-to-the-point":
+      return c.metrics.timeToPointSec <= TTP_GOAL;
+    case "setup-first":
+      return !hasPriorityFlag(c, "setup-first");
+    case "name-the-feeling":
+      return c.metrics.feelingWords.length > 0 && !c.flags.some((f) => f.signal === "vague-feeling");
+    default:
+      return null;
+  }
+}
+
+/** "2 of 3" said in words, so a single story doesn't read as a score. */
+export function inWords(hits: number, n: number) {
+  if (n === 0) return "No stories yet";
+  if (hits === 0) return "Not yet";
+  if (hits === n) return n === 1 ? "Yes, you did" : n === 2 ? "Both times" : "Every time";
+  const r = hits / n;
+  if (r >= 0.75) return "Most of the time";
+  if (r > 0.5) return "More often than not";
+  if (r === 0.5) return "Half the time";
+  if (r >= 0.25) return "Sometimes";
+  return "Once in a while";
+}
+
 /** One headline number per priority, over a set of conversations. */
 export function priorityStat(p: Priority, list: Conversation[], crutchWords: string[]): PriorityStat {
   const n = list.length;
@@ -75,17 +102,11 @@ export function priorityStat(p: Priority, list: Conversation[], crutchWords: str
   });
   switch (p) {
     case "get-to-the-point":
-      return ofN(
-        list.filter((c) => c.metrics.timeToPointSec <= TTP_GOAL).length,
-        `got to the point within ${TTP_GOAL}s`,
-      );
+      return ofN(list.filter((c) => meets(p, c)).length, `got to the point within ${TTP_GOAL}s`);
     case "setup-first":
-      return ofN(list.filter((c) => !hasPriorityFlag(c, "setup-first")).length, "gave the setup first");
+      return ofN(list.filter((c) => meets(p, c)).length, "gave the setup first");
     case "name-the-feeling":
-      return ofN(
-        list.filter((c) => c.metrics.feelingWords.length > 0 && !c.flags.some((f) => f.signal === "vague-feeling")).length,
-        "named the feeling",
-      );
+      return ofN(list.filter((c) => meets(p, c)).length, "named the feeling");
     case "fewer-crutch-words": {
       const mins = list.reduce((a, c) => a + c.durationSec, 0) / 60;
       const total = sum(totalCrutches(list, crutchWords));
@@ -125,6 +146,8 @@ export function priorityStat(p: Priority, list: Conversation[], crutchWords: str
 
 export interface Change {
   text: string;
+  /** Short form for a pill: "↑ 12%", "↑ from 0 of 2". */
+  short?: string;
   tone: "good" | "bad" | "neutral";
 }
 
@@ -137,7 +160,8 @@ export function describeChange(cur: PriorityStat, prev: PriorityStat, prevLabel:
     if (pc === pp) return { text: `Same as ${prevLabel}`, tone: "neutral" };
     const up = pc > pp;
     return {
-      text: `${up ? "↑" : "↓"} from ${prev.hits} of ${prev.of} ${prevLabel}`,
+      text: `${up ? "↑" : "↓"} from ${inWords(prev.hits, prev.of ?? 0).toLowerCase()} ${prevLabel}`,
+      short: `${up ? "↑" : "↓"} ${Math.abs(pc - pp)} pts`,
       tone: up ? "good" : "bad",
     };
   }
@@ -146,7 +170,7 @@ export function describeChange(cur: PriorityStat, prev: PriorityStat, prevLabel:
   if (pct === 0) return { text: `Same as ${prevLabel}`, tone: "neutral" };
   const up = pct > 0;
   const tone = cur.better === "none" ? "neutral" : (up === (cur.better === "up") ? "good" : "bad");
-  return { text: `${up ? "↑" : "↓"} ${Math.abs(pct)}% from ${prevLabel}`, tone };
+  return { text: `${up ? "↑" : "↓"} ${Math.abs(pct)}% from ${prevLabel}`, short: `${up ? "↑" : "↓"} ${Math.abs(pct)}%`, tone };
 }
 
 export function prevLabel(range: Range) {

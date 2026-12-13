@@ -550,3 +550,24 @@ cherry-pick or revert this commit.
   profile menu, and "See how it works first" on an empty Home), as well as on first visit.
 - **Chatbot:** the code is unchanged; it only needs `ANTHROPIC_API_KEY`. There's now a git-ignored
   `.env.local` (copied from `.env.example`) with the slot blank. The user pastes the key themselves.
+
+## Step 18: Insights shows data in different ways (from the moodboard)
+
+"1 of 1", "0 of 1" and a bare "80" read like scores. Each priority now gets the picture that fits
+its kind of data, borrowing from the moodboard's dashboard shots:
+- **Yes/no priorities** (Get to the point, Setup first, Name the feeling): said in words ("Every
+  time", "Half the time", "Not yet") with one dot per story, filled when you did it. Hovering a dot
+  shows the story's title.
+- **Pace:** a word ("Easy to follow") and a marker on a slow-to-fast gauge. There's still no target
+  band, because there's no right speed.
+- **Fewer crutch words:** the per-minute number with a mini dot-matrix of the last days.
+- **Wider vocabulary:** the big number over a soft area wash of the trend.
+- **Trend pill** in each card's corner ("↑ 12%", "↓ 8 pts"), green or soft red (`--color-good`,
+  `--color-bad`).
+- **Day by day:** the line chart is replaced by dot-matrix columns. Filled dots are this period,
+  rings are the period before, today is highlighted, and hovering shows both numbers. A big total
+  and "+N today" sit above.
+- **"Everything else":** small icon tiles in words, not fractions.
+- `inWords()` and `meets()` were added to `stats.ts`. The Home priority ring is unchanged.
+- Checked all six priority types in the browser by temporarily switching priorities, then restored
+  the user's.

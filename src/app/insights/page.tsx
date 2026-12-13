@@ -5,9 +5,12 @@ import { PRIORITY_INFO } from "@/lib/priorities";
 import { buildSamples } from "@/lib/sample-data";
 import { addConversations, useConversations, useSettings } from "@/lib/storage";
 import {
+  crutchesPerDay,
   dailyCompare,
   describeChange,
   inRange,
+  inWords,
+  meets,
   periodBounds,
   prevLabel,
   priorityStat,
@@ -18,10 +21,9 @@ import {
 import { PRIORITIES } from "@/lib/types";
 import { useNow } from "@/lib/use-now";
 import { usePatterns } from "@/lib/use-patterns";
-import { CompareChart } from "@/components/CompareChart";
 import { AiGlyph } from "@/components/AiGlyph";
 import { ConversationTable } from "@/components/insights/ConversationTable";
-import { CountUp } from "@/components/CountUp";
+import { DotColumns, PaceGauge, SoftArea, StoryDots, TrendPill, paceWord } from "@/components/insights/viz";
 import { PatternCards } from "@/components/insights/PatternCards";
 import { Shape } from "@/components/Shape";
 import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
@@ -130,12 +132,80 @@ export default function InsightsPage() {
         })()
       : daily.reduce((acc, d) => acc + (d[k] ?? 0), 0);
   const curTotal = metricTotal("cur");
+  const todayVal = daily[daily.length - 1]?.cur ?? null;
   const prevTotal = metricTotal("prev");
   const curName = chartDays === 7 ? "This week" : "Last 30 days";
   const prevName = chartDays === 7 ? "Last week" : "The 30 days before";
   const rows = (cur.length ? cur : conversations).slice(0, 8);
   // AI suggestions (from vague words only) when available; otherwise the local list.
   const newWords = ai?.newWords ?? wordsToTry(cur.length ? cur : conversations).map((w) => ({ ...w, meaning: "" }));
+
+  const periodWord = range === "today" ? "vs yesterday" : range === "week" ? "vs last week" : "vs last month";
+  const byDate = [...cur].sort((x, y) => x.createdAt - y.createdAt);
+  const dayCount = range === "month" ? 30 : 7;
+  const fmtDay = (t: number) =>
+    dayCount > 7
+      ? new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+      : new Date(t).toLocaleDateString(undefined, { weekday: "short" });
+
+  /** Each priority gets the picture that fits its kind of data. */
+  function PriorityViz({ p }: { p: (typeof priorities)[number] }) {
+    const st = priorityStat(p, cur, crutchWords);
+    if (st.hits != null) {
+      // Yes/no per story: say it in words, then one dot per story.
+      return (
+        <div className="mt-auto pt-5">
+          <p className="text-[26px] font-semibold leading-tight tracking-[-0.01em]">{inWords(st.hits, st.of ?? 0)}</p>
+          <p className="mt-1 mb-3 text-[13px] text-muted">
+            {st.of ? `Across ${st.of} ${st.of === 1 ? "story" : "stories"}. Each dot is one; filled means you did.` : "Each dot will be one story."}
+          </p>
+          <StoryDots items={byDate.map((c) => ({ id: c.id, title: c.title, hit: !!meets(p, c) }))} />
+        </div>
+      );
+    }
+    if (p === "pace") {
+      return (
+        <div className="mt-auto pt-5">
+          <p className="text-[26px] font-semibold leading-tight tracking-[-0.01em]">{paceWord(st.value)}</p>
+          <p className="mt-1 mb-4 text-[13px] text-muted">
+            {st.value == null ? "Record to see your pace" : `About ${st.value} words a minute. There's no right speed.`}
+          </p>
+          <PaceGauge wpm={st.value} />
+        </div>
+      );
+    }
+    if (p === "fewer-crutch-words") {
+      const perDay = crutchesPerDay(conversations!, crutchWords, dayCount, now);
+      const prevDay = crutchesPerDay(conversations!, crutchWords, dayCount * 2, now).slice(0, dayCount);
+      return (
+        <div className="mt-auto flex items-end justify-between gap-4 pt-5">
+          <div>
+            <p className="text-[34px] font-semibold leading-none tabular-nums">{st.display}</p>
+            <p className="mt-1.5 text-[13px] text-muted">crutch words a minute</p>
+          </div>
+          <div className="w-[120px]">
+            <DotColumns
+              compact
+              rows={6}
+              unit="Crutch words per day"
+              days={perDay.map((d, i) => ({ label: fmtDay(d.start), full: fmtDay(d.start), cur: d.total, prev: prevDay[i]?.total ?? null }))}
+            />
+          </div>
+        </div>
+      );
+    }
+    // Wider vocabulary: a big number on a soft wash of the trend.
+    const series = byDate.map((c) => c.metrics.uniqueRatio * 100);
+    return (
+      <>
+        <SoftArea values={series} className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] w-full" />
+        <div className="relative mt-auto pb-10 pt-5">
+          <p className="text-[34px] font-semibold leading-none tabular-nums">{st.display}</p>
+          <p className="mt-1.5 text-[13px] text-muted">of your words were different words</p>
+        </div>
+      </>
+    );
+  }
 
   return (
     <PageBody>
@@ -148,30 +218,27 @@ export default function InsightsPage() {
 
       <section
         aria-label="Your priorities"
-        className={`glass mt-3 grid grid-cols-1 overflow-hidden rounded-card border border-white/80 shadow-[var(--shadow-card)] max-md:divide-y md:divide-x divide-border ${priorities.length >= 3 ? "md:grid-cols-3" : priorities.length === 2 ? "md:grid-cols-2" : ""}`}
+        className={`mt-3 grid grid-cols-1 gap-4 ${priorities.length >= 3 ? "md:grid-cols-3" : priorities.length === 2 ? "md:grid-cols-2" : ""}`}
       >
         {priorities.map((p) => {
           const st = priorityStat(p, cur, crutchWords);
           const change = describeChange(st, priorityStat(p, prev, crutchWords), pl);
           return (
-            <div key={`${p}-${range}`} className="relative overflow-hidden p-5 md:p-6">
-              <Shape priority={p} size={132} className="pointer-events-none absolute -right-8 -top-8 rotate-12 opacity-[0.14]" />
-              <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
-                <Shape priority={p} size={14} />
-                {PRIORITY_INFO[p].label}
-              </p>
-              <p className="mt-2 text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
-                <CountUp value={st.display} />
-              </p>
-              <p className="mt-2 text-[13px] text-muted">{st.hits != null ? `stories ${st.label}` : st.label}</p>
-              <p
-                className={`mt-2 text-[13px] font-medium ${
-                  change?.tone === "good" ? "text-accent" : change?.tone === "bad" ? "text-ink" : "text-muted"
-                }`}
-              >
-                {change ? change.text : cur.length ? `Nothing to compare from ${pl}` : "Nothing recorded yet"}
-              </p>
-            </div>
+            <Card key={`${p}-${range}`} className="relative flex min-h-[200px] flex-col overflow-hidden p-5">
+              <div className="flex items-start justify-between gap-3">
+                <p className="flex items-center gap-2 text-[13.5px] font-semibold">
+                  <Shape priority={p} size={16} />
+                  {PRIORITY_INFO[p].label}
+                </p>
+                <TrendPill change={change} period={periodWord} />
+              </div>
+              <PriorityViz p={p} />
+              {!change && (
+                <p className="mt-2 text-[12px] text-muted">
+                  {cur.length ? `Nothing to compare from ${pl} yet` : "Nothing recorded in this period"}
+                </p>
+              )}
+            </Card>
           );
         })}
       </section>
@@ -207,18 +274,27 @@ export default function InsightsPage() {
               ))}
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-8">
-            <div>
-              <p className="text-[12.5px] text-muted">{curName}</p>
-              <p className="text-[26px] font-semibold tabular-nums">{curTotal ?? "—"}</p>
-            </div>
-            <div>
-              <p className="text-[12.5px] text-muted">{prevName}</p>
-              <p className="text-[26px] font-semibold tabular-nums text-muted">{prevTotal ?? "—"}</p>
+          <div className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-2">
+            <p className="text-[44px] font-semibold leading-none tracking-[-0.02em] tabular-nums">{curTotal ?? "—"}</p>
+            <div className="pb-1 text-[13px] text-muted">
+              <p>{metric === "wpm" ? "words a minute on average" : `${METRICS.find((m) => m.id === metric)!.label.toLowerCase()} in total`}</p>
+              <p>
+                {prevName}: <span className="tabular-nums">{prevTotal ?? "—"}</span>
+                {todayVal != null && todayVal !== 0 && metric !== "wpm" && <span className="ml-2 font-medium text-ink">+{todayVal} today</span>}
+              </p>
             </div>
           </div>
-          <div className="mt-2">
-            <CompareChart points={points} unit={METRICS.find((m) => m.id === metric)!.long} curLabel={curName} prevLabel={prevName} />
+          <div className="mt-6">
+            <DotColumns
+              rows={chartDays > 7 ? 6 : 9}
+              compact={chartDays > 7}
+              unit={METRICS.find((m) => m.id === metric)!.long}
+              days={points.map((pt, i) => ({ label: pt.label, full: pt.fullLabel, cur: pt.cur, prev: pt.prev, today: i === points.length - 1 }))}
+            />
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-4 text-[12px] text-muted">
+            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-accent" /> {curName}</span>
+            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full border border-accent/40" /> {prevName}</span>
           </div>
         </Card>
 
@@ -261,11 +337,16 @@ export default function InsightsPage() {
             {others.map((p) => {
               const s = priorityStat(p, cur, crutchWords);
               return (
-                <li key={p} className="rounded-[12px] border border-border px-4 py-3">
-                  <p className="text-[18px] font-semibold tabular-nums text-ink/80">{s.display}</p>
-                  <p className="mt-0.5 text-[12.5px] leading-snug text-muted">
-                    {s.hits != null ? `stories ${s.label}` : s.label}
-                  </p>
+                <li key={p} className="glass flex items-start gap-3 rounded-[16px] border border-white/80 px-4 py-3.5">
+                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-[10px] bg-black/[0.04]">
+                    <Shape priority={p} size={16} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[12px] text-muted">{PRIORITY_INFO[p].label}</p>
+                    <p className="mt-0.5 text-[15px] font-semibold text-ink/85">
+                      {s.hits != null ? inWords(s.hits, s.of ?? 0) : p === "pace" ? paceWord(s.value) : s.display}
+                    </p>
+                  </div>
                 </li>
               );
             })}

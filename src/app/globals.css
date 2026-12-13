@@ -32,6 +32,9 @@
   --color-on-ink: #ffffff;
   /* The record pill and Ask Glinted button: a deep shade of the palette's color, white on top. */
   --color-pill: #3157e0;
+  /* Trend colors: green when a priority improves, soft red when it slips. */
+  --color-good: #1f9256;
+  --color-bad: #d9534a;
 }
 
 /* Glow colors behind the page. Each palette swaps these and the orb colors. */
@@ -77,6 +80,8 @@
   --color-accent-tint: rgb(142 166 255 / 0.14);
   --color-warning: #ff7a6e;
   --color-pill: #4a62dc;
+  --color-good: #5fd38d;
+  --color-bad: #ff8a80;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
   --shadow-drawer: 0 24px 64px -16px rgb(0 0 0 / 0.7);
   --glow-1: rgb(130 100 255 / 0.22);
