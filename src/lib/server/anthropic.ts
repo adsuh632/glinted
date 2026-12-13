@@ -29,9 +29,15 @@ export async function getClaude(): Promise<Claude | null> {
   let key = process.env.AI_GATEWAY_API_KEY;
   if (!key && (process.env.VERCEL || process.env.VERCEL_OIDC_TOKEN)) {
     // Fetched per request: Vercel rotates the token, and the SDK won't refresh it.
-    key = await getVercelOidcToken().catch(() => undefined);
+    key = await getVercelOidcToken().catch((e: unknown) => {
+      console.error(`[claude] no Vercel OIDC token: ${e instanceof Error ? e.message : "unknown"}`);
+      return undefined;
+    });
   }
-  if (!key) return null;
+  if (!key) {
+    console.error(`[claude] not configured (on Vercel: ${!!process.env.VERCEL})`);
+    return null;
+  }
   return {
     client: new Anthropic({ apiKey: key, baseURL: GATEWAY_URL, timeout: 90_000, maxRetries: 1 }),
     model: GATEWAY_MODEL,
@@ -43,7 +49,8 @@ export function describeError(err: unknown): string {
   if (err instanceof Anthropic.RateLimitError) return "rate_limit";
   if (err instanceof Anthropic.BadRequestError) return "bad_request";
   if (err instanceof Anthropic.APIConnectionError) return "connection";
-  if (err instanceof Anthropic.APIError && err.status === 402) return "no_credits";
+  // 402: out of credit or budget. 403 from the gateway: free credit needs a card on file.
+  if (err instanceof Anthropic.APIError && (err.status === 402 || err.status === 403)) return "no_credits";
   if (err instanceof Anthropic.APIError) return `api_${err.status ?? "unknown"}`;
   return "unknown";
 }

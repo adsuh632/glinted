@@ -588,3 +588,18 @@ through Vercel AI Gateway.
 - **Tested** with a direct gateway call: authentication worked and returned
   `403 customer_verification_required`. Vercel needs a card on file before free gateway credit can
   be used, and the user is adding it.
+
+## Step 20: A living orb; gateway errors handled
+
+- **Orb:** the orb is now animated, and every orb (Home, record pill, Ask Glinted, sidebar,
+  welcome) gets it:
+  - a blurred conic swirl of the palette slowly turning inside it (`::before`, 8s)
+  - a glassy highlight that drifts (`::after`)
+  - a soft breathing glow (`orb-pulse`, 3.6s)
+  - The avatar's initials stay on top.
+  - With reduced motion, the existing global rule stops it.
+- **Gateway:** a 403 (free credit needs a card on file) is treated like being out of credit, so
+  visitors see "isn't available right now", not a generic failure. A server log line now says why
+  Claude isn't configured (never the token).
+- **Live check:** the deployed function gets its OIDC token and reaches the gateway, which answers
+  `customer_verification_required` until a card is added in Vercel.

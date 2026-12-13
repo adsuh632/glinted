@@ -134,16 +134,60 @@ body::before {
 
 /* The gradient orb from the moodboard. */
 .orb {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   border-radius: 9999px;
   background:
-    radial-gradient(circle at 30% 28%, rgb(255 255 255 / 0.95), transparent 32%),
     radial-gradient(circle at 70% 75%, var(--color-iris-3), transparent 55%),
     radial-gradient(circle at 25% 80%, var(--color-iris-4), transparent 55%),
-    radial-gradient(circle at 70% 30%, var(--color-iris-2), transparent 60%),
     linear-gradient(135deg, var(--color-iris-1), var(--color-iris-2));
-  box-shadow: inset 0 -6px 18px color-mix(in oklab, var(--ring-1) 25%, transparent), 0 12px 40px -8px color-mix(in oklab, var(--ring-2) 50%, transparent);
+  animation: orb-pulse 3.6s ease-in-out infinite;
 }
-.orb-drift { animation: orb-drift 9s ease-in-out infinite alternate; }
+/* A slow swirl of the palette inside the ball. Behind any content (the avatar's initials). */
+.orb::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    var(--color-iris-1),
+    var(--color-iris-3),
+    var(--color-iris-4),
+    var(--color-iris-2),
+    var(--color-iris-1)
+  );
+  filter: blur(5px);
+  opacity: 0.75;
+  animation: orb-swirl 8s linear infinite;
+}
+/* The glassy highlight and inner shade, drifting a little so the light seems to move. */
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.9), transparent 34%);
+  box-shadow: inset 0 -6px 18px color-mix(in oklab, var(--ring-1) 30%, transparent);
+  animation: orb-shine 5s ease-in-out infinite alternate;
+}
+@keyframes orb-swirl {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.12); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes orb-shine {
+  from { transform: translate(0, 0); }
+  to { transform: translate(8%, 6%); }
+}
+@keyframes orb-pulse {
+  0%, 100% { box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--ring-2) 45%, transparent); }
+  50% { box-shadow: 0 12px 44px -6px color-mix(in oklab, var(--ring-2) 75%, transparent), 0 0 0 4px color-mix(in oklab, var(--ring-2) 12%, transparent); }
+}
+.orb-drift { animation: orb-pulse 3.6s ease-in-out infinite, orb-drift 9s ease-in-out infinite alternate; }
 @keyframes orb-drift {
   from { transform: translateY(0) rotate(0deg) scale(1); filter: hue-rotate(0deg); }
   to { transform: translateY(-4px) rotate(20deg) scale(1.04); filter: hue-rotate(-18deg); }

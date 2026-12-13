@@ -63,6 +63,7 @@ export async function POST(request: Request) {
       console.error(`[patterns] attempt ${attempt + 1} failed: ${kind}`);
       if (kind === "auth") return Response.json({ error: "not_configured" }, { status: 503 });
       if (kind === "rate_limit") return Response.json({ error: "busy" }, { status: 503 });
+      if (kind === "no_credits") return Response.json({ error: "not_configured" }, { status: 503 });
     }
   }
   return Response.json({ error: "patterns_failed" }, { status: 502 });
