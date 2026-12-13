@@ -7,6 +7,7 @@ import { APPROACHES, type Approach, type Conversation, type Flag } from "@/lib/t
 import { CheckIcon, CloseIcon } from "../icons";
 import { Shape, tintBg } from "../Shape";
 import { SignalTag } from "./SignalTag";
+import { AiGlyph } from "../AiGlyph";
 import { PRIORITY_INFO } from "@/lib/priorities";
 
 /** Order the three versions so the style the user picks most comes first. */
@@ -162,7 +163,10 @@ export function MomentDrawer({
         <h3 className="mt-5 text-[15px] font-semibold">What your listener needed</h3>
         <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{flag.missing}</p>
 
-        <h3 className="mt-6 text-[15px] font-semibold">Ways to say it, in your words</h3>
+        <h3 className="mt-6 flex items-center gap-2 text-[15px] font-semibold">
+          <AiGlyph kind="sphere" size={20} />
+          Ways to say it, in your words
+        </h3>
         <ul className="mt-3 flex flex-col gap-3">
           {versions.map((v) => {
             const on = flag.picked === v.approach;

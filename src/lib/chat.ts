@@ -119,9 +119,7 @@ export async function askGlinted(
 }
 
 export const SUGGESTIONS = [
-  "Reflect on my last conversation",
-  "Which word do I lean on most, and when?",
-  "Compare this week to last week",
-  "Which story should I practice again?",
-  "How does glinted work?",
+  "Analyze this week",
+  "What do I say most?",
+  "How can I get to the point faster?",
 ];

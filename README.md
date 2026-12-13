@@ -20,6 +20,9 @@ stays neutral.
 - **Chrome extension** (`extension/`): a Wispr Flow–style pill on every website, plus Alt+Shift+G.
   Recordings are analyzed right away and added to glinted the next time it's opened. See
   `extension/README.md`.
+- **Analysis screen**: when a recording stops, the main area shows five steps with live status and dots
+  that gather into a wave as each one finishes, then opens the recap. Progress comes from the real
+  stream below (stories and moments are counted as Claude writes them), never a timer.
 - **Analysis**: `POST /api/analyze` sends the transcript to Claude on the server and streams real
   progress (splitting it into parts, finding moments, writing better versions) to the pill. Claude splits it into
   sections, flags moments that match your priorities, and suggests rewrites. The server then rebuilds

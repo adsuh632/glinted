@@ -332,3 +332,24 @@ export function wordCards(list: Conversation[], crutchWords: string[], n = 4, no
       };
     });
 }
+
+/** One word, per day: this period's day and the same day one period earlier. */
+export function wordDaily(list: Conversation[], word: string, days = 7, now = Date.now()) {
+  const today = startOfDay(now);
+  const count = (start: number) => sum(totalCrutches(inRange(list, start, start + DAY), [word]));
+  return Array.from({ length: days }, (_, i) => {
+    const start = today - (days - 1 - i) * DAY;
+    return { start, cur: count(start), prev: count(start - days * DAY) };
+  });
+}
+
+/** Relative change in percent, or null when there's nothing to compare against. */
+export function pctChange(cur: number | null, prev: number | null) {
+  if (cur == null || prev == null || prev === 0) return null;
+  return Math.round(((cur - prev) / prev) * 100);
+}
+
+/** "in the last week", "today", "in the last 30 days". */
+export function periodPhrase(range: Range) {
+  return range === "today" ? "today" : range === "week" ? "in the last week" : "in the last 30 days";
+}

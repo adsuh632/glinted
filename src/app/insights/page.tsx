@@ -7,6 +7,10 @@ import { addConversations, useConversations, useSettings } from "@/lib/storage";
 import {
   dailyCompare,
   describeChange,
+  pctChange,
+  periodPhrase,
+  wordCards,
+  wordDaily,
   inRange,
   periodBounds,
   prevLabel,
@@ -18,8 +22,8 @@ import {
 import { PRIORITIES } from "@/lib/types";
 import { useNow } from "@/lib/use-now";
 import { usePatterns } from "@/lib/use-patterns";
-import { CompareChart } from "@/components/CompareChart";
-import { AiGlyph } from "@/components/AiGlyph";
+import { BarChart } from "@/components/BarChart";
+import { PairedBars } from "@/components/insights/PairedBars";
 import { ConversationTable } from "@/components/insights/ConversationTable";
 import { CountUp } from "@/components/CountUp";
 import { PatternCards } from "@/components/insights/PatternCards";
@@ -110,16 +114,24 @@ export default function InsightsPage() {
 
   const chartDays = range === "month" ? 30 : 7;
   const daily = dailyCompare(conversations, metric, chartDays, crutchWords, priorities, now);
-  const points = daily.map((d) => {
+  const unitShort = metric === "crutch" ? "crutch words" : metric === "moments" ? "moments" : "words per minute";
+  const bars = daily.map((d) => {
     const date = new Date(d.start);
+    const day = date.toLocaleDateString(undefined, { weekday: "short" });
+    const diff = d.cur != null && d.prev != null ? d.cur - d.prev : null;
     return {
-      label:
-        chartDays > 7
-          ? date.toLocaleDateString(undefined, { month: "short", day: "numeric" })
-          : date.toLocaleDateString(undefined, { weekday: "short" }),
+      key: String(d.start),
+      label: chartDays > 7 ? date.toLocaleDateString(undefined, { month: "short", day: "numeric" }) : day,
       fullLabel: date.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }),
-      cur: d.cur,
-      prev: d.prev,
+      value: d.cur ?? 0,
+      note:
+        d.cur == null
+          ? "nothing recorded"
+          : diff == null || d.prev == null
+            ? undefined
+            : diff === 0
+              ? `same as ${chartDays > 7 ? "30 days before" : `last ${day}`}`
+              : `${Math.abs(diff)} ${diff > 0 ? "more" : "fewer"} than ${chartDays > 7 ? "30 days before" : `last ${day}`}`,
     };
   });
   const metricTotal = (k: "cur" | "prev") =>
@@ -133,6 +145,42 @@ export default function InsightsPage() {
   const prevTotal = metricTotal("prev");
   const curName = chartDays === 7 ? "This week" : "Last 30 days";
   const prevName = chartDays === 7 ? "Last week" : "The 30 days before";
+  const totalPct = pctChange(curTotal, prevTotal);
+  const periodWord = chartDays === 7 ? "this week" : "in the last 30 days";
+  const prevWord = chartDays === 7 ? "last week" : "the 30 days before";
+  const dailyLine =
+    curTotal == null
+      ? `Nothing recorded ${periodWord} yet.`
+      : metric === "wpm"
+        ? `You averaged ${curTotal} words per minute ${periodWord}${totalPct ? `, ${Math.abs(totalPct)}% ${totalPct > 0 ? "faster" : "slower"} than ${prevWord}` : ""}.`
+        : `You had ${curTotal} ${unitShort} ${periodWord}${
+            totalPct ? `, ${Math.abs(totalPct)}% ${totalPct > 0 ? "more" : "fewer"} than ${prevWord}` : prevTotal === curTotal ? `, the same as ${prevWord}` : ""
+          }.`;
+
+  // This week vs last week, day by day, for the crutch word you say most.
+  const topWord = wordCards(conversations, crutchWords, 1, now)[0]?.word;
+  const pairs = topWord
+    ? wordDaily(conversations, topWord, 7, now).map((d, i, all) => {
+        const date = new Date(d.start);
+        return {
+          key: String(d.start),
+          label: i === all.length - 1 ? "Today" : date.toLocaleDateString(undefined, { weekday: "short" }),
+          fullLabel: date.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }),
+          cur: d.cur,
+          prev: d.prev,
+        };
+      })
+    : [];
+  const wordNow = pairs.reduce((a, p) => a + p.cur, 0);
+  const wordBefore = pairs.reduce((a, p) => a + p.prev, 0);
+  const wordPct = pctChange(wordNow, wordBefore);
+  const wordLine = !topWord
+    ? ""
+    : wordPct == null
+      ? `You said “${topWord}” ${wordNow} time${wordNow === 1 ? "" : "s"} this week${wordBefore === 0 && wordNow > 0 ? ", and not at all last week" : ""}.`
+      : wordPct === 0
+        ? `You said “${topWord}” as often as last week (${wordNow} times).`
+        : `You said “${topWord}” ${Math.abs(wordPct)}% ${wordPct < 0 ? "less" : "more"} than last week (${wordNow} times vs ${wordBefore}).`;
   const rows = (cur.length ? cur : conversations).slice(0, 8);
   // AI suggestions (from vague words only) when available; otherwise the local list.
   const newWords = ai?.newWords ?? wordsToTry(cur.length ? cur : conversations).map((w) => ({ ...w, meaning: "" }));
@@ -152,7 +200,9 @@ export default function InsightsPage() {
       >
         {priorities.map((p, i) => {
           const st = priorityStat(p, cur, crutchWords);
-          const change = describeChange(st, priorityStat(p, prev, crutchWords), pl);
+          const before = priorityStat(p, prev, crutchWords);
+          const change = describeChange(st, before, pl);
+          const pct = pctChange(st.value, before.value);
           const ps = PRIORITY_STYLE[p];
           return (
             <div key={`${p}-${range}`} className="relative overflow-hidden p-5 md:p-6">
@@ -170,13 +220,25 @@ export default function InsightsPage() {
               <p className="mt-2 text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums">
                 <CountUp value={st.display} />
               </p>
-              <p className="mt-2 text-[13px] text-muted">{st.hits != null ? `stories ${st.label}` : st.label}</p>
+              <p className="mt-2 text-[13px] text-muted">
+                {st.hits != null ? `stories ${st.label}` : st.label} {periodPhrase(range)}
+              </p>
               <p
-                className={`mt-2 text-[13px] font-medium ${
-                  change?.tone === "good" ? "text-accent" : change?.tone === "bad" ? "text-ink" : "text-muted"
+                className={`mt-2 text-[13px] font-medium tabular-nums ${
+                  change?.tone === "good" ? "text-good" : change?.tone === "bad" ? "text-bad" : "text-muted"
                 }`}
               >
-                {change ? change.text : cur.length ? `Nothing to compare from ${pl}` : "Nothing recorded yet"}
+                {pct != null && pct !== 0 ? (
+                  <>
+                    {pct > 0 ? "↑" : "↓"} {Math.abs(pct)}%<span className="font-normal text-muted"> vs {pl}</span>
+                  </>
+                ) : change ? (
+                  change.text
+                ) : cur.length ? (
+                  `Nothing to compare from ${pl}`
+                ) : (
+                  "Nothing recorded yet"
+                )}
               </p>
             </div>
           );
@@ -187,10 +249,7 @@ export default function InsightsPage() {
         <Card className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-[16px] font-semibold">
-                <AiGlyph kind="cube" size={18} />
-                {curName} vs {prevName.toLowerCase()}
-              </h2>
+              <h2 className="text-[16px] font-semibold">Day by day</h2>
               <p className="mt-1 text-[13px] text-muted">
                 {METRICS.find((m) => m.id === metric)!.long}
                 {metric === "crutch" && !priorities.includes("fewer-crutch-words") && " · for your information"}
@@ -224,9 +283,10 @@ export default function InsightsPage() {
               <p className="text-[26px] font-semibold tabular-nums text-muted">{prevTotal ?? "—"}</p>
             </div>
           </div>
-          <div className="mt-2">
-            <CompareChart points={points} unit={METRICS.find((m) => m.id === metric)!.long} curLabel={curName} prevLabel={prevName} />
+          <div className="mt-6">
+            <BarChart bars={bars} unit={unitShort} highlight={bars[bars.length - 1]?.key} />
           </div>
+          <p className="mt-3 text-[14px]">{dailyLine}</p>
         </Card>
 
         <div className="flex flex-col gap-4">
@@ -250,6 +310,21 @@ export default function InsightsPage() {
           <PatternCards compact />
         </div>
       </div>
+
+      {topWord && (
+        <Card id="words" className="mt-6 scroll-mt-6 p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-[16px] font-semibold">
+              This week vs last week: <span className="text-accent">“{topWord}”</span>
+            </h2>
+            <p className="text-[13px] text-muted">The crutch word you say most{priorities.includes("fewer-crutch-words") ? "" : " · for your information"}</p>
+          </div>
+          <div className="mt-6">
+            <PairedBars pairs={pairs} unit={`Times you said “${topWord}”`} />
+          </div>
+          <p className="mt-3 text-[14px]">{wordLine}</p>
+        </Card>
+      )}
 
       <Card className="mt-6 p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

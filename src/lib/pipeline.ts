@@ -31,7 +31,7 @@ export function recentPickedApproaches(limit = 30): Approach[] {
     .slice(0, limit);
 }
 
-export type OnStage = (stage: Stage, moments?: number) => void;
+export type OnStage = (stage: Stage, moments?: number, stories?: number) => void;
 type AnalyzeResult = { ok: true; data: AnalyzeResponse } | { ok: false; error: AnalysisError };
 
 /** Reads the NDJSON progress stream from /api/analyze, reporting each step as it happens. */
@@ -53,7 +53,7 @@ async function readProgress(res: Response, onStage: OnStage): Promise<AnalyzeRes
       } catch {
         continue;
       }
-      if (ev.type === "stage") onStage(ev.stage, ev.moments);
+      if (ev.type === "stage") onStage(ev.stage, ev.moments, ev.stories);
       else if (ev.type === "result") return { ok: true, data: ev.data as AnalyzeResponse };
       else if (ev.type === "error")
         return { ok: false, error: ev.error === "not_configured" || ev.error === "busy" ? ev.error : "failed" };

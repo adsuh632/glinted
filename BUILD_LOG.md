@@ -417,3 +417,108 @@ logo on onboarding links back to the welcome page.
 updated the panel ("Moment 2 of 5", Restart). At 390px the tapped moment scrolled into view.
 
 **Not done:** the welcome page isn't in Figma yet.
+
+## Step 15: Revision 3
+
+Revision 3 came from the moodboard comments. (Revision 2 never reached me; only 1 and 3 did.)
+
+**1. Profile on top, one orb.**
+- The top of the sidebar is now your profile: an avatar with your initials, your name, and your
+  top priority as the second line. It opens a menu with Profile and Settings.
+- **No "Sign out".** glinted has no accounts (that was decided with the welcome page), so a sign-out
+  would do nothing. The menu says so instead. If accounts are added later, it goes here.
+- **Avatar:** now a soft accent tint, not the iridescent orb.
+- **The orb means the AI:** it stays on the record pill, the Ask Glinted button (which now shows it,
+  in place of the spark icon) and the analysis screen. It's gone from beside "Good evening" and from
+  the empty states (now a mic tile).
+- **Kept the small brand mark** on the welcome and onboarding pages. Those pages have no sidebar, so
+  without it the name would be missing.
+
+**2. Home word cards.**
+- "Words you said most" and its bars are replaced by up to 4 cards, one per crutch word you say
+  most over the last 7 days. Each card shows the word, today's count, the change from the 7 days
+  before (green ↓, soft red ↑, from the new `--color-good` and `--color-bad` tokens, tuned for dark
+  too), a 7-day sparkline with today dotted, and a soft tile from the palette's iris colors.
+- "See all words" links to Insights' new word chart.
+- The priority ring card moved to the right-hand column.
+- With nothing recorded in the last week, the cards fall back to everything recorded and skip the
+  trend.
+
+**3. Analysis screen.**
+- While a recording (or a pasted transcript) is analyzed, the main area shows a card in place of
+  the page. The page stays mounted underneath.
+- **Visual:** a canvas of pastel dots that gather into a moving wave, one fifth of them per finished
+  step, joined by fine lines once they land. Under reduced motion it draws still frames, updated only
+  when a step finishes.
+- **Five steps**, each waiting, working or done ✓, with a live detail line under the working one.
+- **Every step is tied to real events:**
+  - Transcribing: Deepgram running. The browser recognizer transcribes live, so this step is already
+    done when it's used.
+  - Stories: `/api/analyze` now also streams `stories`, counted from section labels as Claude writes
+    them.
+  - Moments: counted from quotes as they stream.
+  - Better versions: the versions and wrap-up stages.
+  - Updating your patterns: the new client stage `patterns`, while the conversation and audio are
+    saved and patterns recompute from the new data.
+- **When it's done:** every step shows done for 0.9s, then the recap opens on its own.
+- No percentages anywhere.
+
+**4. AI icons.**
+- The AI glyph (a soft shape with a dot-and-line network) now uses fixed pastel blue, lilac and warm
+  yellow, the same in every palette.
+- Used on the Ask Glinted button and panel, the analysis steps, pattern cards and "Ways to say it"
+  (in the recap drawer and the welcome demo).
+- Nav, delete and play icons stay plain line icons.
+
+**5. Priority picker.**
+- No numbers or checkboxes. A picked card takes the accent tint, accent border and darker text,
+  over 150ms.
+- "N of 3 selected" sits above the cards, in onboarding and Settings.
+- Clicking a 4th shows "You've already picked 3. Tap one to unselect it first." above that card for
+  3 seconds, and nudges it once with the Web Animations API. Remounting the card to replay the shake
+  would drop keyboard focus. The nudge is skipped under reduced motion.
+- Settings still keeps at least one priority and explains why the same way.
+- Onboarding's button is "Continue", enabled from one pick.
+
+**6–7. Sidebar.**
+- Icon and label, compact (36px rows).
+- Below 1024px it's an icon-only rail with labels on hover. On wider screens a Collapse button
+  switches to the rail, remembered on this device.
+- A Light/Dark switch sits at the bottom. The theme follows the device until you pick one, then
+  remembers it. The rail shows a single sun/moon button.
+
+**8. Ask Glinted.**
+- Before you type: the AI orb, a greeting, and three chips: "Analyze this week", "What do I say
+  most?" and "How can I get to the point faster?"
+
+**9. Insights.**
+- **Each priority stat** reads e.g. "stories gave the setup first in the last week", with the %
+  change vs the previous period.
+- **The line chart is replaced** by a day-by-day bar chart. Today is in the accent and the other days
+  are a soft tint. The hover tooltip gives the exact count and the change vs the same day before
+  ("9 more than last Fri"). `CompareChart` was removed.
+- **New "This week vs last week" chart** (`#words`) for your top crutch word: paired bars per day, a
+  legend, a hover tooltip and a screen-reader table.
+- **A one-line summary under each chart**, e.g. "You said “like” 83% more than last week (11 times
+  vs 6)."
+
+**Verified in the browser:**
+- Home and Insights in light and dark, and Settings and onboarding in dark.
+- Picking a 4th priority shows the note and nudge, and the note goes after 3s.
+- The analysis screen, driven by a slowed-down copy of the progress stream in that tab only: the
+  dots gathered, the steps and details updated ("Found 2 stories · 1 moment so far"), and the recap
+  opened afterwards. The test conversation was deleted afterwards.
+- The chat's empty state and chips. Your chat history was set aside and restored.
+- The collapsed rail and its profile menu.
+- Your theme and sidebar settings were put back as they were.
+
+**Not verified:**
+- A real microphone recording through the analysis screen.
+- Live Claude and Deepgram calls (no keys here).
+- How the canvas looks under reduced motion. The code path is there but wasn't emulated.
+- Figma wasn't updated for revision 3.
+
+**Later (not built):** the recording pill over other websites, like Wispr Flow. The Chrome extension
+in `extension/` already puts a small pill on every site (see its README). A version that floats over
+any app, not just Chrome, would need a desktop app (for example Electron or Tauri with a global
+shortcut and an always-on-top window).
