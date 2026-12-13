@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { clearAudio } from "./audio-store";
 import type { PatternsResponse } from "./patterns-schema";
-import { DEFAULT_SETTINGS, type Conversation, type Settings } from "./types";
+import { DEFAULT_SETTINGS, PALETTES, type Conversation, type Settings } from "./types";
 
 /**
  * Everything lives in this browser's localStorage. No database, no accounts.
@@ -58,14 +58,21 @@ function subscribe(l: Listener) {
 const EMPTY: Conversation[] = [];
 
 // ---- Settings ----
+/** Stored settings over the defaults. A palette that no longer exists (Sorbet) falls back to Iris. */
+function withDefaults(src: Partial<Settings>): Settings {
+  const s = { ...DEFAULT_SETTINGS, ...src };
+  if (!PALETTES.includes(s.palette)) s.palette = DEFAULT_SETTINGS.palette;
+  return s;
+}
+
 export function getSettings(): Settings {
-  return { ...DEFAULT_SETTINGS, ...read<Partial<Settings>>(KEYS.settings, DEFAULT_SETTINGS) };
+  return withDefaults(read<Partial<Settings>>(KEYS.settings, DEFAULT_SETTINGS));
 }
 let settingsSnap: { src: unknown; value: Settings } | null = null;
 function settingsSnapshot(): Settings {
   const src = read<Partial<Settings>>(KEYS.settings, DEFAULT_SETTINGS);
   if (!settingsSnap || settingsSnap.src !== src) {
-    settingsSnap = { src, value: { ...DEFAULT_SETTINGS, ...src } };
+    settingsSnap = { src, value: withDefaults(src) };
   }
   return settingsSnap.value;
 }

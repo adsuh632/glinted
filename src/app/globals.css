@@ -30,8 +30,8 @@
 /* Text and fills that sit on top of an ink-colored surface (primary buttons). */
 @theme {
   --color-on-ink: #ffffff;
-  /* The recording pill stays dark in both themes. */
-  --color-pill: #15151b;
+  /* The record pill and Ask Glinted button: a deep shade of the palette's color, white on top. */
+  --color-pill: #3157e0;
 }
 
 /* Glow colors behind the page. Each palette swaps these and the orb colors. */
@@ -45,20 +45,6 @@
 }
 
 /* Palette experiments from the moodboard. "iris" is the default above. */
-:root[data-palette="sorbet"] {
-  /* Pink, peach and mint, from the AI assistant mobile shots. */
-  --color-iris-1: #ffb8c6;
-  --color-iris-2: #ffd3b0;
-  --color-iris-3: #f7a8d0;
-  --color-iris-4: #c9ecc0;
-  --color-accent: #d6336c;
-  --color-accent-tint: #ffeef3;
-  --glow-1: rgb(255 184 198 / 0.55);
-  --glow-2: rgb(255 214 176 / 0.45);
-  --glow-3: rgb(201 236 192 / 0.6);
-  --glow-4: rgb(247 168 208 / 0.35);
-  --ring-1: #ff8fab; --ring-2: #ffb38a; --ring-3: #f7a8d0; --ring-4: #b8e6a8; --ring-5: #ffd36e;
-}
 :root[data-palette="lime"] {
   /* Lime and sky, from the growth-dashboard shot. */
   --color-iris-1: #d9f26b;
@@ -67,6 +53,7 @@
   --color-iris-4: #a8dcff;
   --color-accent: #2f7d32;
   --color-accent-tint: #ecf8dc;
+  --color-pill: #2f7d32;
   --glow-1: rgb(217 242 107 / 0.55);
   --glow-2: rgb(182 240 160 / 0.4);
   --glow-3: rgb(168 220 255 / 0.6);
@@ -89,7 +76,7 @@
   --color-accent: #8ea6ff;
   --color-accent-tint: rgb(142 166 255 / 0.14);
   --color-warning: #ff7a6e;
-  --color-pill: #22222c;
+  --color-pill: #4a62dc;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
   --shadow-drawer: 0 24px 64px -16px rgb(0 0 0 / 0.7);
   --glow-1: rgb(130 100 255 / 0.22);
@@ -97,15 +84,9 @@
   --glow-3: rgb(60 160 255 / 0.16);
   --glow-4: rgb(255 120 190 / 0.12);
 }
-:root[data-theme="dark"][data-palette="sorbet"] {
-  --color-accent: #ff8fb1;
-  --color-accent-tint: rgb(255 143 177 / 0.14);
-  --glow-1: rgb(255 120 160 / 0.18);
-  --glow-2: rgb(255 170 120 / 0.14);
-  --glow-3: rgb(140 220 140 / 0.12);
-}
 :root[data-theme="dark"][data-palette="lime"] {
   --color-accent: #c6ec3c;
+  --color-pill: #3b8a2e;
   --color-accent-tint: rgb(198 236 60 / 0.12);
   --glow-1: rgb(198 236 60 / 0.14);
   --glow-2: rgb(110 220 140 / 0.12);

@@ -530,3 +530,23 @@ The user asked to go back to before revision 3. The three revision 3 commits (6c
 the icon rail sidebar, Home's word list, the pill-only progress, the numbered priority picker and
 the earlier Insights. Step 15 above stays as a record of what was tried. To bring any of it back,
 cherry-pick or revert this commit.
+
+## Step 17: Theme-colored pill and chat, simpler profile, Sorbet removed
+
+- **Record pill and Ask Glinted:** they now use a deep shade of the palette's color, not black.
+  `--color-pill` is set per palette and per light/dark (Iris blue, Lime green), so the white text
+  stays readable. The chat's send button and your message bubbles match. The Chrome extension's pill
+  is unchanged.
+- **Insights:** removed the "01 / 02 / 03" above each priority stat.
+- **Speaking profile:** from four sections and about ten boxes down to two columns and three cards.
+  - Left: "Your habits" (one list, priority patterns first, the rest as information below) and
+    "Your priorities" (one card, one row per priority with its 4-week bars).
+  - Right: "About how you talk", with four facts, the rewrite style you pick, your crutch words and
+    the feelings you've named.
+- **Sorbet palette removed:** anyone who had it selected falls back to Iris, both in the settings
+  store and the script that sets the theme before the page paints. The palette picker now has two
+  columns.
+- **Welcome page:** reachable from inside the app ("See the demo and how glinted works" in the
+  profile menu, and "See how it works first" on an empty Home), as well as on first visit.
+- **Chatbot:** the code is unchanged; it only needs `ANTHROPIC_API_KEY`. There's now a git-ignored
+  `.env.local` (copied from `.env.example`) with the slot blank. The user pastes the key themselves.

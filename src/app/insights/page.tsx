@@ -23,7 +23,7 @@ import { AiGlyph } from "@/components/AiGlyph";
 import { ConversationTable } from "@/components/insights/ConversationTable";
 import { CountUp } from "@/components/CountUp";
 import { PatternCards } from "@/components/insights/PatternCards";
-import { PRIORITY_STYLE, Shape } from "@/components/Shape";
+import { Shape } from "@/components/Shape";
 import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 
 const METRICS: { id: DailyMetric; label: string; long: string }[] = [
@@ -150,20 +150,13 @@ export default function InsightsPage() {
         aria-label="Your priorities"
         className={`glass mt-3 grid grid-cols-1 overflow-hidden rounded-card border border-white/80 shadow-[var(--shadow-card)] max-md:divide-y md:divide-x divide-border ${priorities.length >= 3 ? "md:grid-cols-3" : priorities.length === 2 ? "md:grid-cols-2" : ""}`}
       >
-        {priorities.map((p, i) => {
+        {priorities.map((p) => {
           const st = priorityStat(p, cur, crutchWords);
           const change = describeChange(st, priorityStat(p, prev, crutchWords), pl);
-          const ps = PRIORITY_STYLE[p];
           return (
             <div key={`${p}-${range}`} className="relative overflow-hidden p-5 md:p-6">
               <Shape priority={p} size={132} className="pointer-events-none absolute -right-8 -top-8 rotate-12 opacity-[0.14]" />
-              <p
-                className="text-[30px] font-semibold leading-none tracking-[-0.02em] tabular-nums"
-                style={{ background: `linear-gradient(135deg, ${ps.from}, ${ps.to})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}
-              >
-                {String(i + 1).padStart(2, "0")}
-              </p>
-              <p className="mt-3 flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+              <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
                 <Shape priority={p} size={14} />
                 {PRIORITY_INFO[p].label}
               </p>

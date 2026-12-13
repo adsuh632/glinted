@@ -5,22 +5,14 @@ import { MIN_CONVERSATIONS, preferenceSummary } from "@/lib/patterns";
 import { buildSamples } from "@/lib/sample-data";
 import { addConversations, useConversations, useSettings } from "@/lib/storage";
 import { describeChange, inRange, priorityStat, startOfDay, sum, totalCrutches } from "@/lib/stats";
-import { APPROACHES, type Conversation } from "@/lib/types";
+import type { Conversation } from "@/lib/types";
 import { useNow } from "@/lib/use-now";
-import { Button, Card, Label, PageBody, PageHeader, Skeleton } from "@/components/ui";
-import { PatternCards } from "@/components/insights/PatternCards";
-import { PRIORITY_STYLE, Shape } from "@/components/Shape";
+import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
+import { AiGlyph } from "@/components/AiGlyph";
+import { PRIORITY_STYLE, Shape, tintBg } from "@/components/Shape";
+import { usePatterns } from "@/lib/use-patterns";
 
 const WEEK = 7 * 86_400_000;
-
-function SectionTitle({ id, children, hint }: { id: string; children: React.ReactNode; hint?: string }) {
-  return (
-    <div className="mb-4">
-      <h2 id={id} className="text-[20px] font-semibold">{children}</h2>
-      {hint && <p className="mt-1 text-[14px] text-muted">{hint}</p>}
-    </div>
-  );
-}
 
 export default function ProfilePage() {
   const conversations = useConversations();
@@ -84,129 +76,159 @@ export default function ProfilePage() {
   const topCrutch = Object.entries(crutch).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const feelings = Array.from(new Set(conversations.flatMap((c) => c.metrics.feelingWords)));
 
+  const facts: { label: string; value: string }[] = [
+    { label: "Words per minute", value: `${Math.round(avg((c) => c.metrics.wpm))}` },
+    { label: "Time to your point", value: `${Math.round(avg((c) => c.metrics.timeToPointSec))}s` },
+    { label: "Different words", value: `${Math.round(avg((c) => c.metrics.uniqueRatio) * 100)}%` },
+    { label: "Crutch words", value: `${sum(crutch)}` },
+  ];
+
   return (
-    <PageBody className="max-w-[960px]">
+    <PageBody className="max-w-[1080px]">
       {header}
 
-      <section aria-labelledby="habits" className="mt-10">
-        <SectionTitle id="habits" hint="Something that shows up in at least 3 of your last 5 conversations. Highlighted when it's one of your priorities.">
-          Your habits
-        </SectionTitle>
-        <PatternCards />
-      </section>
-
-      <section aria-labelledby="styles" className="mt-12">
-        <SectionTitle id="styles" hint="Every “Sounds like me” you pick teaches glinted your style. Your favorite is shown first, and the AI is told about it.">
-          Rewrite styles you prefer
-        </SectionTitle>
-        <Card className="p-6">
-          {pref.total === 0 ? (
-            <p className="text-[14px] text-muted">
-              No picks yet. Open a moment in any conversation and tap “Sounds like me” on the version that does.
+      <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="flex flex-col gap-6">
+          <section aria-labelledby="habits">
+            <h2 id="habits" className="text-[16px] font-semibold">Your habits</h2>
+            <p className="mt-1 text-[13px] text-muted">
+              What shows up in at least 3 of your last 5 conversations. Your priorities come first.
             </p>
-          ) : (
-            <ul className="flex flex-col gap-4">
-              {APPROACHES.map((a) => {
-                const count = pref.counts[a];
-                const pct = Math.round((count / pref.total) * 100);
+            <Card className="mt-3 p-1">
+              <HabitList />
+            </Card>
+          </section>
+
+          <section aria-labelledby="trends">
+            <h2 id="trends" className="text-[16px] font-semibold">Your priorities</h2>
+            <p className="mt-1 text-[13px] text-muted">This week, and the last four weeks at a glance.</p>
+            <Card className="mt-3 divide-y divide-border px-5">
+              {priorities.map((p) => {
+                const series = weeks.map((list) => priorityStat(p, list, crutchWords));
+                const cur = series[3];
+                const change = describeChange(cur, series[2], "last week");
+                const vals = series.map((x) => x.value ?? 0);
+                const max = Math.max(...vals, 0.0001);
                 return (
-                  <li key={a}>
-                    <div className="flex items-baseline justify-between text-[14px]">
-                      <span className={a === pref.top ? "font-semibold" : ""}>
-                        {APPROACH_LABEL[a]}
-                        {a === pref.top && <span className="ml-2 text-[12px] font-medium text-accent">Your favorite</span>}
-                      </span>
-                      <span className="tabular-nums text-muted">{count} pick{count === 1 ? "" : "s"}</span>
+                  <div key={p} className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
+                    <div className="min-w-[200px] flex-1">
+                      <p className="flex items-center gap-2 text-[13px] font-medium">
+                        <Shape priority={p} size={16} />
+                        {PRIORITY_INFO[p].label}
+                      </p>
+                      <p className="mt-1 text-[14px]">
+                        <span className="text-[20px] font-semibold tabular-nums">{cur.display}</span>{" "}
+                        <span className="text-muted">{cur.hits != null ? `stories ${cur.label}` : cur.label} this week</span>
+                      </p>
+                      <p className={`mt-0.5 text-[12.5px] ${change?.tone === "good" ? "font-medium text-accent" : "text-muted"}`}>
+                        {change?.text ?? "Not enough to compare yet"}
+                      </p>
                     </div>
-                    <div className="mt-2 h-2 rounded-full bg-black/[0.05]" aria-hidden>
-                      <div
-                        className={`h-2 rounded-full transition-[width] duration-500 ${a === pref.top ? "bg-accent" : "bg-accent/40"}`}
-                        style={{ width: `${pct}%` }}
-                      />
+                    <div className="flex h-11 items-end gap-1.5" role="img" aria-label={`Last four weeks: ${series.map((x) => x.display).join(", ")}`}>
+                      {series.map((x, i) => (
+                        <div key={i} className="flex flex-col items-center gap-1">
+                          <div
+                            className="w-4 rounded-t-[4px]"
+                            style={{
+                              height: x.value == null ? 2 : Math.max(3, (vals[i] / max) * 30),
+                              background: `linear-gradient(${PRIORITY_STYLE[p].from}, ${PRIORITY_STYLE[p].to})`,
+                              opacity: i === 3 ? 1 : 0.4,
+                            }}
+                          />
+                          <span className="text-[10.5px] text-muted">{i === 3 ? "now" : `${3 - i}w`}</span>
+                        </div>
+                      ))}
                     </div>
-                  </li>
+                  </div>
                 );
               })}
-            </ul>
-          )}
-        </Card>
-      </section>
+            </Card>
+          </section>
+        </div>
 
-      <section aria-labelledby="trends" className="mt-12">
-        <SectionTitle id="trends" hint="This week compared with last week, and the last four weeks at a glance.">
-          How your priorities are trending
-        </SectionTitle>
-        <div className="flex flex-col gap-3">
-          {priorities.map((p) => {
-            const series = weeks.map((list) => priorityStat(p, list, crutchWords));
-            const cur = series[3];
-            const change = describeChange(cur, series[2], "last week");
-            const vals = series.map((s) => s.value ?? 0);
-            const max = Math.max(...vals, 0.0001);
-            return (
-              <Card key={p} className="flex flex-wrap items-center gap-6 p-5">
-                <div className="min-w-[200px] flex-1">
-                  <p className="flex items-center gap-2 text-[13px] font-medium">
-                    <Shape priority={p} size={18} />
-                    {PRIORITY_INFO[p].label}
-                  </p>
-                  <p className="mt-1.5 text-[24px] font-semibold tabular-nums">{cur.display}</p>
-                  <p className="text-[13px] text-muted">{cur.hits != null ? `stories ${cur.label}` : cur.label} this week</p>
+        <aside aria-labelledby="about" className="lg:sticky lg:top-8">
+          <h2 id="about" className="text-[16px] font-semibold">About how you talk</h2>
+          <p className="mt-1 text-[13px] text-muted">For your information. Only your priorities are scored.</p>
+          <Card className="mt-3 p-5">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
+              {facts.map((f) => (
+                <div key={f.label}>
+                  <dt className="text-[12px] text-muted">{f.label}</dt>
+                  <dd className="mt-0.5 text-[20px] font-semibold tabular-nums">{f.value}</dd>
                 </div>
-                <p className={`text-[13px] font-medium ${change?.tone === "good" ? "text-accent" : "text-muted"}`}>
-                  {change?.text ?? "Not enough to compare yet"}
-                </p>
-                <div className="flex h-12 items-end gap-1.5" role="img" aria-label={`Last four weeks: ${series.map((s) => s.display).join(", ")}`}>
-                  {series.map((s, i) => (
-                    <div key={i} className="flex flex-col items-center gap-1">
-                      <div
-                        className="w-5 rounded-t-[4px]"
-                        style={{
-                          height: s.value == null ? 2 : Math.max(3, (vals[i] / max) * 36),
-                          background: `linear-gradient(${PRIORITY_STYLE[p].from}, ${PRIORITY_STYLE[p].to})`,
-                          opacity: i === 3 ? 1 : 0.4,
-                        }}
-                      />
-                      <span className="text-[10.5px] text-muted">{i === 3 ? "now" : `${3 - i}w`}</span>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      </section>
-
-      <section aria-labelledby="glance" className="mt-12">
-        <SectionTitle id="glance" hint="For your information. These aren't scored unless they're one of your priorities.">
-          At a glance
-        </SectionTitle>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {[
-            { v: `${Math.round(avg((c) => c.metrics.wpm))}`, l: "words per minute, on average" },
-            { v: `${Math.round(avg((c) => c.metrics.timeToPointSec))}s`, l: "to reach your point, on average" },
-            { v: `${Math.round(avg((c) => c.metrics.uniqueRatio) * 100)}%`, l: "of your words were different words" },
-            { v: `${sum(crutch)}`, l: "crutch words in total" },
-          ].map((s) => (
-            <div key={s.l} className="rounded-[12px] border border-border bg-card px-4 py-4">
-              <p className="text-[22px] font-semibold tabular-nums">{s.v}</p>
-              <p className="mt-1 text-[12.5px] leading-snug text-muted">{s.l}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-          <div className="rounded-[12px] border border-border bg-card px-4 py-4">
-            <Label>Crutch words you use most</Label>
-            <p className="mt-1.5 text-[14px]">
-              {topCrutch.length ? topCrutch.map(([w, c]) => `“${w}” ×${c}`).join(" · ") : "None so far"}
-            </p>
-          </div>
-          <div className="rounded-[12px] border border-border bg-card px-4 py-4">
-            <Label>Feelings you&apos;ve named</Label>
-            <p className="mt-1.5 text-[14px]">{feelings.length ? feelings.join(", ") : "None named yet"}</p>
-          </div>
-        </div>
-      </section>
+              ))}
+            </dl>
+            <dl className="mt-5 flex flex-col gap-4 border-t border-border pt-5 text-[14px]">
+              <div>
+                <dt className="text-[12px] text-muted">Rewrite style you pick</dt>
+                <dd className="mt-0.5">
+                  {pref.top ? (
+                    <>
+                      <span className="font-medium">{APPROACH_LABEL[pref.top]}</span>
+                      <span className="text-muted"> · {pref.counts[pref.top]} of {pref.total} picks</span>
+                    </>
+                  ) : (
+                    <span className="text-muted">No picks yet. Tap “Sounds like me” on a rewrite you like.</span>
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[12px] text-muted">Crutch words you use most</dt>
+                <dd className="mt-0.5">{topCrutch.length ? topCrutch.map(([w, c]) => `“${w}” ×${c}`).join(" · ") : "None so far"}</dd>
+              </div>
+              <div>
+                <dt className="text-[12px] text-muted">Feelings you&apos;ve named</dt>
+                <dd className="mt-0.5">{feelings.length ? feelings.join(", ") : "None named yet"}</dd>
+              </div>
+            </dl>
+          </Card>
+        </aside>
+      </div>
     </PageBody>
+  );
+}
+
+/** Habits as one list: priority patterns first, then the rest as information. */
+function HabitList() {
+  const { ai, local, loadingAI } = usePatterns();
+  const main = ai
+    ? ai.patterns.map((p) => ({ id: p.title, title: p.title, evidence: p.evidence, priority: p.priority }))
+    : local.filter((p) => p.highlighted).slice(0, 3);
+  const info = ai ? [] : local.filter((p) => !p.highlighted && p.kind !== "preference").slice(0, 3);
+
+  if (!main.length && !info.length) {
+    return (
+      <p className="px-4 py-4 text-[14px] text-muted">
+        {loadingAI ? "Looking across your conversations…" : "No clear pattern yet. Keep recording and they'll show up here."}
+      </p>
+    );
+  }
+  return (
+    <ul className="divide-y divide-border">
+      {main.map((p) => (
+        <li key={p.id} className="flex items-start gap-3 px-4 py-4">
+          <AiGlyph kind="flower" size={20} className="mt-0.5" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-semibold leading-snug">{p.title}</p>
+            <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{p.evidence}</p>
+          </div>
+          {p.priority && (
+            <span
+              className="hidden shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium sm:inline-flex"
+              style={{ background: tintBg(p.priority) }}
+            >
+              <Shape priority={p.priority} size={12} />
+              {PRIORITY_INFO[p.priority].label}
+            </span>
+          )}
+        </li>
+      ))}
+      {info.map((p) => (
+        <li key={p.id} className="px-4 py-3.5 pl-12">
+          <p className="text-[14px] font-medium text-ink/80">{p.title}</p>
+          <p className="mt-0.5 text-[13px] text-muted">{p.evidence}</p>
+        </li>
+      ))}
+    </ul>
   );
 }

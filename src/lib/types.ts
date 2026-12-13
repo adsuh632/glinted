@@ -100,7 +100,7 @@ export interface Conversation {
 export type AnalysisError = "not_configured" | "failed" | "offline" | "busy";
 
 export type ThemePref = "system" | "light" | "dark";
-export const PALETTES = ["iris", "sorbet", "lime"] as const;
+export const PALETTES = ["iris", "lime"] as const;
 export type Palette = (typeof PALETTES)[number];
 
 export interface Settings {

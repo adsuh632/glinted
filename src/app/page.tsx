@@ -72,6 +72,9 @@ export default function HomePage() {
               Or paste a transcript
             </button>
           )}
+          <Link href="/welcome#demo" className="mt-2 text-[13px] text-muted underline-offset-4 hover:text-ink hover:underline">
+            See how it works first
+          </Link>
         </Card>
       </PageBody>
     );

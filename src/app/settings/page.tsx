@@ -141,7 +141,7 @@ export default function SettingsPage() {
               </button>
             ))}
           </div>
-          <div role="radiogroup" aria-label="Color palette" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div role="radiogroup" aria-label="Color palette" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {PALETTES.map((p) => {
               const on = settings.palette === p;
               return (

@@ -39,7 +39,7 @@ export function ChatWidget() {
           aria-expanded={shown}
           aria-controls="ask-glinted"
           onClick={() => setOpen((o) => !o)}
-          className={`fixed right-4 z-40 grid size-12 place-items-center rounded-full bg-ink text-on-ink shadow-[0_10px_28px_-10px_rgb(20_20_40/0.6)] transition-transform duration-150 hover:scale-105 bottom-[calc(140px+env(safe-area-inset-bottom))] md:bottom-6 md:right-6 ${
+          className={`fixed right-4 z-40 grid size-12 place-items-center rounded-full bg-pill text-[#fff] shadow-[0_10px_28px_-10px_color-mix(in_oklab,var(--color-pill)_70%,transparent)] transition-transform duration-150 hover:scale-105 bottom-[calc(140px+env(safe-area-inset-bottom))] md:bottom-6 md:right-6 ${
             shown ? "max-md:hidden" : ""
           }`}
         >
@@ -235,7 +235,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
               type="button"
               onClick={() => abort.current?.abort()}
               aria-label="Stop answering"
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-on-ink"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-pill text-[#fff]"
             >
               <span className="size-2.5 rounded-[2px] bg-current" />
             </button>
@@ -244,7 +244,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
               type="submit"
               aria-label="Send"
               disabled={!text.trim()}
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition-opacity disabled:opacity-30"
+              className="grid size-8 shrink-0 place-items-center rounded-full bg-pill text-[#fff] transition-opacity disabled:opacity-30"
             >
               <ArrowUpIcon width={16} height={16} />
             </button>
@@ -259,7 +259,7 @@ function Bubble({ m, onRetry }: { m: ChatMessage; onRetry?: () => void }) {
   if (m.role === "user")
     return (
       <li className="flex justify-end">
-        <p className="max-w-[85%] whitespace-pre-wrap rounded-[18px] rounded-br-[6px] bg-ink px-3.5 py-2 text-[14px] text-on-ink">
+        <p className="max-w-[85%] whitespace-pre-wrap rounded-[18px] rounded-br-[6px] bg-pill px-3.5 py-2 text-[14px] text-[#fff]">
           {m.content}
         </p>
       </li>
