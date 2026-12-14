@@ -10,13 +10,26 @@ import { DEFAULT_SETTINGS, PALETTES, type Conversation, type Settings } from "./
  * Everything lives in this browser's localStorage. No database, no accounts.
  * Every read and write is wrapped so private mode or a full disk can't crash the app.
  */
+/**
+ * Two spaces on one device: your own account, and the demo ("Try the demo"), which holds the
+ * sample conversations. Each has its own keys, so nothing done in one shows up in the other.
+ */
+export const SPACE_KEY = "glinted.space";
+export function inDemo(): boolean {
+  try {
+    return typeof window !== "undefined" && window.localStorage.getItem(SPACE_KEY) === "demo";
+  } catch {
+    return false;
+  }
+}
+const k = (key: string) => (inDemo() ? key.replace("glinted.", "glinted.demo.") : key);
 const KEYS = {
-  settings: "glinted.settings.v1",
-  conversations: "glinted.conversations.v1",
-  patterns: "glinted.patterns.v1",
-  chat: "glinted.chat.v1",
-  admired: "glinted.admired.v1",
-} as const;
+  get settings() { return k("glinted.settings.v1"); },
+  get conversations() { return k("glinted.conversations.v1"); },
+  get patterns() { return k("glinted.patterns.v1"); },
+  get chat() { return k("glinted.chat.v1"); },
+  get admired() { return k("glinted.admired.v1"); },
+};
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -48,7 +61,7 @@ function write(key: string, value: unknown): boolean {
 function subscribe(l: Listener) {
   listeners.add(l);
   const onStorage = (e: StorageEvent) => {
-    if (!e.key || Object.values(KEYS).includes(e.key as never)) l();
+    if (!e.key || e.key === SPACE_KEY || Object.values(KEYS).includes(e.key as never)) l();
   };
   window.addEventListener("storage", onStorage);
   return () => {
@@ -121,8 +134,36 @@ export function removeSamples() {
   );
 }
 
+/** Switch between your own account and the demo. Everything reading storage re-renders. */
+export function setSpace(demo: boolean, notify = true) {
+  try {
+    if (demo) window.localStorage.setItem(SPACE_KEY, "demo");
+    else window.localStorage.removeItem(SPACE_KEY);
+  } catch {
+    /* ignore */
+  }
+  cache.clear();
+  settingsSnap = null;
+  if (notify) listeners.forEach((l) => l());
+}
+/** Has your own account (not the demo) done the survey? Read the same way from either space. */
+export function ownOnboarded(): boolean {
+  try {
+    return !!JSON.parse(window.localStorage.getItem("glinted.settings.v1") || "{}").onboarded;
+  } catch {
+    return false;
+  }
+}
+export function useOwnOnboarded(): boolean | null {
+  return useSyncExternalStore(subscribe, ownOnboarded, () => null);
+}
+export function useDemo(): boolean {
+  return useSyncExternalStore(subscribe, inDemo, () => false);
+}
+
 export function deleteAllData() {
-  clearAudio();
+  // Audio lives in one store for both spaces; the demo has none of its own.
+  if (!inDemo()) clearAudio();
   try {
     Object.values(KEYS).forEach((k) => window.localStorage.removeItem(k));
   } catch {

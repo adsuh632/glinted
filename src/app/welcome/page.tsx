@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { startDemo } from "@/lib/samples";
+import { openOwnAccount, startDemo } from "@/lib/samples";
 import { APP_NAME } from "@/lib/brand";
-import { useSettings } from "@/lib/storage";
+import { useOwnOnboarded } from "@/lib/storage";
 import { SIGNAL_INFO } from "@/lib/priorities";
 import { SIGNALS } from "@/lib/types";
-import { Button, ButtonLink, Orb } from "@/components/ui";
+import { Button, Orb } from "@/components/ui";
 import { LockIcon, MicIcon, SparkIcon } from "@/components/icons";
 import { SignalTag } from "@/components/recap/SignalTag";
 import { Demo } from "@/components/welcome/Demo";
@@ -33,11 +33,9 @@ const STEPS = [
 /** The front door: what Glinted is, a demo you can click, and a way in. No account needed. */
 export default function WelcomePage() {
   const router = useRouter();
-  const settings = useSettings();
-  const returning = !!settings?.onboarded;
-  const cta = returning
-    ? { href: "/", label: `Open ${APP_NAME}` }
-    : { href: "/onboarding", label: "Get started" };
+  // The main button always opens your own account: the survey first if you haven't done it.
+  const returning = !!useOwnOnboarded();
+  const ctaLabel = returning ? `Open ${APP_NAME}` : "Get started";
 
   return (
     <div className="relative overflow-x-clip">
@@ -59,9 +57,9 @@ export default function WelcomePage() {
             the listener, and suggests better ways to say it, still sounding like you.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <ButtonLink href={cta.href} className="px-6 py-3 text-[15px]">
-              {cta.label}
-            </ButtonLink>
+            <Button onClick={openOwnAccount} className="px-6 py-3 text-[15px]">
+              {ctaLabel}
+            </Button>
             <Button
               variant="secondary"
               className="px-6 py-3 text-[15px]"
@@ -136,9 +134,9 @@ export default function WelcomePage() {
                 delete everything in Settings.
               </p>
             </div>
-            <ButtonLink href={cta.href} className="shrink-0 px-6 py-3 text-[15px]">
-              {cta.label}
-            </ButtonLink>
+            <Button onClick={openOwnAccount} className="shrink-0 px-6 py-3 text-[15px]">
+              {ctaLabel}
+            </Button>
           </div>
         </section>
       </main>

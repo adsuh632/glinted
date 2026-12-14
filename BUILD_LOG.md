@@ -916,3 +916,26 @@ Deployed December 13, 2026 at 6:34 PM EST to https://glinted.vercel.app.
   samples, lists the starter priorities and was moved off the record-pill board.
 
 Deployed December 13, 2026 at 11:27 PM EST to https://glinted.vercel.app.
+
+## Step 36: A separate demo space, 8 samples with more moments, no paste on Home
+
+- **Two spaces on one device.** "Try the demo" switches to a demo space (`glinted.space = "demo"`,
+  keys under `glinted.demo.*`) with the samples and its own settings (starter priorities). Your
+  own account keeps its keys as before. A banner on every demo page says so, with **Start my own**.
+- **Your own account is clean:** samples only ever live in the demo, and any samples left in your
+  account from before are removed. "Get started" / "Open Glinted" on the welcome page always opens
+  your own account: the survey if you haven't done it, otherwise Home. Leaving the demo is a full
+  page load, so the "not set up yet → welcome page" redirect can't fire mid-switch.
+- In the demo, extension recordings aren't imported (they wait for your own account), audio
+  auto-delete is skipped, and "Delete everything" leaves your own audio alone.
+- Every "Try a sample" / "Add samples" button now opens the demo. Settings has a **Demo** section
+  (Open the demo / Leave the demo).
+- **Samples:** 8 now (removed "Catching up with Sam" and "A weekend in Chicago"). Six have 4–7
+  moments each, 13 new in all. The two clean ones ("Final pitch run-through", "Telling Mom about
+  the internship") are 3rd and 6th in the list. `SAMPLE_VERSION` is 4. The demo's latest recap is
+  still below average with reasons; the focus card no longer triggers in the demo.
+- **Home:** removed "Paste a transcript" (header button and the empty-state link). Pasting is
+  still in the record pill's menu, and is what "Start recording" does in browsers without a mic.
+- **Verified in Chrome** (your data backed up and restored): welcome → Try the demo → Home with 8
+  samples and the banner; Start my own → survey → empty Home, demo still intact; your own account
+  dropped its old samples and kept your recording.

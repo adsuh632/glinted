@@ -2,12 +2,12 @@
 
 import { APPROACH_LABEL, PRIORITY_INFO } from "@/lib/priorities";
 import { MIN_CONVERSATIONS, preferenceSummary } from "@/lib/patterns";
-import { buildSamples } from "@/lib/sample-data";
-import { addConversations, useConversations, useSettings } from "@/lib/storage";
+import { TryDemoButton } from "@/components/TryDemoButton";
+import { useConversations, useSettings } from "@/lib/storage";
 import { describeChange, inRange, priorityStat, startOfDay, sum, totalCrutches } from "@/lib/stats";
 import type { Conversation } from "@/lib/types";
 import { useNow } from "@/lib/use-now";
-import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
+import { Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { AiGlyph } from "@/components/AiGlyph";
 import { PRIORITY_STYLE, Shape, tintBg } from "@/components/Shape";
 import { usePatterns } from "@/lib/use-patterns";
@@ -54,11 +54,7 @@ export default function ProfilePage() {
             ))}
           </div>
           <p className="mt-2 text-[13px] text-muted">{n} of {MIN_CONVERSATIONS}</p>
-          {!conversations.some((c) => c.isSample) && (
-            <Button variant="secondary" className="mt-6" onClick={() => addConversations(buildSamples())}>
-              See it with samples
-            </Button>
-          )}
+          <TryDemoButton className="mt-6">See it in the demo</TryDemoButton>
         </Card>
       </PageBody>
     );

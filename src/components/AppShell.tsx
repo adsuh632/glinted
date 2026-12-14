@@ -2,7 +2,8 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { useSettings } from "@/lib/storage";
+import { inDemo, useDemo, useSettings } from "@/lib/storage";
+import { DemoBanner } from "./DemoBanner";
 import { applyTheme } from "@/lib/theme";
 import { importInbox } from "@/lib/inbox";
 import { pruneAudio } from "@/lib/audio-store";
@@ -44,14 +45,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [theme, palette]);
 
   // Pick up anything recorded with the Chrome extension.
+  const demo = useDemo();
   useEffect(() => {
+    if (demo) return; // extension recordings belong in your own account
     importInbox();
     const on = () => importInbox();
     window.addEventListener("glinted-inbox", on);
     return () => window.removeEventListener("glinted-inbox", on);
-  }, []);
+  }, [demo]);
 
-  // Swap in the current samples, and hide them once there are 3 real conversations.
+  // Samples only in the demo, and always current there.
   const conversations = useConversations();
   useEffect(() => {
     if (conversations) syncSamples();
@@ -60,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Clear out audio that's past its auto-delete date, or whose conversation is gone.
   const retention = settings?.audioRetentionDays;
   useEffect(() => {
-    if (retention === undefined) return;
+    if (retention === undefined || inDemo()) return;
     pruneAudio(new Set(getConversations().map((c) => c.id)), retention);
   }, [retention]);
 
@@ -77,6 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </a>
         <Sidebar />
         <main id="main" className="min-w-0 flex-1 pb-40 md:pb-24">
+          {demo && <DemoBanner />}
           {children}
         </main>
         <MobileTabBar />

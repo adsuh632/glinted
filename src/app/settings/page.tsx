@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { buildSamples } from "@/lib/sample-data";
+import { TryDemoButton } from "@/components/TryDemoButton";
+import { openOwnAccount } from "@/lib/samples";
 import {
-  addConversations,
   deleteAllData,
-  removeSamples,
   saveSettings,
+  useDemo,
   useConversations,
   useSettings,
 } from "@/lib/storage";
@@ -43,6 +43,7 @@ function Section({
 
 export default function SettingsPage() {
   const settings = useSettings();
+  const demo = useDemo();
   const conversations = useConversations();
   const [status, setStatus] = useState("");
   const [word, setWord] = useState("");
@@ -74,7 +75,6 @@ export default function SettingsPage() {
     );
   }
 
-  const hasSamples = conversations.some((c) => c.isSample);
   const isDefaultList =
     settings.crutchWords.length === DEFAULT_CRUTCH_WORDS.length &&
     DEFAULT_CRUTCH_WORDS.every((w) => settings.crutchWords.includes(w));
@@ -344,20 +344,19 @@ export default function SettingsPage() {
         </Section>
 
         <Section
-          title="Sample conversations"
-          description="Ten made-up conversations from the last three weeks (stories, pitches and research meetings), already analyzed, so you can see recaps, your Glint score and Insights before you record your own. They're marked “Sample” and count in your stats while they're here. They're removed automatically once you've recorded 3 real conversations, and removing them never touches anything you recorded."
+          title="Demo"
+          description={
+            demo
+              ? "You're in the demo: eight made-up conversations, already analyzed, with their own settings. Nothing here touches your own account."
+              : "Eight made-up conversations, already analyzed, so you can see recaps, your Glint score and Insights. The demo is kept separate, so it never mixes with what you record."
+          }
         >
-          {hasSamples ? (
-            <Button variant="secondary" onClick={() => announce(removeSamples(), "Samples removed")}>
-              Remove samples
+          {demo ? (
+            <Button variant="secondary" onClick={openOwnAccount}>
+              Leave the demo
             </Button>
           ) : (
-            <Button
-              variant="secondary"
-              onClick={() => announce(addConversations(buildSamples()), "Samples added")}
-            >
-              Add samples
-            </Button>
+            <TryDemoButton>Open the demo</TryDemoButton>
           )}
         </Section>
 

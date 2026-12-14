@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { buildSamples } from "@/lib/sample-data";
-import { addConversations, useConversations, useSettings } from "@/lib/storage";
+import { TryDemoButton } from "@/components/TryDemoButton";
+import { useConversations, useSettings } from "@/lib/storage";
 import {
   dailyCompare,
   inRange,
@@ -23,7 +23,7 @@ import { PatternCards } from "@/components/insights/PatternCards";
 import { ScoreTrend } from "@/components/insights/ScoreTrend";
 import { FocusCard } from "@/components/FocusCard";
 import { useScoreHistory } from "@/lib/use-score";
-import { Button, Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
+import { Card, PageBody, PageHeader, Skeleton } from "@/components/ui";
 
 const METRICS: { id: DailyMetric; label: string; long: string }[] = [
   { id: "crutch", label: "Crutch words", long: "Crutch words per day" },
@@ -90,11 +90,9 @@ export default function InsightsPage() {
         <Card className="mt-8 px-8 py-14 text-center">
           <h2 className="text-[20px] font-semibold">No insights yet</h2>
           <p className="mx-auto mt-2 max-w-sm text-muted">
-            Record a conversation and your trends show up here. Or try the samples to see how it looks.
+            Record a conversation and your trends show up here. Or try the demo to see how it looks.
           </p>
-          <Button variant="secondary" className="mt-5" onClick={() => addConversations(buildSamples())}>
-            Try a sample
-          </Button>
+          <TryDemoButton className="mt-5" />
         </Card>
       </PageBody>
     );

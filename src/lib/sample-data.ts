@@ -3,12 +3,12 @@ import type { Approach, Conversation, Flag, Priority, Section, Signal } from "./
 import { DEFAULT_CRUTCH_WORDS } from "./types";
 
 /**
- * Ten sample conversations over the last three weeks (stories to friends, pitches, research
+ * Eight sample conversations over the last two and a half weeks (stories to friends, pitches, research
  * meetings), so the demo can show a score trend, a personal best, a dip and a focus suggestion
  * without recording. Flags cover every priority; the UI only shows the ones matching your picks.
  * Bump SAMPLE_VERSION when they change, so older copies on a device get swapped out.
  */
-export const SAMPLE_VERSION = 3;
+export const SAMPLE_VERSION = 4;
 
 type FlagInput = {
   section: number;
@@ -22,10 +22,187 @@ type FlagInput = {
 
 const ORDER: Approach[] = ["setup-first", "name-the-feeling", "analogy"];
 
+/** More moments on the samples that have them, so each recap has plenty to click through. */
+const EXTRA_FLAGS: Record<string, FlagInput[]> = {
+  "sample-day": [
+    {
+      section: 1,
+      quote: "I had the interview at nine",
+      priority: "setup-first",
+      signal: "missing-setup",
+      why: "The reason for the rush showed up after the bus story, so the chase didn't mean much yet.",
+      missing: "What was at stake before the bus didn't come.",
+      versions: [
+        "I had my second-round interview at nine, and the bus never came.",
+        "I was terrified of being late to the interview I wanted most.",
+        "It was like the alarm going off after you're already late.",
+      ],
+    },
+    {
+      section: 1,
+      quote: "like basically a mile and a half",
+      priority: "fewer-crutch-words",
+      signal: "reset-phrase",
+      why: "“Like basically” softened a detail that was already vivid on its own.",
+      missing: "The distance, said plainly.",
+      versions: [
+        "So I ran a mile and a half in the wrong shoes.",
+        "I was desperate, so I ran a mile and a half.",
+        "I ran a mile and a half like it was a finish line.",
+      ],
+    },
+  ],
+  "sample-interview": [
+    {
+      section: 1,
+      quote: "basically split the work up",
+      priority: "fewer-crutch-words",
+      signal: "reset-phrase",
+      why: "“Basically” made a concrete decision sound casual.",
+      missing: "How you split the work, said with confidence.",
+      versions: [
+        "I split the work by screen, so everyone owned one part.",
+        "I felt responsible, so I split the work by screen.",
+        "I split it up by screen, like assigning rooms in a house.",
+      ],
+    },
+    {
+      section: 2,
+      quote: "So, yeah.",
+      priority: "fewer-crutch-words",
+      signal: "reset-phrase",
+      why: "The answer trailed off instead of landing.",
+      missing: "A clear last line.",
+      versions: [
+        "That's what I'd bring to this team.",
+        "I'm proud of how that project turned out.",
+        "That project is the one I point to when people ask how I lead.",
+      ],
+    },
+  ],
+  "sample-apartment": [
+    {
+      section: 0,
+      quote: "you know how I've been looking for a place",
+      priority: "fewer-crutch-words",
+      signal: "check-in",
+      why: "Opening with “you know” asks them to fill in the background for you.",
+      missing: "The background, in one line.",
+      versions: [
+        "I've been looking for a place for next year with Jordan.",
+        "I've been stressed about finding a place for next year.",
+        "Finding an apartment this year has felt like musical chairs.",
+      ],
+    },
+    {
+      section: 1,
+      quote: "now we have, I guess, three weeks",
+      priority: "get-to-the-point",
+      signal: "late-point",
+      why: "The real problem, three weeks to find a place, came at the very end.",
+      missing: "The stakes up front.",
+      versions: [
+        "We have three weeks to find a new place, because the lease came in $200 over the listing.",
+        "I'm worried. We have three weeks to find somewhere new.",
+        "We're back to square one with a three-week clock.",
+      ],
+    },
+    {
+      section: 2,
+      quote: "It was so annoying",
+      priority: "name-the-feeling",
+      signal: "vague-feeling",
+      why: "“Annoying” covers a lot. It's hard to tell how much this got to you.",
+      missing: "The actual feeling, like frustrated or misled.",
+      versions: [
+        "We'd already said yes, so the new price felt like a bait and switch.",
+        "Honestly, I felt misled, and now I'm anxious about the deadline.",
+        "It felt like reaching the checkout and the price doubling.",
+      ],
+    },
+  ],
+  "sample-lab1": [
+    {
+      section: 1,
+      quote: "the menu was weird",
+      priority: "wider-vocabulary",
+      signal: "vague-feeling",
+      why: "“Weird” doesn't say what was wrong with the menu.",
+      missing: "What made it weird: slow, cluttered, hard to find things?",
+      versions: [
+        "Everyone said the menu was cluttered and slow to load.",
+        "People were frustrated that they couldn't find today's specials.",
+        "Using the menu felt like reading a receipt upside down.",
+      ],
+    },
+    {
+      section: 1,
+      quote: "So, um, yeah.",
+      priority: "fewer-crutch-words",
+      signal: "reset-phrase",
+      why: "The finding trailed off right before your main point.",
+      missing: "A bridge to the recommendation.",
+      versions: [
+        "That's why I think the menu comes first.",
+        "Honestly, that result surprised me, and it changed my plan.",
+        "That was the clearest signal in all twelve interviews.",
+      ],
+    },
+  ],
+  "sample-pitch1": [
+    {
+      section: 1,
+      quote: "post in, like, the class group chat",
+      priority: "fewer-crutch-words",
+      signal: "reset-phrase",
+      why: "“Like” slipped in right where the problem should hit hardest.",
+      missing: "The problem, stated plainly.",
+      versions: [
+        "Right now people post in the class group chat and nobody answers.",
+        "It's frustrating: people ask for help in the group chat and get silence.",
+        "The class group chat is like shouting into an empty lecture hall.",
+      ],
+    },
+    {
+      section: 2,
+      quote: "I guess",
+      priority: "fewer-crutch-words",
+      signal: "check-in",
+      why: "“I guess” made the ask sound unsure, right when it should sound confident.",
+      missing: "A direct ask.",
+      versions: [
+        "We'd like your feedback on launching campus-wide this fall.",
+        "I'm excited, and I'd love your feedback on a fall launch.",
+        "We're ready to go from a pilot to the whole campus this fall.",
+      ],
+    },
+  ],
+  "sample-advisor": [
+    {
+      section: 1,
+      quote: "nobody uses the favorites feature",
+      priority: "get-to-the-point",
+      signal: "late-point",
+      why: "A second finding got tacked on after the main one, so it's unclear which matters more.",
+      missing: "Which finding drives the plan.",
+      versions: [
+        "Speed is the biggest problem. Favorites going unused is a smaller one.",
+        "I was surprised nobody uses favorites, but speed matters more.",
+        "Speed is the fire to put out. Favorites can wait.",
+      ],
+    },
+  ],
+};
+
 function buildFlags(convId: string, sections: Section[], input: FlagInput[]): Flag[] {
-  return input.map((f, i) => {
-    const start = sections[f.section].text.indexOf(f.quote);
-    if (start < 0) throw new Error(`Sample quote not found: ${f.quote}`);
+  const placed = input
+    .map((f) => {
+      const start = sections[f.section].text.indexOf(f.quote);
+      if (start < 0) throw new Error(`Sample quote not found: ${f.quote}`);
+      return { f, start };
+    })
+    .sort((a, b) => a.f.section - b.f.section || a.start - b.start);
+  return placed.map(({ f, start }, i) => {
     return {
       id: `${convId}-f${i + 1}`,
       priority: f.priority,
@@ -51,7 +228,7 @@ function make(
   vagueWords: Conversation["vagueWords"],
   pattern: string,
 ): Conversation {
-  const flags = buildFlags(id, sections, flagInput);
+  const flags = buildFlags(id, sections, [...flagInput, ...(EXTRA_FLAGS[id] ?? [])]);
   return {
     id,
     title,
@@ -118,7 +295,7 @@ export function buildSamples(): Conversation[] {
     make(
       "sample-day",
       "A day that didn't go as planned",
-      16 * 24 + 2,
+      8 * 24 + 3,
       68,
       day,
       [
@@ -197,7 +374,7 @@ export function buildSamples(): Conversation[] {
     make(
       "sample-interview",
       "Interview: a time you led a project",
-      18 * 24 + 3,
+      13 * 24 + 3,
       72,
       interview,
       [
@@ -263,7 +440,7 @@ export function buildSamples(): Conversation[] {
     make(
       "sample-apartment",
       "The apartment story",
-      20 * 24 + 1,
+      16 * 24 + 1,
       49,
       apartment,
       [
@@ -316,7 +493,7 @@ export function buildSamples(): Conversation[] {
     make(
       "sample-lab1",
       "Explaining my research in lab meeting",
-      14 * 24 + 4,
+      2 * 24 + 4,
       44,
       [
         {
@@ -406,40 +583,9 @@ export function buildSamples(): Conversation[] {
       "Your recommendation comes after the evidence.",
     ),
     make(
-      "sample-chicago",
-      "A weekend in Chicago",
-      12 * 24 + 6,
-      38,
-      [
-        { label: "Setup", text: "So last weekend my roommate and I took the train to Chicago for her birthday." },
-        {
-          label: "What happened",
-          text: "We went to the art museum and then, like, this tiny jazz bar her cousin told us about. The music was amazing, and we stayed way later than we planned, so we basically missed the last train and had to wait two hours at the station.",
-        },
-        { label: "How it felt", text: "It was a lot. But honestly I was happy we went, even with the train thing." },
-      ],
-      [
-        {
-          section: 2,
-          quote: "It was a lot",
-          priority: "name-the-feeling",
-          signal: "vague-feeling",
-          why: "“A lot” tells them it was big, not how it felt.",
-          missing: "Whether you were exhausted, giddy, or both.",
-          versions: [
-            "We got home at three, completely wiped.",
-            "I was exhausted, but in the best way.",
-            "It was like a whole trip squeezed into one night.",
-          ],
-        },
-      ],
-      [{ word: "a lot", suggestions: ["exhilarating", "draining", "hectic"] }],
-      "You set the scene well, then the feeling stays vague.",
-    ),
-    make(
       "sample-pitch1",
       "Pitching the study-group app",
-      13 * 24 + 2,
+      6 * 24 + 2,
       31,
       [
         { label: "The pitch", text: "Um, yeah, so basically our app helps students find study groups for the same class." },
@@ -481,26 +627,9 @@ export function buildSamples(): Conversation[] {
       "Strong numbers, soft delivery.",
     ),
     make(
-      "sample-sam",
-      "Catching up with Sam",
-      6 * 24 + 3,
-      30,
-      [
-        { label: "Setup", text: "Remember Sam from my design class? We finally got coffee on Thursday, after a whole semester of saying we would." },
-        {
-          label: "What happened",
-          text: "She told me she's leaving for Lisbon in January to work at a small studio, and she asked if I'd want to visit. I was genuinely thrilled for her, and a little jealous, honestly.",
-        },
-        { label: "Why it mattered", text: "It made me take a candid look at what I want to do after graduation." },
-      ],
-      [],
-      [],
-      "Setup, story, feeling, in that order.",
-    ),
-    make(
       "sample-advisor",
       "Research update for my advisor",
-      3 * 24 + 1,
+      24 + 2,
       40,
       [
         {
@@ -586,7 +715,7 @@ export function buildSamples(): Conversation[] {
     make(
       "sample-mom",
       "Telling Mom about the internship",
-      34,
+      10 * 24 + 1,
       33,
       [
         { label: "The news", text: "Mom, I got the design internship at Northwind, the one I interviewed for in the fall." },
@@ -606,7 +735,7 @@ export function buildSamples(): Conversation[] {
     make(
       "sample-final",
       "Final pitch run-through",
-      3,
+      4 * 24 + 1,
       37,
       [
         { label: "The pitch", text: "StudyCircle puts every student in a study group for their exact class within a day of the semester starting." },

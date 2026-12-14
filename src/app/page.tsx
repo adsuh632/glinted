@@ -4,8 +4,8 @@ import Link from "next/link";
 import { momentsLabel, visibleFlags } from "@/lib/flags";
 import { formatDay, formatDuration } from "@/lib/metrics";
 import { PRIORITY_INFO } from "@/lib/priorities";
-import { buildSamples } from "@/lib/sample-data";
-import { addConversations, useConversations, useSettings } from "@/lib/storage";
+import { TryDemoButton } from "@/components/TryDemoButton";
+import { useConversations, useSettings } from "@/lib/storage";
 import { describeChange, inRange, periodBounds, priorityStat, topWords, wordOfTheDay } from "@/lib/stats";
 import { Button, Card, Chip, Label, Orb, PageBody, PageHeader, Skeleton } from "@/components/ui";
 import { CountUp } from "@/components/CountUp";
@@ -30,7 +30,7 @@ function greeting() {
 export default function HomePage() {
   const settings = useSettings();
   const conversations = useConversations();
-  const { start, openPaste, supported } = useRecorder();
+  const { start, supported } = useRecorder();
   const now = useNow();
   const { ai } = usePatterns();
   const history = useScoreHistory(conversations, settings);
@@ -57,24 +57,13 @@ export default function HomePage() {
           <h2 className="mt-7 font-display text-[24px] leading-tight">Record your first conversation</h2>
           <p className="mt-2 max-w-sm text-muted">
             Click the pill at the bottom of the screen, or hold Space, and talk like you normally
-            would. Or look around with a sample first.
+            would. Or look around the demo first.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Button onClick={start}>{supported === false ? "Paste a transcript" : "Start recording"}</Button>
-            <Button variant="secondary" onClick={() => addConversations(buildSamples())}>
-              Try a sample
-            </Button>
+            <TryDemoButton />
           </div>
-          {supported !== false && (
-            <button
-              type="button"
-              onClick={() => openPaste()}
-              className="mt-4 text-[13px] text-muted underline-offset-4 hover:text-ink hover:underline"
-            >
-              Or paste a transcript
-            </button>
-          )}
-          <Link href="/welcome" className="mt-2 text-[13px] text-muted underline-offset-4 hover:text-ink hover:underline">
+          <Link href="/welcome" className="mt-4 text-[13px] text-muted underline-offset-4 hover:text-ink hover:underline">
             See how Glinted works
           </Link>
         </Card>
@@ -126,9 +115,6 @@ export default function HomePage() {
             </p>
           </div>
         </div>
-        <Button variant="secondary" className="self-start lg:self-auto" onClick={() => openPaste()}>
-          Paste a transcript
-        </Button>
       </header>
 
       <div className="mt-8 empty:hidden">

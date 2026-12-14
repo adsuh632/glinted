@@ -1,7 +1,7 @@
 "use client";
 
-import { buildSamples } from "@/lib/sample-data";
-import { addConversations, useConversations } from "@/lib/storage";
+import { TryDemoButton } from "@/components/TryDemoButton";
+import { useConversations } from "@/lib/storage";
 import { Button, Orb } from "@/components/ui";
 import { useRecorder } from "@/components/recorder/RecorderProvider";
 
@@ -21,7 +21,7 @@ export default function ConversationsIndex() {
               <Button onClick={supported === false ? () => openPaste("unsupported") : start}>
                 {supported === false ? "Paste a transcript" : "Start recording"}
               </Button>
-              <Button variant="secondary" onClick={() => addConversations(buildSamples())}>Try a sample</Button>
+              <TryDemoButton />
             </div>
           </>
         ) : (

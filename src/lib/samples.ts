@@ -1,37 +1,39 @@
 import { buildSamples, SAMPLE_VERSION } from "./sample-data";
-import { addConversations, getConversations, getSettings, removeSamples, saveSettings } from "./storage";
+import { addConversations, getConversations, getSettings, inDemo, ownOnboarded, removeSamples, saveSettings, setSpace } from "./storage";
 import type { Priority } from "./types";
 
-/** Samples step aside once this many real conversations are recorded. */
-export const REAL_TO_HIDE_SAMPLES = 3;
-
 /**
- * Keeps samples tidy: an older sample set on this device is swapped for the current one, and
- * samples are removed automatically once you've recorded 3 real conversations.
+ * Samples live only in the demo. There, an older sample set is swapped for the current one (and
+ * put back if removed). Your own account stays clean: any samples left there from before are removed.
  */
 export function syncSamples() {
-  const list = getConversations();
-  const samples = list.filter((c) => c.isSample);
-  if (!samples.length) return;
-  if (list.filter((c) => !c.isSample).length >= REAL_TO_HIDE_SAMPLES) {
-    removeSamples();
+  const samples = getConversations().filter((c) => c.isSample);
+  if (!inDemo()) {
+    if (samples.length) removeSamples();
     return;
   }
-  if (samples.some((c) => c.sampleVersion !== SAMPLE_VERSION)) {
+  if (!samples.length || samples.some((c) => c.sampleVersion !== SAMPLE_VERSION)) {
     removeSamples();
     addConversations(buildSamples());
   }
 }
 
-/** Priorities for someone who jumps straight into the demo; the samples show a trend, a dip and a focus suggestion with these. */
+/** The demo's priorities; the samples show a score trend, personal bests and a dip with these. */
 const DEMO_PRIORITIES: Priority[] = ["get-to-the-point", "name-the-feeling", "fewer-crutch-words"];
 
-/**
- * "Try the demo": skip setup and open Glinted with the samples already loaded. Someone new gets
- * a starter set of priorities (changeable in Settings); a returning user keeps theirs.
- */
+/** "Try the demo": switch to the demo space, with setup done and the samples loaded. Your own account is untouched. */
 export function startDemo() {
-  const s = getSettings();
-  if (!s.onboarded) saveSettings({ onboarded: true, priorities: s.priorities.length ? s.priorities : DEMO_PRIORITIES });
-  if (!getConversations().some((c) => c.isSample)) addConversations(buildSamples());
+  setSpace(true);
+  if (!getSettings().onboarded) saveSettings({ onboarded: true, priorities: DEMO_PRIORITIES });
+  syncSamples();
+}
+
+/**
+ * Leave the demo for your own account: the survey if you haven't done it, otherwise Home. A full
+ * page load, so nothing from the demo lingers and no redirect fires halfway through the switch.
+ */
+export function openOwnAccount() {
+  const dest = ownOnboarded() ? "/" : "/onboarding";
+  setSpace(false, false);
+  window.location.assign(dest);
 }
