@@ -980,3 +980,5 @@ Deployed December 13, 2026 at 11:44 PM EST to https://glinted.vercel.app.
   page, the demo space, Open Glinted → survey).
 - Mistake on the way: a search for the Settings input box matched the whole Settings column, so
   the admire form briefly held two copies of Settings. They were replaced with the real input box.
+
+Deployed December 14, 2026 at 12:48 AM EST to https://glinted.vercel.app.
