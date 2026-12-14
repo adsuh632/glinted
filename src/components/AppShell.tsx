@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { inDemo, useDemo, useSettings } from "@/lib/storage";
 import { DemoBanner } from "./DemoBanner";
 import { applyTheme } from "@/lib/theme";
@@ -17,6 +17,23 @@ import { PasteDialog } from "./recorder/PasteDialog";
 import { RecorderProvider } from "./recorder/RecorderProvider";
 import { RecordingPill } from "./recorder/RecordingPill";
 
+const ENTERED = "glinted.entered";
+const noSubscribe = () => () => {};
+function enteredThisTab() {
+  try {
+    return window.sessionStorage.getItem(ENTERED) === "1";
+  } catch {
+    return true;
+  }
+}
+function markEntered() {
+  try {
+    window.sessionStorage.setItem(ENTERED, "1");
+  } catch {
+    /* ignore */
+  }
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -30,6 +47,16 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (settings && !settings.onboarded && !isStandalone)
       router.replace("/welcome");
   }, [settings, isStandalone, router]);
+
+  // Opening the site (a new tab or window at "/") always starts on the welcome page. Once it's
+  // been shown in this tab, Home works as usual; links straight to other pages are left alone.
+  const entered = useSyncExternalStore(noSubscribe, enteredThisTab, () => true);
+  const entering = pathname === "/" && !entered;
+  useEffect(() => {
+    // Read the flag here, not from `entering`: during hydration that briefly says "entered".
+    if (pathname === "/" && !enteredThisTab()) router.replace("/welcome");
+    else markEntered();
+  }, [pathname, router]);
 
   // Keep the theme and palette in step with Settings, and with the OS when set to "system".
   const theme = settings?.theme;
@@ -68,6 +95,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [retention]);
 
   if (isStandalone) return <main className="min-h-dvh">{children}</main>;
+  if (entering) return null; // about to show the welcome page; don't flash Home first
 
   return (
     <RecorderProvider>

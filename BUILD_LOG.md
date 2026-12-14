@@ -954,3 +954,14 @@ Deployed December 13, 2026 at 11:27 PM EST to https://glinted.vercel.app.
   pre-picked) → Home, priorities unchanged; Try the demo → Start my own → survey.
 
 Deployed December 13, 2026 at 11:44 PM EST to https://glinted.vercel.app.
+
+## Step 38: Opening the site starts on the welcome page
+
+- A fresh visit to `/` (a new tab or window) now redirects to `/welcome`, for everyone, set up or not.
+  A per-tab `sessionStorage` flag (`glinted.entered`) is set once you're past it, so Home, reloads
+  and in-app links work as usual afterwards. Links straight to another page (like `/insights`) open
+  as before. Home isn't rendered while the redirect is pending, so it doesn't flash first.
+- The flag is read inside the effect, not from the hydration snapshot, which briefly reports
+  "entered" during hydration (that bug let a reload of `/` skip the welcome page).
+- Verified in Chrome: fresh `/` → `/welcome`; Try the demo → Home, reload stays on Home;
+  fresh tab at `/settings` → Home link stays on Home. No hydration errors.
