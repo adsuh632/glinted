@@ -20,17 +20,22 @@ export function CompareChart({
   unit,
   curLabel,
   prevLabel,
-  height = 220,
+  height: minHeight = 220,
+  fill = false,
 }: {
   points: ComparePoint[];
   unit: string;
   curLabel: string;
   prevLabel: string;
   height?: number;
+  /** Grow taller to fill the space its parent gives it (the parent must be a flex column). */
+  fill?: boolean;
 }) {
   const id = useId().replace(/:/g, "");
   const wrap = useRef<HTMLDivElement>(null);
+  const plot = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
+  const [areaHeight, setAreaHeight] = useState(minHeight);
   const [active, setActive] = useState<number | null>(null);
 
   useEffect(() => {
@@ -38,8 +43,15 @@ export function CompareChart({
     if (!el) return;
     const ro = new ResizeObserver(([e]) => setWidth(Math.max(280, e.contentRect.width)));
     ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+    const a = plot.current;
+    const ra = fill && a ? new ResizeObserver(([e]) => setAreaHeight(Math.max(minHeight, Math.floor(e.contentRect.height)))) : null;
+    if (ra && a) ra.observe(a);
+    return () => {
+      ro.disconnect();
+      ra?.disconnect();
+    };
+  }, [fill, minHeight]);
+  const height = fill ? areaHeight : minHeight;
 
   const padL = 34;
   const padR = 12;
@@ -106,7 +118,7 @@ export function CompareChart({
   const a = active != null ? points[active] : null;
 
   return (
-    <div ref={wrap} className="relative">
+    <div ref={wrap} className={fill ? "relative flex flex-1 flex-col" : "relative"}>
       <ul className="mb-3 flex flex-wrap gap-4 text-[12.5px] text-muted" aria-hidden>
         <li className="flex items-center gap-2">
           <span className="h-[3px] w-5 rounded-full" style={{ background: "linear-gradient(90deg, var(--color-accent), var(--ring-3))" }} />
@@ -117,13 +129,14 @@ export function CompareChart({
           {prevLabel}
         </li>
       </ul>
+      <div ref={plot} className={fill ? "relative flex-1" : undefined} style={fill ? { minHeight } : undefined}>
       <svg
         width={width}
         height={height}
         role="img"
         aria-label={`${unit}: ${curLabel} compared with ${prevLabel}`}
         tabIndex={0}
-        className="block overflow-visible outline-none focus-visible:outline-2"
+        className={`${fill ? "absolute inset-x-0 top-0" : ""} block overflow-visible outline-none focus-visible:outline-2`}
         onMouseLeave={() => setActive(null)}
         onMouseMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
@@ -181,6 +194,7 @@ export function CompareChart({
           </g>
         )}
       </svg>
+      </div>
       {a && active != null && (
         <div
           className="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-[10px] bg-ink px-3 py-2 text-[12.5px] text-on-ink shadow-[0_8px_24px_-8px_rgb(24_24_27/0.35)]"

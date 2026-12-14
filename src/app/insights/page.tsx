@@ -153,8 +153,8 @@ export default function InsightsPage() {
         {range === "today" ? "today" : range === "week" ? "in the last 7 days" : "in the last 30 days"}
       </p>
 
-      <div className="mt-3 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_360px]">
-        <Card className="p-5">
+      <div className="mt-3 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[1fr_360px]">
+        <Card className="flex flex-col p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-[16px] font-semibold">
@@ -194,8 +194,8 @@ export default function InsightsPage() {
               <p className="text-[26px] font-semibold tabular-nums text-muted">{prevTotal ?? "—"}</p>
             </div>
           </div>
-          <div className="mt-2">
-            <CompareChart points={points} unit={METRICS.find((m) => m.id === metric)!.long} curLabel={curName} prevLabel={prevName} />
+          <div className="mt-2 flex flex-1 flex-col">
+            <CompareChart fill points={points} unit={METRICS.find((m) => m.id === metric)!.long} curLabel={curName} prevLabel={prevName} />
           </div>
         </Card>
 
