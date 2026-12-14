@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { startDemo } from "@/lib/samples";
 import { APP_NAME } from "@/lib/brand";
 import { useSettings } from "@/lib/storage";
 import { SIGNAL_INFO } from "@/lib/priorities";
 import { SIGNALS } from "@/lib/types";
-import { ButtonLink, Orb } from "@/components/ui";
+import { Button, ButtonLink, Orb } from "@/components/ui";
 import { LockIcon, MicIcon, SparkIcon } from "@/components/icons";
 import { SignalTag } from "@/components/recap/SignalTag";
 import { Demo } from "@/components/welcome/Demo";
@@ -30,6 +32,7 @@ const STEPS = [
 
 /** The front door: what Glinted is, a demo you can click, and a way in. No account needed. */
 export default function WelcomePage() {
+  const router = useRouter();
   const settings = useSettings();
   const returning = !!settings?.onboarded;
   const cta = returning
@@ -43,12 +46,6 @@ export default function WelcomePage() {
           <span aria-hidden className="orb inline-block size-6" />
           <span className="font-display text-[19px] leading-none">{APP_NAME}</span>
         </Link>
-        <nav className="flex items-center gap-2">
-          <a href="#demo" className="hidden rounded-full px-4 py-2 text-[14px] text-muted hover:text-ink sm:inline-block">
-            Try the demo
-          </a>
-          <ButtonLink href={cta.href}>{cta.label}</ButtonLink>
-        </nav>
       </header>
 
       <main>
@@ -65,9 +62,16 @@ export default function WelcomePage() {
             <ButtonLink href={cta.href} className="px-6 py-3 text-[15px]">
               {cta.label}
             </ButtonLink>
-            <ButtonLink href="#demo" variant="secondary" className="px-6 py-3 text-[15px]">
+            <Button
+              variant="secondary"
+              className="px-6 py-3 text-[15px]"
+              onClick={() => {
+                startDemo();
+                router.push("/");
+              }}
+            >
               Try the demo
-            </ButtonLink>
+            </Button>
           </div>
           <p className="mt-4 flex items-center gap-2 text-[13px] text-muted">
             <LockIcon width={14} height={14} />

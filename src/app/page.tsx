@@ -74,8 +74,8 @@ export default function HomePage() {
               Or paste a transcript
             </button>
           )}
-          <Link href="/welcome#demo" className="mt-2 text-[13px] text-muted underline-offset-4 hover:text-ink hover:underline">
-            See how it works first
+          <Link href="/welcome" className="mt-2 text-[13px] text-muted underline-offset-4 hover:text-ink hover:underline">
+            See how Glinted works
           </Link>
         </Card>
       </PageBody>
