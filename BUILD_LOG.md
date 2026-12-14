@@ -900,3 +900,17 @@ key in the environment.
 - `SAMPLE_VERSION` is 3, so devices with the older 12 swap them automatically.
 
 Deployed December 13, 2026 at 6:34 PM EST to https://glinted.vercel.app.
+
+## Step 35: Try the demo, welcome navigation, Insights alignment
+
+- **Try the demo** (welcome page) now skips setup and opens Home with the 10 samples loaded
+  (`startDemo()` in `src/lib/samples.ts`). A new visitor gets starter priorities (Get to the point,
+  Name the feeling, Fewer crutch words); a returning user keeps theirs.
+- The welcome page header shows only the logo; the hero buttons are the only CTAs.
+- Profile menu and Home's empty state: "See how Glinted works" → `/welcome`.
+- Insights: the "This week vs last week" card stretches to the height of the new-words and pattern
+  column; `CompareChart` takes a `fill` prop and grows its plot to fit.
+- **PRD:** the prompt for these changes is saved under "Prompt references".
+- **Figma (High-fi screens):** Insights comparison card stretched with a taller chart; new words
+  now replace different phrases; Home first-run link renamed; the Rev 5 welcome note says 10
+  samples, lists the starter priorities and was moved off the record-pill board.
