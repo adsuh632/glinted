@@ -939,3 +939,16 @@ Deployed December 13, 2026 at 11:27 PM EST to https://glinted.vercel.app.
 - **Verified in Chrome** (your data backed up and restored): welcome → Try the demo → Home with 8
   samples and the banner; Start my own → survey → empty Home, demo still intact; your own account
   dropped its old samples and kept your recording.
+
+## Step 37: Calls to action in the top right, Open Glinted always runs the survey
+
+- Welcome page: **Try the demo** and **Get started / Open Glinted** moved from the hero to the top
+  right of the header. The hero keeps the headline, intro and privacy line.
+- **Open Glinted** (and the demo banner's **Start my own**) now always goes through the survey
+  before your own Home. A returning user sees their saved answers pre-filled, and their priorities
+  stay as they are unless they change an answer (or answered nothing, as with accounts set up
+  before the survey existed).
+- Switching out of the demo is an in-app navigation to the survey again (the survey page is
+  exempt from the "not set up yet" redirect, so it can't bounce to the welcome page).
+- Verified in Chrome with your data backed up and restored: Open Glinted → survey (3 priorities
+  pre-picked) → Home, priorities unchanged; Try the demo → Start my own → survey.

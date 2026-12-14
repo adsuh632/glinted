@@ -1,5 +1,5 @@
 import { buildSamples, SAMPLE_VERSION } from "./sample-data";
-import { addConversations, getConversations, getSettings, inDemo, ownOnboarded, removeSamples, saveSettings, setSpace } from "./storage";
+import { addConversations, getConversations, getSettings, inDemo, removeSamples, saveSettings, setSpace } from "./storage";
 import type { Priority } from "./types";
 
 /**
@@ -29,11 +29,11 @@ export function startDemo() {
 }
 
 /**
- * Leave the demo for your own account: the survey if you haven't done it, otherwise Home. A full
- * page load, so nothing from the demo lingers and no redirect fires halfway through the switch.
+ * "Get started" / "Open Glinted": leave the demo for your own account, always through the survey
+ * (pre-filled with your answers if you've done it before), then Home. Listeners aren't told about
+ * the switch until the survey page renders, so the "not set up yet" redirect can't fire mid-switch.
  */
-export function openOwnAccount() {
-  const dest = ownOnboarded() ? "/" : "/onboarding";
+export function openOwnAccount(push: (href: string) => void) {
   setSpace(false, false);
-  window.location.assign(dest);
+  push("/onboarding");
 }

@@ -43,8 +43,11 @@ function AnswerCard({ on, onClick, title, body }: { on: boolean; onClick: () => 
 function Onboarding() {
   const router = useRouter();
   const redo = useSearchParams().get("redo") === "1";
-  // "Change my answers" starts from what was saved; a new user starts blank.
-  const [initial] = useState(() => (redo ? getSettings() : null));
+  // A returning user (or "Change my answers") starts from what was saved; a new user starts blank.
+  const [initial] = useState(() => {
+    const s = getSettings();
+    return redo || s.onboarded ? s : null;
+  });
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<OnboardingAnswers>(initial?.answers ?? { q1: [], q2: [] });
   const [progress, setProgress] = useState<ProgressStyle>(initial?.progressStyle ?? "bests");
@@ -59,7 +62,12 @@ function Onboarding() {
   function next() {
     if (step === 2) {
       // Tally the answers and pre-select the top 1–3. Still editable on the next screen.
-      setPicked(tally(answers).slice(0, MAX_PRIORITIES).map((t) => t.priority));
+      // Same answers as last time: keep the priorities you already picked. Otherwise suggest from the answers.
+      // (Also when the answers suggest nothing, like skipped questions.)
+      const suggested = tally(answers).slice(0, MAX_PRIORITIES).map((t) => t.priority);
+      const before = initial?.answers ?? { q1: [], q2: [] };
+      const same = JSON.stringify(before) === JSON.stringify(answers) || suggested.length === 0;
+      setPicked(initial?.priorities.length && same ? initial.priorities : suggested);
     }
     setStep((s) => Math.min(STEPS - 1, s + 1));
   }

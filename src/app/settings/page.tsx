@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { TryDemoButton } from "@/components/TryDemoButton";
@@ -44,6 +45,7 @@ function Section({
 export default function SettingsPage() {
   const settings = useSettings();
   const demo = useDemo();
+  const router = useRouter();
   const conversations = useConversations();
   const [status, setStatus] = useState("");
   const [word, setWord] = useState("");
@@ -352,7 +354,7 @@ export default function SettingsPage() {
           }
         >
           {demo ? (
-            <Button variant="secondary" onClick={openOwnAccount}>
+            <Button variant="secondary" onClick={() => openOwnAccount(router.push)}>
               Leave the demo
             </Button>
           ) : (

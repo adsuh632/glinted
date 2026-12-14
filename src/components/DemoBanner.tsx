@@ -1,10 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { openOwnAccount } from "@/lib/samples";
 import { Button } from "@/components/ui";
 
 /** Shown across the top of every page in the demo, with a way into your own account. */
 export function DemoBanner() {
+  const router = useRouter();
   return (
     <div
       role="region"
@@ -15,7 +17,7 @@ export function DemoBanner() {
         <span className="font-semibold">You&apos;re exploring the demo.</span>{" "}
         <span className="text-muted">These are sample conversations. Nothing here touches your own account.</span>
       </p>
-      <Button className="px-4 py-1.5 text-[13px]" onClick={openOwnAccount}>
+      <Button className="px-4 py-1.5 text-[13px]" onClick={() => openOwnAccount(router.push)}>
         Start my own
       </Button>
     </div>

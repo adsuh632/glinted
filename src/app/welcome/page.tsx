@@ -33,7 +33,7 @@ const STEPS = [
 /** The front door: what Glinted is, a demo you can click, and a way in. No account needed. */
 export default function WelcomePage() {
   const router = useRouter();
-  // The main button always opens your own account: the survey first if you haven't done it.
+  // The main button always opens your own account, through the survey.
   const returning = !!useOwnOnboarded();
   const ctaLabel = returning ? `Open ${APP_NAME}` : "Get started";
 
@@ -44,6 +44,18 @@ export default function WelcomePage() {
           <span aria-hidden className="orb inline-block size-6" />
           <span className="font-display text-[19px] leading-none">{APP_NAME}</span>
         </Link>
+        <nav aria-label="Get started" className="flex items-center gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              startDemo();
+              router.push("/");
+            }}
+          >
+            Try the demo
+          </Button>
+          <Button onClick={() => openOwnAccount(router.push)}>{ctaLabel}</Button>
+        </nav>
       </header>
 
       <main>
@@ -56,22 +68,7 @@ export default function WelcomePage() {
             {APP_NAME} plays your conversations back in your own words, shows where you probably lost
             the listener, and suggests better ways to say it, still sounding like you.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button onClick={openOwnAccount} className="px-6 py-3 text-[15px]">
-              {ctaLabel}
-            </Button>
-            <Button
-              variant="secondary"
-              className="px-6 py-3 text-[15px]"
-              onClick={() => {
-                startDemo();
-                router.push("/");
-              }}
-            >
-              Try the demo
-            </Button>
-          </div>
-          <p className="mt-4 flex items-center gap-2 text-[13px] text-muted">
+          <p className="mt-6 flex items-center gap-2 text-[13px] text-muted">
             <LockIcon width={14} height={14} />
             No account. Everything stays on this device.
           </p>
@@ -134,7 +131,7 @@ export default function WelcomePage() {
                 delete everything in Settings.
               </p>
             </div>
-            <Button onClick={openOwnAccount} className="shrink-0 px-6 py-3 text-[15px]">
+            <Button onClick={() => openOwnAccount(router.push)} className="shrink-0 px-6 py-3 text-[15px]">
               {ctaLabel}
             </Button>
           </div>
