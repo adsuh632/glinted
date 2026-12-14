@@ -914,3 +914,5 @@ Deployed December 13, 2026 at 6:34 PM EST to https://glinted.vercel.app.
 - **Figma (High-fi screens):** Insights comparison card stretched with a taller chart; new words
   now replace different phrases; Home first-run link renamed; the Rev 5 welcome note says 10
   samples, lists the starter priorities and was moved off the record-pill board.
+
+Deployed December 13, 2026 at 11:27 PM EST to https://glinted.vercel.app.
