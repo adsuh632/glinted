@@ -952,3 +952,5 @@ Deployed December 13, 2026 at 11:27 PM EST to https://glinted.vercel.app.
   exempt from the "not set up yet" redirect, so it can't bounce to the welcome page).
 - Verified in Chrome with your data backed up and restored: Open Glinted → survey (3 priorities
   pre-picked) → Home, priorities unchanged; Try the demo → Start my own → survey.
+
+Deployed December 13, 2026 at 11:44 PM EST to https://glinted.vercel.app.
