@@ -965,3 +965,18 @@ Deployed December 13, 2026 at 11:44 PM EST to https://glinted.vercel.app.
   "entered" during hydration (that bug let a reload of `/` skip the welcome page).
 - Verified in Chrome: fresh `/` → `/welcome`; Try the demo → Home, reload stays on Home;
   fresh tab at `/settings` → Home link stays on Home. No hydration errors.
+
+**Figma (High-fi screens), Dec 14:** Welcome and Home already matched (top-right buttons, demo banner, 8 samples).
+- **Settings:** "Sample conversations" became **Demo** (Open the demo). New **Your voice** (prompt sentence,
+  Read it aloud, status) and **Record on other sites** (install steps, download link in the accent
+  color) sections. The frame is 480px taller, and "Ask Glinted — suggestions" moved down to clear it.
+- **Speaking profile:** new **Learn from a speaker you admire** section: form (name, transcript, privacy
+  note, Find what to try) and one expanded saved speaker (made-up name) with a pointer, quote and a
+  lime "In your words" box. Frame, nav rail and record pill moved to fit.
+- **Home first run:** "Try a sample" → "Try the demo", copy updated.
+- **Profile menu screen:** removed "Paste a transcript"; recent conversations match the 8-sample
+  demo, with the moment chips lime and "No moments" neutral.
+- **Welcome flow note:** rewritten for the current flow (opening the site starts at the welcome
+  page, the demo space, Open Glinted → survey).
+- Mistake on the way: a search for the Settings input box matched the whole Settings column, so
+  the admire form briefly held two copies of Settings. They were replaced with the real input box.
